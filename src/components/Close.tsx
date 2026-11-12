@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Mail, Megaphone } from 'lucide-react'
+import { usePrefersReducedMotion } from '@/lib/motion'
+import { ArrowLeft, ArrowRight, ChevronRight, Mail, Megaphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -36,25 +37,8 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
           </div>
         </div>
 
-        {/* Related, dated thought leadership */}
-        <div className="mt-20 flex items-end justify-between gap-4">
-          <div data-reveal>
-            <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Insights</p>
-            <h2 className="mt-3 text-3xl font-semibold">What we’re seeing</h2>
-          </div>
-          <a data-reveal href="#" className="hidden items-center gap-1.5 text-sm font-medium text-accent sm:inline-flex">All insights <ArrowUpRight className="size-4" /></a>
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {INSIGHTS.map((x, i) => (
-            <a data-reveal key={x.title} href="#" className={cn('group flex min-h-56 flex-col rounded-2xl border bg-card/40 p-6 transition-colors hover:border-foreground/30', i === 0 && 'md:bg-card/70')}>
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="outline" className="font-mono text-[10px] uppercase">{x.type}</Badge>
-              </div>
-              <p className="mt-5 font-display text-xl leading-snug font-semibold">{x.title}</p>
-              <p className="mt-auto pt-6 font-mono text-[11px] text-muted-foreground">{x.date} · {x.read} · {x.author}</p>
-            </a>
-          ))}
-        </div>
+        {/* Related, dated thought leadership: a Stripe-style gallery. One story open, the rest as slivers. */}
+        <InsightsGallery />
 
         {/* Subscribe: email + role, nothing else */}
         <div data-reveal className="mt-20 grid gap-6 rounded-2xl border bg-card/50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
@@ -81,5 +65,73 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
         </div>
       </div>
     </section>
+  )
+}
+
+const CTA: Record<string, string> = { Article: 'Read the article', Video: 'Watch the video', Report: 'Read the report' }
+
+function InsightsGallery() {
+  const [active, setActive] = useState(0)
+  const reduced = usePrefersReducedMotion()
+  const item = INSIGHTS[active]
+  const go = (d: number) => setActive((a) => (a + d + INSIGHTS.length) % INSIGHTS.length)
+  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent'
+
+  return (
+    <div className="mt-20">
+      <div className="flex items-end justify-between gap-4">
+        <div data-reveal>
+          <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">What we’re seeing</h2>
+          <p className="mt-2 text-[clamp(1.4rem,2.6vw,2rem)] leading-tight text-muted-foreground">The latest from Envestnet.</p>
+        </div>
+        <div data-reveal className="flex gap-2" role="group" aria-label="Browse insights">
+          <button type="button" aria-label="Previous insight" onClick={() => go(-1)} className={arrow}><ArrowLeft className="size-4" /></button>
+          <button type="button" aria-label="Next insight" onClick={() => go(1)} className={arrow}><ArrowRight className="size-4" /></button>
+        </div>
+      </div>
+
+      <div data-reveal className="mt-8 flex h-[22rem] gap-3 sm:h-[30rem]">
+        {INSIGHTS.map((x, i) => {
+          const on = i === active
+          return (
+            <button
+              key={x.title}
+              type="button"
+              onClick={() => setActive(i)}
+              aria-label={on ? x.title : `Show: ${x.title}`}
+              aria-current={on}
+              style={{ flexBasis: on ? '100%' : undefined }}
+              className={cn(
+                'group relative min-w-0 overflow-hidden rounded-2xl text-left',
+                !reduced && 'transition-[flex-basis,width] duration-700 ease-[cubic-bezier(0.65,0,0.2,1)]',
+                on ? 'shrink' : 'w-10 shrink-0 cursor-pointer sm:w-16',
+              )}
+            >
+              <img
+                src={x.img}
+                alt=""
+                loading="lazy"
+                className={cn('absolute inset-0 size-full object-cover transition-transform duration-700', on ? 'scale-100' : 'scale-110 group-hover:scale-[1.15]')}
+              />
+              <div aria-hidden className={cn('absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent transition-opacity duration-500', on ? 'opacity-100' : 'opacity-0')} />
+              <div aria-hidden className={cn('absolute inset-0 bg-black/30 transition-opacity duration-300 group-hover:opacity-0', on ? 'opacity-0' : 'opacity-100')} />
+              <div className={cn('absolute inset-x-0 bottom-0 p-6 transition-opacity duration-500 sm:p-8', on ? 'opacity-100 delay-200' : 'pointer-events-none opacity-0')}>
+                <p className="font-display text-[clamp(1.8rem,3.6vw,3rem)] leading-[1.02] font-medium text-white text-balance">{x.title}</p>
+              </div>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between" aria-live="polite">
+        <p className="max-w-3xl text-lg leading-snug" key={item.title}>
+          <span className="font-medium text-foreground">{item.lead}</span> <span className="text-muted-foreground">{item.desc}</span>
+          <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{item.date} · {item.read} · {item.author}</span>
+        </p>
+        <Button variant="outline" size="lg" className="shrink-0" asChild>
+          <a href="#">{CTA[item.type]} <ChevronRight /></a>
+        </Button>
+      </div>
+    </div>
   )
 }

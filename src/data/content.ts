@@ -186,8 +186,11 @@ export const PROMOS: Record<'advisor' | 'leader' | 'client', Record<StopKey, { k
   },
 }
 
+// Illustrative: titles, dates and summaries are placeholders. Art is generated (scripts/gen-insight-art.py).
 export const INSIGHTS = [
-  { type: 'Article', date: 'Nov 6, 2026', read: '6 min', title: 'The unbundled tech stack: why most firms now run more than one vendor', author: 'Envestnet Research' },
-  { type: 'Video', date: 'Oct 29, 2026', read: '4 min', title: 'Breakaway advisors: the first 90 days of tech decisions', author: 'Advisor Solutions' },
-  { type: 'Report', date: 'Oct 21, 2026', read: '12 min', title: 'Managed accounts in 2027: where the growth is', author: 'Envestnet Research' },
+  { type: 'Article', date: 'Nov 6, 2026', read: '6 min', title: 'The unbundled tech stack', lead: 'Most firms now run more than one vendor.', desc: 'We looked at how advisory firms assemble their technology today, where the seams show, and what it costs to keep every piece talking to the others.', author: 'Envestnet Research', img: '/insights/insight-1.jpg' },
+  { type: 'Video', date: 'Oct 29, 2026', read: '4 min', title: 'Breakaway advisors: the first 90 days', lead: 'The first 90 days of tech decisions set the pace.', desc: 'Three advisors who left a larger firm walk through what they chose first, what they delayed, and what they would do differently.', author: 'Advisor Solutions', img: '/insights/insight-2.jpg' },
+  { type: 'Report', date: 'Oct 21, 2026', read: '12 min', title: 'Managed accounts in 2027', lead: 'Managed accounts are still where the growth is.', desc: 'Our annual look at flows, fees and adoption, and which advisor segments are moving assets onto models the fastest.', author: 'Envestnet Research', img: '/insights/insight-3.jpg' },
+  { type: 'Article', date: 'Oct 8, 2026', read: '5 min', title: 'Tax-aware investing at scale', lead: 'Tax alpha is now a workflow, not a project.', desc: 'How firms are moving tax-loss harvesting and overlay from a quarterly exercise to something that runs on every account, every day.', author: 'Envestnet Research', img: '/insights/insight-4.jpg' },
+  { type: 'Report', date: 'Sep 24, 2026', read: '10 min', title: 'The next wave of RIA consolidation', lead: 'Acquirers are buying platforms, not just books.', desc: 'What integration looks like after the deal closes, and why a shared data model decides how quickly two firms become one.', author: 'Advisor Solutions', img: '/insights/insight-5.jpg' },
 ]
