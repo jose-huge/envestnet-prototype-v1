@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock } from 'lucide-react'
+import { CalendarClock, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { STOPS, type DialState, type Resolved } from '@/data/dial'
@@ -17,6 +17,7 @@ const NAV = [
 export function SiteHeader({ dial, resolved, onBook }: { dial: DialState; resolved: Resolved; onBook: () => void }) {
   // Match whatever section sits under the header: dark over the hero and dark bands, light everywhere else.
   const [overDark, setOverDark] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
   useEffect(() => {
     let raf = 0
     const check = () => {
@@ -71,8 +72,30 @@ export function SiteHeader({ dial, resolved, onBook }: { dial: DialState; resolv
             <span className="hidden sm:inline">Book 15 minutes</span>
             <span className="sm:hidden">Book</span>
           </Button>
+          <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
+            {menuOpen ? <X /> : <Menu />}
+          </Button>
         </div>
       </div>
+      {/* Phone menu: the same flat IA as the desktop nav. Items are inert, like the desktop ones. */}
+      {menuOpen && (
+        <nav aria-label="Main" className="border-t px-4 pb-4 lg:hidden">
+          <ul className="mx-auto flex max-w-7xl flex-col">
+            {NAV.map((n) => (
+              <li key={n}>
+                <button type="button" aria-disabled="true" onClick={() => setMenuOpen(false)} className="w-full cursor-default border-b py-3.5 text-left text-base text-foreground/90">
+                  {n}
+                </button>
+              </li>
+            ))}
+            <li>
+              <button type="button" onClick={() => setMenuOpen(false)} className="w-full cursor-default py-3.5 text-left text-base text-foreground/90 sm:hidden">
+                Log in
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
     </header>
   )
 }

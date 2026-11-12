@@ -1,6 +1,7 @@
 import * as React from 'react'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { XIcon } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
 function Dialog(props: React.ComponentProps<typeof DialogPrimitive.Root>) {
@@ -34,6 +35,20 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
         {...props}
       >
         {children}
+        {/* FPO: for placement only. Every dialog in this prototype shows sample content. */}
+        <span
+          tabIndex={0}
+          aria-label="FPO: for placement only, sample content"
+          className="group focus-visible:ring-ring/50 absolute top-[13px] right-11 rounded-md outline-none focus-visible:ring-[3px]"
+        >
+          <Badge variant="warn" className="font-mono text-[10px] uppercase">FPO</Badge>
+          <span
+            role="tooltip"
+            className="bg-foreground text-background pointer-events-none absolute top-full right-0 z-10 mt-2 w-max max-w-56 rounded-md px-2.5 py-1.5 text-xs opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            For placement only. Sample content.
+          </span>
+        </span>
         <DialogPrimitive.Close className="ring-offset-background focus-visible:ring-ring/50 absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-[3px] outline-none [&_svg]:size-4">
           <XIcon />
           <span className="sr-only">Close</span>
