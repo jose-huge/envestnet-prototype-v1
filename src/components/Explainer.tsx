@@ -1,14 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, Plus } from 'lucide-react'
+import { useLayoutEffect, useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
 import { EXPLAINER } from '@/data/content'
 import { gsap, useReveal } from '@/lib/motion'
-import { cn } from '@/lib/utils'
 
 // Beat 3: answer "what does Envestnet do?" before anyone has to ask sales.
 export function Explainer({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
   const diagram = useRef<SVGSVGElement>(null)
-  const [open, setOpen] = useState<number | null>(1)
   useReveal(root, reduced)
 
   // Draw the diagram's connections as it scrolls into view.
@@ -78,34 +76,6 @@ export function Explainer({ reduced }: { reduced: boolean }) {
               <text x="36" y="264" fill="var(--muted-foreground)" fontSize="11" fontFamily="var(--font-mono)">Data &amp; AI · your CRM and custodian, connected</text>
             </g>
           </svg>
-
-          {/* Comparison FAQ: the same structured answers feed llms.txt and FAQ markup */}
-          <div data-reveal className="rounded-2xl border bg-card/40">
-            <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
-              <p className="text-sm font-medium">Straight answers</p>
-            </div>
-            {EXPLAINER.faq.map((f, i) => {
-              const isOpen = open === i
-              return (
-                <div key={f.q} className="border-b last:border-0">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpen(isOpen ? null : i)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-medium hover:text-accent"
-                  >
-                    {f.q}
-                    <Plus className={cn('size-4 shrink-0 transition-transform duration-300', isOpen && 'rotate-45')} />
-                  </button>
-                  <div className={cn('grid transition-[grid-template-rows] duration-300 ease-out', isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
-                    <p className="overflow-hidden px-5 text-sm text-muted-foreground">
-                      <span className="block pb-4">{f.a}</span>
-                    </p>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
         </div>
       </div>
     </section>

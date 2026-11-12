@@ -14,6 +14,7 @@ import { NinetyDays } from '@/components/NinetyDays'
 import { Stories } from '@/components/Stories'
 import { NextStep } from '@/components/NextStep'
 import { Close } from '@/components/Close'
+import { Faq } from '@/components/Faq'
 import { SiteFooter } from '@/components/SiteFooter'
 import { ScrollTrigger } from '@/lib/motion'
 
@@ -89,6 +90,7 @@ export default function App() {
         <Stories dial={dial} reduced={reduced} />
         <NextStep dial={dial} resolved={resolved} reduced={reduced} onBook={() => setBookOpen(true)} onTour={setTour} />
         <Close dial={dial} reduced={reduced} />
+        <Faq reduced={reduced} />
       </main>
       <SiteFooter />
       <DialDock visible={dockVisible} dial={dial} resolved={resolved} setDial={setDial} />
