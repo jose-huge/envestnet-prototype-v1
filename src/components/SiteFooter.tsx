@@ -10,7 +10,7 @@ const COLS = [
 // Footer utilities. Log in serves 56% of all visits, so it gets real weight here, not a text link.
 export function SiteFooter() {
   return (
-    <footer className="dark px-4 pt-16 pb-28 sm:px-6">
+    <footer className="dark grain overflow-hidden bg-[radial-gradient(60%_80%_at_85%_0%,oklch(0.55_0.1_185/0.24),transparent_70%),radial-gradient(50%_70%_at_5%_100%,oklch(0.45_0.12_270/0.2),transparent_70%)] px-4 pt-16 pb-28 [--grain:0.15] sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
           <div>

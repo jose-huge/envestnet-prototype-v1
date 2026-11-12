@@ -103,7 +103,7 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
         >
           {stories.map((s, i) => (
             <figure key={s.firm} className="group w-[84%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
-              <div className={cn('relative aspect-[4/5] overflow-hidden rounded-2xl bg-gradient-to-br', ART[i % ART.length])}>
+              <div className={cn('grain relative aspect-[4/5] overflow-hidden rounded-2xl bg-gradient-to-br [--grain:0.32]', ART[i % ART.length])}>
                 <div
                   aria-hidden
                   className="absolute inset-0 opacity-[0.09] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)]"

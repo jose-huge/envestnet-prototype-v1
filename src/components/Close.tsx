@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/lib/motion'
-import { ArrowLeft, ArrowRight, ChevronRight, Mail, Megaphone } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Mail, Megaphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -53,12 +53,15 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
               <label className="sr-only" htmlFor="sub-email">Work email</label>
               <Input id="sub-email" type="email" required placeholder="Work email" className="h-11" />
               <label className="sr-only" htmlFor="sub-role">Role</label>
-              <select id="sub-role" className="h-11 rounded-md border border-input bg-transparent px-3 text-sm" defaultValue={dial.role === 'leader' ? 'leader' : 'advisor'}>
+              <div className="relative shrink-0 sm:w-44">
+                <select id="sub-role" className="h-11 w-full appearance-none rounded-md border border-input bg-transparent pr-9 pl-3 text-sm" defaultValue={dial.role === 'leader' ? 'leader' : 'advisor'}>
                 <option value="advisor" className="bg-card">Advisor</option>
                 <option value="leader" className="bg-card">Firm leader</option>
                 <option value="ops" className="bg-card">Operations</option>
                 <option value="enterprise" className="bg-card">Enterprise</option>
               </select>
+                <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              </div>
               <Button type="submit" size="lg" className="h-11">Subscribe</Button>
             </form>
           )}
@@ -90,7 +93,7 @@ function InsightsGallery() {
         </div>
       </div>
 
-      <div data-reveal className="mt-8 flex h-[22rem] gap-3 sm:h-[30rem]">
+      <div data-reveal className="mt-8 flex h-[22rem] gap-3 [--sliver:2.5rem] sm:h-[30rem] sm:[--sliver:4rem]">
         {INSIGHTS.map((x, i) => {
           const on = i === active
           return (
@@ -100,11 +103,11 @@ function InsightsGallery() {
               onClick={() => setActive(i)}
               aria-label={on ? x.title : `Show: ${x.title}`}
               aria-current={on}
-              style={{ flexBasis: on ? '100%' : undefined }}
+              style={{ flexGrow: on ? 1 : 0, flexShrink: 0, flexBasis: 'var(--sliver)' }}
               className={cn(
                 'group relative min-w-0 overflow-hidden rounded-2xl text-left',
-                !reduced && 'transition-[flex-basis,width] duration-700 ease-[cubic-bezier(0.65,0,0.2,1)]',
-                on ? 'shrink' : 'w-10 shrink-0 cursor-pointer sm:w-16',
+                !reduced && 'transition-[flex-grow] duration-700 ease-[cubic-bezier(0.65,0,0.2,1)]',
+                !on && 'cursor-pointer',
               )}
             >
               <img
