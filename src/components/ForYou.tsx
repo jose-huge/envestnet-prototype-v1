@@ -52,7 +52,7 @@ export function ForYou({ resolved, onTour, onBook }: Props) {
                 type="button"
                 onClick={() => onTour(n.tour)}
                 aria-label={`${n.title}: ${n.tourTitle}. Watch the tour.`}
-                className="group relative block h-auto w-full lg:h-[26rem] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] p-7 text-left transition-all hover:border-accent/50 hover:shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="group grain grain-light relative block h-auto w-full lg:h-[26rem] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] p-7 text-left transition-all hover:border-accent/50 hover:shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
               >
                 <span className="relative block lg:h-full">
                 <span className="flex items-start justify-between gap-4">

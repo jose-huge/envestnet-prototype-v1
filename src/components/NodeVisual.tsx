@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 
 function Panel({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={cn('rounded-2xl border border-white/70 bg-white/80 p-4 shadow-[0_8px_30px_-12px_rgba(20,60,70,0.25)] ring-4 ring-white/40 backdrop-blur', className)}>
+    <div className={cn('rounded-2xl border border-white/70 bg-white p-4 shadow-[0_8px_30px_-12px_rgba(20,60,70,0.25)] ring-4 ring-white/40', className)}>
       {children}
     </div>
   )
@@ -85,7 +85,7 @@ function Reporting() {
 }
 
 function Integrations() {
-  const chip = 'rounded-xl border border-white/80 bg-white/90 px-3 py-2 text-xs font-medium text-foreground shadow-sm'
+  const chip = 'rounded-xl border border-white/80 bg-white px-3 py-2 text-xs font-medium text-foreground shadow-sm'
   return (
     <div className="flex items-center gap-3">
       <div className="flex flex-col gap-2">
@@ -157,7 +157,7 @@ function Uma() {
       </Panel>
       <div className="flex flex-col gap-1.5">
         {['Household A', 'Household B', 'Household C'].map((n) => (
-          <span key={n} className="flex items-center gap-2 rounded-lg border border-white/80 bg-white/90 px-3 py-1.5 text-xs text-foreground shadow-sm">
+          <span key={n} className="flex items-center gap-2 rounded-lg border border-white/80 bg-white px-3 py-1.5 text-xs text-foreground shadow-sm">
             <span className="h-px w-4 bg-accent/60" />
             {n}
             <span className="ml-1 font-mono text-[10px] text-accent">tax-aware</span>

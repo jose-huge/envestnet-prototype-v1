@@ -96,6 +96,11 @@ section.dark, footer.dark, .dark-band { background-color: var(--background); col
    Use with `grain`, e.g. class="grain grain-dark". */
 .grain-dark { --grain: 0.08; }
 .grain-color { --grain: 0.32; }
+/* Light tinted surfaces (mint cards and panels): multiply darkens the tint instead of greying it. */
+.grain-light { --grain: 0.26; --grain-blend: multiply; }
+/* On light surfaces the grain sits behind the content (negative z-index inside its own stacking context), so white cards and text on top stay clean. */
+.grain.grain-light { isolation: isolate; }
+.grain.grain-light::after { z-index: -1; }
 .grain { position: relative; }
 .grain::after {
   content: '';
@@ -107,6 +112,7 @@ section.dark, footer.dark, .dark-band { background-color: var(--background); col
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2.6' intercept='-0.8'/%3E%3CfeFuncG type='linear' slope='2.6' intercept='-0.8'/%3E%3CfeFuncB type='linear' slope='2.6' intercept='-0.8'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 240px 240px;
   opacity: var(--grain, 0.1);
+  mix-blend-mode: var(--grain-blend, normal);
 }
 
 @keyframes grow { from { width: 0 } to { width: 100% } }

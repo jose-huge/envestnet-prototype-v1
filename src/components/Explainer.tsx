@@ -56,7 +56,7 @@ export function Explainer({ reduced }: { reduced: boolean }) {
           ref={diagram}
           role="img"
           aria-label="Plan flows into invest, then report; hand off and run the firm sit underneath. One connected platform."
-          className="relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
+          className="grain grain-light [--grain:0.16] relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
         >
           <div
             ref={grid}
@@ -98,7 +98,7 @@ function Card({ box, kicker, title, meta, ring }: { box: string; kicker: string;
   return (
     <div
       data-box
-      className={`absolute ${box} rounded-2xl border border-white/70 bg-white/85 p-4 shadow-[0_10px_30px_-12px_rgba(20,60,70,0.3)] ring-4 ring-white/40 backdrop-blur`}
+      className={`absolute ${box} rounded-2xl border border-white/70 bg-white p-4 shadow-[0_10px_30px_-12px_rgba(20,60,70,0.3)] ring-4 ring-white/40`}
     >
       <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{kicker}</p>
       <div className="mt-2 flex items-center gap-3">
