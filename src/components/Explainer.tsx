@@ -7,6 +7,7 @@ import { gsap, useReveal } from '@/lib/motion'
 export function Explainer({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
   const diagram = useRef<HTMLDivElement>(null)
+  const grid = useRef<HTMLDivElement>(null)
   useReveal(root, reduced)
 
   // Draw the diagram's connections as it scrolls into view.
@@ -21,6 +22,20 @@ export function Explainer({ reduced }: { reduced: boolean }) {
       gsap.timeline({ scrollTrigger: { trigger: diagram.current, start: 'top 75%', once: true } })
         .from('[data-box]', { opacity: 0, y: 16, duration: 0.6, stagger: 0.12, ease: 'power3.out' })
         .to(paths, { strokeDashoffset: 0, duration: 0.9, stagger: 0.15, ease: 'power2.inOut' }, '-=0.4')
+    }, diagram)
+    return () => ctx.revert()
+  }, [reduced])
+
+  // The hero's grid, carried into this panel: it is revealed top-down as the panel scrolls through the viewport.
+  useLayoutEffect(() => {
+    const el = grid.current
+    if (!el || !diagram.current) return
+    if (reduced) {
+      el.style.setProperty('--r', '100')
+      return
+    }
+    const ctx = gsap.context(() => {
+      gsap.fromTo(el, { '--r': -35 }, { '--r': 100, ease: 'none', scrollTrigger: { trigger: diagram.current, start: 'top 85%', end: 'bottom 45%', scrub: true } })
     }, diagram)
     return () => ctx.revert()
   }, [reduced])
@@ -43,12 +58,18 @@ export function Explainer({ reduced }: { reduced: boolean }) {
           aria-label="Plan flows into invest, then report; hand off and run the firm sit underneath. One connected platform."
           className="relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
         >
+          <div
+            ref={grid}
+            aria-hidden
+            style={{ '--r': -35 } as React.CSSProperties}
+            className="absolute inset-0 opacity-[0.1] [background-image:linear-gradient(to_right,var(--accent)_1px,transparent_1px),linear-gradient(to_bottom,var(--accent)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:linear-gradient(to_bottom,#000_calc(var(--r)*1%),transparent_calc(var(--r)*1%+35%))]"
+          />
           <svg viewBox="0 0 400 500" preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none" aria-hidden>
             <defs>
               <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="var(--accent)" stopOpacity="0.15" />
-                <stop offset="0.5" stopColor="var(--accent)" stopOpacity="0.7" />
-                <stop offset="1" stopColor="var(--accent)" stopOpacity="0.2" />
+                <stop offset="0" stopColor="var(--accent)" stopOpacity="0.6" />
+                <stop offset="0.5" stopColor="var(--accent)" stopOpacity="0.95" />
+                <stop offset="1" stopColor="var(--accent)" stopOpacity="0.6" />
               </linearGradient>
             </defs>
             {[-10, -5, 0, 5, 10].map((dx) => (
@@ -56,10 +77,9 @@ export function Explainer({ reduced }: { reduced: boolean }) {
                 key={dx}
                 data-draw
                 transform={`translate(${dx} 0)`}
-                d="M120 70 C120 130 260 120 260 190 S130 260 130 320 S260 380 260 440"
+                d="M120 -30 L120 70 C120 130 260 120 260 190 S130 260 130 320 S260 380 260 440 L260 530"
                 stroke="url(#ribbon)"
                 strokeWidth="1"
-                vectorEffect="non-scaling-stroke"
                 opacity={dx === 0 ? 1 : 0.55}
               />
             ))}
