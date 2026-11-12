@@ -44,9 +44,8 @@ export function ForYou({ resolved, onTour, onBook }: Props) {
           </div>
         </div>
 
-        {/* How it connects for you: the flow this answer runs through, in order, one card per step. */}
-        <h3 className="mt-16 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">How it connects for you</h3>
-        <ol className="mt-4 grid gap-4 lg:grid-cols-5">
+        {/* The flow this answer runs through, in order, one card per step. */}
+        <ol className="mt-14 grid gap-4 lg:grid-cols-5">
           {activeNodes.map((n, i) => (
             <li key={`${resolved.url}-${n.key}`} data-swap className={cn('min-w-0', SPANS[i])}>
               <button

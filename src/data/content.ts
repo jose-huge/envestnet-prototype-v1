@@ -7,11 +7,8 @@ export type Status = 'sourced' | 'lock' | 'placeholder' | 'draft'
 
 /* Beat 3: Envestnet in 60 seconds */
 export const EXPLAINER = {
-  lines: [
-    'Envestnet is the technology behind about a third of US financial advisors.',
-    'Plan, invest, report and run the firm on one connected platform, or use just the piece you need.',
-    'Run the investing yourself, hand it off, or anywhere in between.',
-  ],
+  headline: 'The technology behind a third of US advisors.',
+  body: 'Plan, invest, report and run your firm on one connected platform. Use all of it or just the piece you need. Run the investing yourself, hand it off, or anywhere in between.',
   faq: [
     {
       q: 'What does Envestnet actually do?',

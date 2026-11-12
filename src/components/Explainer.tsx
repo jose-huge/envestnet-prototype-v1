@@ -6,7 +6,7 @@ import { gsap, useReveal } from '@/lib/motion'
 // Beat 3: answer "what does Envestnet do?" before anyone has to ask sales.
 export function Explainer({ reduced }: { reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
-  const diagram = useRef<SVGSVGElement>(null)
+  const diagram = useRef<HTMLDivElement>(null)
   useReveal(root, reduced)
 
   // Draw the diagram's connections as it scrolls into view.
@@ -27,57 +27,71 @@ export function Explainer({ reduced }: { reduced: boolean }) {
 
   return (
     <section ref={root} id="explainer" className="scroll-mt-20 border-y bg-surface px-4 py-24 sm:px-6">
-      <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
         <div className="min-w-0">
-          <p data-reveal className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Envestnet in 60 seconds</p>
-          <ol className="mt-6 flex flex-col gap-6">
-            {EXPLAINER.lines.map((l, i) => (
-              <li data-reveal key={l} className="flex gap-5">
-                <span className="mt-1.5 font-mono text-xs text-accent">0{i + 1}</span>
-                <p className="font-display text-[clamp(1.35rem,2.4vw,1.9rem)] leading-snug font-medium text-balance">{l}</p>
-              </li>
-            ))}
-          </ol>
+          <h2 data-reveal className="text-[clamp(2.2rem,4.8vw,4rem)] leading-[1] font-semibold text-balance">{EXPLAINER.headline}</h2>
+          <p data-reveal className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">{EXPLAINER.body}</p>
           <a data-reveal href="#" className="mt-8 inline-flex items-center gap-2 font-medium text-accent">
             What is Envestnet <ArrowRight className="size-4" />
           </a>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-8">
-          {/* Simple diagram: the jobs, connected. Same diagram ships on the explainer page. */}
-          <svg ref={diagram} viewBox="0 0 560 300" className="w-full" role="img" aria-label="Plan connects to invest, invest to report; run the firm underpins all three; hand off branches from invest.">
+        {/* The jobs, connected: sample cards floating along one flowing line. */}
+        <div
+          ref={diagram}
+          role="img"
+          aria-label="Plan flows into invest, then report; hand off and run the firm sit underneath. One connected platform."
+          className="relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
+        >
+          <svg viewBox="0 0 400 500" preserveAspectRatio="none" className="absolute inset-0 size-full" fill="none" aria-hidden>
             <defs>
-              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M0,0 L10,5 L0,10 z" fill="var(--accent)" />
-              </marker>
+              <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--accent)" stopOpacity="0.15" />
+                <stop offset="0.5" stopColor="var(--accent)" stopOpacity="0.7" />
+                <stop offset="1" stopColor="var(--accent)" stopOpacity="0.2" />
+              </linearGradient>
             </defs>
-            <g fill="none" stroke="var(--accent)" strokeWidth="1.5" markerEnd="url(#arr)">
-              <path data-draw d="M150 70 H205" />
-              <path data-draw d="M335 70 H390" />
-              <path data-draw d="M270 100 V150" />
-              <path data-draw d="M85 220 V105" opacity="0.5" markerEnd="none" />
-              <path data-draw d="M465 220 V105" opacity="0.5" markerEnd="none" />
-            </g>
-            {[
-              { x: 20, y: 40, w: 130, t: 'Plan', s: 'MoneyGuide' },
-              { x: 205, y: 40, w: 130, t: 'Invest', s: 'Tamarac · models' },
-              { x: 390, y: 40, w: 150, t: 'Report', s: 'Reports · portal' },
-              { x: 195, y: 150, w: 150, t: 'Hand off', s: 'Managed solutions' },
-            ].map((b) => (
-              <g key={b.t} data-box>
-                <rect x={b.x} y={b.y} width={b.w} height="60" rx="12" fill="var(--card)" stroke="var(--border)" />
-                <text x={b.x + 16} y={b.y + 27} fill="var(--foreground)" fontSize="16" fontWeight="600" fontFamily="var(--font-display)">{b.t}</text>
-                <text x={b.x + 16} y={b.y + 46} fill="var(--muted-foreground)" fontSize="11" fontFamily="var(--font-mono)">{b.s}</text>
-              </g>
+            {[-10, -5, 0, 5, 10].map((dx) => (
+              <path
+                key={dx}
+                data-draw
+                transform={`translate(${dx} 0)`}
+                d="M120 70 C120 130 260 120 260 190 S130 260 130 320 S260 380 260 440"
+                stroke="url(#ribbon)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+                opacity={dx === 0 ? 1 : 0.55}
+              />
             ))}
-            <g data-box>
-              <rect x="20" y="220" width="520" height="56" rx="12" fill="color-mix(in oklch, var(--accent) 10%, transparent)" stroke="color-mix(in oklch, var(--accent) 35%, transparent)" />
-              <text x="36" y="246" fill="var(--foreground)" fontSize="15" fontWeight="600" fontFamily="var(--font-display)">Run the firm</text>
-              <text x="36" y="264" fill="var(--muted-foreground)" fontSize="11" fontFamily="var(--font-mono)">Data &amp; AI · your CRM and custodian, connected</text>
-            </g>
           </svg>
+          <Card box="left-[5%] top-[5%] w-[56%]" kicker="Plan · MoneyGuide" title="Plan on track" meta="87% likelihood" ring />
+          <Card box="left-[39%] top-[27%] w-[56%]" kicker="Invest · Tamarac" title="200 accounts rebalanced" meta="Ready to trade" />
+          <Card box="left-[5%] top-[49%] w-[56%]" kicker="Report · Portal" title="Q3 report sent" meta="Clients notified" />
+          <Card box="left-[39%] top-[72%] w-[56%]" kicker="Hand off · Run the firm" title="Managed, with one view" meta="CRM and custodian connected" />
         </div>
       </div>
     </section>
+  )
+}
+
+function Card({ box, kicker, title, meta, ring }: { box: string; kicker: string; title: string; meta: string; ring?: boolean }) {
+  return (
+    <div
+      data-box
+      className={`absolute ${box} rounded-2xl border border-white/70 bg-white/85 p-4 shadow-[0_10px_30px_-12px_rgba(20,60,70,0.3)] ring-4 ring-white/40 backdrop-blur`}
+    >
+      <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{kicker}</p>
+      <div className="mt-2 flex items-center gap-3">
+        {ring && (
+          <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: 'conic-gradient(var(--accent) 0 87%, color-mix(in oklch, var(--accent) 15%, transparent) 87% 100%)' }}>
+            <span className="size-6 rounded-full bg-white" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="font-display text-[15px] leading-tight font-semibold text-foreground">{title}</p>
+          <p className="mt-0.5 text-xs text-accent">{meta}</p>
+        </div>
+      </div>
+    </div>
   )
 }
