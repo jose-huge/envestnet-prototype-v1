@@ -69,14 +69,10 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
           className="grid gap-6 rounded-2xl border border-white/15 bg-[oklch(0.25_0.006_260/0.85)] p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium">Tell us how you work. We’ll show you the parts that fit.</p>
-            <p className="mt-3 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">How much do you want to run yourself?</p>
+            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">How much do you want to run yourself?</p>
             <p className="mt-2 font-display text-2xl font-semibold" data-swap key={stop.key}>
               {stop.label}
             </p>
-            <Badge variant={stop.source === 'envestnet' ? 'accent' : 'warn'} className="mt-2 font-mono text-[10px] uppercase">
-              {stop.source === 'envestnet' ? 'Mapping from Envestnet' : 'Huge hypothesis'}
-            </Badge>
           </div>
           <div className="min-w-0">
             <StopSlider dial={dial} setDial={setDial} />

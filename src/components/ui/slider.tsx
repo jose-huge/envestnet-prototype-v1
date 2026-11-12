@@ -17,7 +17,7 @@ function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }
       className={cn('relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50', className)}
       {...props}
     >
-      <SliderPrimitive.Track data-slot="slider-track" className="bg-muted relative grow overflow-hidden rounded-full h-1.5 w-full">
+      <SliderPrimitive.Track data-slot="slider-track" className="bg-foreground/20 relative grow overflow-hidden rounded-full h-1.5 w-full">
         <SliderPrimitive.Range data-slot="slider-range" className="bg-accent absolute h-full" />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
