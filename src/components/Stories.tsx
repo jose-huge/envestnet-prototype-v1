@@ -6,7 +6,7 @@ import { useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type Filter = 'All' | Segment
-const FILTERS: Filter[] = ['All', 'RIA under $1B', 'RIA $1B+', 'Enterprise']
+const FILTERS: Filter[] = ['All', 'RIAs', 'Enterprise']
 
 // Placeholder art: one calm gradient per card with a faint grid. Swap for real photography or client brand art later.
 const ART = [
@@ -28,7 +28,7 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
   useEffect(() => setFilter('All'), [stopKey, dial.role])
 
   const stories = useMemo(() => {
-    const matches = (s: (typeof STORIES)[number]) => s.stops.includes(stopKey) && (dial.role !== 'leader' || s.segment !== 'RIA under $1B')
+    const matches = (s: (typeof STORIES)[number]) => s.stops.includes(stopKey) || (dial.role === 'leader' && s.segment === 'Enterprise')
     return STORIES.filter((s) => filter === 'All' || s.segment === filter).sort((a, b) => Number(matches(b)) - Number(matches(a)))
   }, [filter, stopKey, dial.role])
 
@@ -108,14 +108,15 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
                   aria-hidden
                   className="absolute inset-0 opacity-[0.09] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)]"
                 />
+                {s.place && <p className="absolute top-5 left-6 font-mono text-[11px] tracking-wide text-white/70 uppercase">{s.place}</p>}
                 <div className="absolute inset-0 grid place-items-center px-6 text-center">
-                  <p className="font-display text-[clamp(2.4rem,4.4vw,3.6rem)] leading-none font-semibold tracking-tight text-white">{s.metric}</p>
+                  <p className="font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] font-semibold tracking-tight text-balance text-white">{s.firm}</p>
                 </div>
-                <p className="absolute bottom-5 left-6 font-display text-lg font-medium text-white/90">{s.firm}</p>
+                <p className="absolute right-6 bottom-5 left-6 text-sm font-medium text-white/85">{s.fact}</p>
               </div>
-              <blockquote className="mt-5 font-display text-xl leading-snug font-medium text-balance">{s.outcome}</blockquote>
-              <a href="#" className="mt-4 inline-flex items-center gap-1 font-medium text-accent hover:underline underline-offset-4">
-                Read the story <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              <p className="mt-5 font-display text-xl leading-snug font-medium text-balance">{s.outcome}</p>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 font-medium text-accent underline-offset-4 hover:underline">
+                Read {s.firm.endsWith('s') ? `${s.firm}’` : `${s.firm}’s`} story <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
               </a>
             </figure>
           ))}

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 
 const COLS = [
   { title: 'Platform', links: ['Planning', 'Trading & rebalancing', 'Reporting & portal', 'Managed solutions', 'Integrations', 'Data & AI'] },
-  { title: 'Who we serve', links: ['RIAs', 'Firm leaders', 'Broker-dealers', 'Asset managers', 'Banks & trust'] },
+  { title: 'Who we serve', links: ['RIAs', 'Financial professionals', 'Financial institutions', 'Asset managers'] },
   { title: 'Company', links: ['About', 'Insights', 'Newsroom', 'Careers', 'Contact'] },
 ]
 
@@ -44,7 +44,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
           <p>© 2026 Envestnet · Privacy · Terms · Disclosures</p>
-          <p>Prototype by Huge · pre-brand wireframe · sample data in product screens and stories</p>
+          <p>Prototype by Huge · pre-brand wireframe · sample data in product screens and tours</p>
         </div>
       </div>
     </footer>

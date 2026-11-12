@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowUpRight, BookOpen, CalendarClock, Pause, Play, RotateCcw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { TourKey } from '@/data/dial'
+import { TOUR_READS } from '@/data/content'
 import { TOURS } from './screens'
 import { cn } from '@/lib/utils'
 
@@ -96,6 +97,23 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
                 </Button>
               </div>
             </div>
+
+            {/* Go deeper: appears when the tour finishes, one real read on the same topic */}
+            {done && tour && (
+              <a
+                href={TOUR_READS[tour].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-4 border-t bg-accent/[0.06] px-6 py-4 transition-colors hover:bg-accent/10 animate-in fade-in-0 slide-in-from-bottom-1 duration-500"
+              >
+                <BookOpen className="size-5 shrink-0 text-accent" />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">Go deeper · {TOUR_READS[tour].type}</span>
+                  <span className="mt-0.5 block font-medium leading-snug group-hover:text-accent">{TOUR_READS[tour].title}</span>
+                </span>
+                <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-accent" />
+              </a>
+            )}
           </>
         )}
       </DialogContent>

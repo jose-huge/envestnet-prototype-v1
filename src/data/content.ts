@@ -1,7 +1,7 @@
 // Content for beats 3, 5, 6 and 7. Status tags keep the pitch honest:
 // "sourced" = from the RFP, intake call or research; "lock" = figure Envestnet must confirm; "placeholder" = sample to replace.
 
-import type { DialState, StopKey } from './dial'
+import type { DialState, StopKey, TourKey } from './dial'
 
 export type Status = 'sourced' | 'lock' | 'placeholder' | 'draft'
 
@@ -16,15 +16,15 @@ export const EXPLAINER = {
     },
     {
       q: 'How is Envestnet different from Orion?',
-      a: 'Draft for compliance: a factual, sourced comparison on integration depth, managed solutions and scale. This is the page AI answer engines and sales both point to.',
+      a: 'Envestnet brings planning (MoneyGuide), trading and reporting (Tamarac) and managed solutions, including 1,700+ third-party SMAs, onto one platform used by more than a third of advisors. A sourced side-by-side comparison is in compliance review.',
     },
     {
       q: 'Can I keep the CRM and custodian I already use?',
-      a: 'Draft for compliance: list the supported CRMs and custodians, and how deep each connection goes (one-way, two-way, native).',
+      a: 'Yes. Keep your CRM or use Tamarac CRM. Custodian data comes in reconciled across custodians, and partners such as MoneyGuide, iCapital and Canoe Intelligence plug in.',
     },
     {
       q: 'Do I have to switch everything at once?',
-      a: 'No. Start with the piece you need and connect the rest when you’re ready. Vestmark’s commitment is “no forced migrations.”',
+      a: 'No. Start with the piece you need and connect the rest when you’re ready. Envestnet’s stated approach, from the Vestmark announcement: “no forced migration.”',
     },
   ],
 }
@@ -35,13 +35,14 @@ export interface ProofStat {
   label: string
   asOf: string
   source: string
+  url?: string
   status: Status
 }
 
 export const PROOF_BAND: ProofStat[] = [
-  { value: '~1 in 3', label: 'US advisors use Envestnet', asOf: 'Nov 2026', source: 'Envestnet RFP', status: 'sourced' },
-  { value: '~40%', label: 'of $1B+ RIAs work with Envestnet', asOf: 'Dec 31, 2024', source: 'envestnet.com/rias', status: 'sourced' },
-  { value: '$—T', label: 'platform assets', asOf: 'To lock', source: 'Site shows $6.2T, $6.5T, $7.4T; RFP says “nearly $8T”', status: 'lock' },
+  { value: '~1 in 3', label: 'US advisors use Envestnet', asOf: 'Sep 9, 2026', source: 'Envestnet press release', url: 'https://www.envestnet.com/newsroom/press-releases/envestnet-acquire-vestmark-extending-its-capabilities-meet-advisor-markets', status: 'sourced' },
+  { value: '~40%', label: 'of $1B+ RIAs work with Envestnet', asOf: 'Dec 31, 2024', source: 'envestnet.com/rias', url: 'https://www.envestnet.com/rias', status: 'sourced' },
+  { value: '$8T', label: 'in platform assets', asOf: 'Sep 9, 2026', source: 'Envestnet press release', url: 'https://www.envestnet.com/newsroom/press-releases/envestnet-acquire-vestmark-extending-its-capabilities-meet-advisor-markets', status: 'lock' }, // now public in the Vestmark release; older site pages still show $6.2T–$7.4T
 ]
 
 export const SCORES = [
@@ -49,99 +50,65 @@ export const SCORES = [
   { score: '24.23%', label: 'MoneyGuide planning market share', note: 'Among planning tools', source: 'T3/Inside Information survey, 2026' },
 ]
 
-export type Segment = 'RIA under $1B' | 'RIA $1B+' | 'Enterprise'
+export type Segment = 'RIAs' | 'Enterprise'
 
 export interface Story {
   firm: string
+  place?: string
   segment: Segment
   stops: StopKey[]
-  quote: string
-  person: string // role only until Envestnet supplies a named, approved client
-  initials: string
-  stats: { value: string; label: string }[]
-  goal: string
-  tools: string[]
-  change: string
-  outcome: string
-  metric: string
+  fact: string // one verifiable line, shown on the card art
+  outcome: string // our summary of the published story, not a quote
+  url: string
+  date: string
 }
 
-// Illustrative only. Quotes, roles and numbers are placeholders; Envestnet supplies real, approved testimonials.
+// Real, public client stories from envestnet.com/client-stories and resources.envestnet.com (checked Nov 12, 2026).
+// Facts are from the published pieces; outcome lines are summaries, not quotes. Check with Envestnet before reuse.
 export const STORIES: Story[] = [
   {
-    firm: 'Founder-led RIA, 3 offices',
-    segment: 'RIA under $1B',
+    firm: 'LibertyFi',
+    place: 'Birmingham, AL',
+    segment: 'RIAs',
     stops: ['run', 'mix'],
-    quote: 'Quarter-end used to eat a week of my team’s time. Now we rebalance every account in a morning and spend the rest of the week with clients.',
-    person: 'Founder & CIO',
-    initials: 'FC',
-    stats: [{ value: '900', label: 'accounts on models' }, { value: '1 morning', label: 'quarter-end rebalance' }, { value: '4 days', label: 'back per quarter' }],
-    goal: 'Stop rebalancing in spreadsheets.',
-    tools: ['Tamarac trading', 'Tamarac reporting'],
-    change: 'Moved 900 accounts to model-based rebalancing.',
-    outcome: 'Quarter-end rebalance in a morning, not a week.',
-    metric: '1 morning',
+    fact: '$20B+ in client assets (combined firm, May 2024)',
+    outcome: 'Started at a kitchen table in 2017, LibertyFi now supports advisors across the U.S. on the Envestnet platform.',
+    url: 'https://www.envestnet.com/wealth-management/finding-success-unlikely-city',
+    date: 'May 13, 2024',
   },
   {
-    firm: 'Multi-office RIA consolidator',
-    segment: 'RIA $1B+',
-    stops: ['run', 'build'],
-    quote: 'We absorbed two firms without standing up a second tech stack. Same data, same reports, one standard across every advisor.',
-    person: 'Chief Operating Officer',
-    initials: 'CO',
-    stats: [{ value: '90 days', label: 'to migrate 2 firms' }, { value: '60', label: 'advisors on one standard' }, { value: '0', label: 'client-facing downtime' }],
-    goal: 'Absorb two acquisitions without a second tech stack.',
-    tools: ['Tamarac', 'Integrations', 'Data & AI'],
-    change: 'Migrated both firms in 90 days, no client-facing downtime.',
-    outcome: 'One data model and reporting standard across 60 advisors.',
-    metric: '90 days',
-  },
-  {
-    firm: 'Independent advisor team',
-    segment: 'RIA under $1B',
-    stops: ['handoff', 'mix'],
-    quote: 'Handing off the investing didn’t mean handing off the client. We kept the relationship and doubled the time we spend in reviews.',
-    person: 'Lead Advisor, CFP®',
-    initials: 'LA',
-    stats: [{ value: '2x', label: 'review meetings' }, { value: '100%', label: 'of plans tied to a model' }, { value: '3 wks', label: 'to hand off the book' }],
-    goal: 'Spend time with clients, not on trading.',
-    tools: ['MoneyGuide', 'Managed solutions'],
-    change: 'Handed off investment management to models tied to each plan.',
-    outcome: 'Advisors kept the relationship and doubled review meetings.',
-    metric: '2x reviews',
-  },
-  {
-    firm: 'Broker-dealer advisor program',
+    firm: 'Osaic',
+    place: 'Phoenix, AZ',
     segment: 'Enterprise',
-    stops: ['handoff', 'build'],
-    quote: 'Our recruits understand the program on day one. It carries our name, and the platform behind it just works.',
-    person: 'Head of Advisor Technology',
-    initials: 'HT',
-    stats: [{ value: '2,000', label: 'advisors on one program' }, { value: '1', label: 'white-labeled platform' }, { value: 'Day 1', label: 'recruit onboarding' }],
-    goal: 'Give 2,000 advisors one managed-account program.',
-    tools: ['Managed solutions', 'Models & UMA'],
-    change: 'Launched a white-labeled program powered by Envestnet.',
-    outcome: 'A story recruits understand on day one.',
-    metric: '2,000 advisors',
+    stops: ['build', 'handoff'],
+    fact: '11,000 advisors · 10+ years on Envestnet',
+    outcome: 'Osaic builds a community for its 11,000 advisors on technology it has run with Envestnet for more than a decade.',
+    url: 'https://www.envestnet.com/wealth-management/success-through-partnership-and-growth',
+    date: 'May 13, 2024',
   },
   {
-    firm: 'Strategist team at an RIA',
-    segment: 'RIA $1B+',
-    stops: ['build'],
-    quote: 'We build the model once. Every account follows the house view, with tax budgets and restrictions handled per client.',
-    person: 'Director of Investments',
-    initials: 'DI',
-    stats: [{ value: '1', label: 'model, every account' }, { value: '$2,500', label: 'tax budget per account' }, { value: '±3%', label: 'drift band, monitored' }],
-    goal: 'Run one model across every account, tax-aware.',
-    tools: ['Models & UMA', 'Overlay & tax'],
-    change: 'Built the model once and rolled it out with tax budgets per account.',
-    outcome: 'Every account aligned to the house view.',
-    metric: 'Every account',
+    firm: 'Park Avenue Securities',
+    place: 'New York, NY',
+    segment: 'Enterprise',
+    stops: ['mix', 'handoff'],
+    fact: 'Technology, teaming and relationships',
+    outcome: 'Park Avenue Securities drives growth for its associates through technology, teaming and relationships, built on Envestnet.',
+    url: 'https://www.envestnet.com/wealth-management/path-success',
+    date: 'May 13, 2024',
+  },
+  {
+    firm: 'Keebeck',
+    segment: 'RIAs',
+    stops: ['run', 'build'],
+    fact: 'Envestnet | Tamarac',
+    outcome: 'Keebeck automated billing and added reporting, a white-label client app and outside assets with Envestnet | Tamarac.',
+    url: 'https://resources.envestnet.com/homepage-stream/keebeck-client-spotlight',
+    date: 'Client spotlight',
   },
 ]
 
 export const NINETY_DAYS = [
-  { days: 'Day 0–15', title: 'Map', body: 'Accounts, custodians and data mapped. Integrations scoped.', owner: 'Implementation lead (name TBD)' },
+  { days: 'Day 0–15', title: 'Map', body: 'Accounts, custodians and data mapped. Integrations scoped.', owner: 'Implementation lead' },
   { days: 'Day 15–45', title: 'Convert', body: 'Data converted and connections turned on. Your CRM stays.', owner: 'Data conversion team' },
   { days: 'Day 45–75', title: 'Run in parallel', body: 'Old and new run side by side. Advisors trained by role.', owner: 'Client success lead' },
   { days: 'Day 75–90', title: 'Go live', body: 'Switch over. Nothing goes dark for clients.', owner: 'Implementation lead' },
@@ -151,7 +118,7 @@ export const NINETY_DAYS = [
 export type AudienceKey = 'advisor' | 'leader' | 'client' | 'bd' | 'am' | 'bank' | 'browse'
 
 export const AUDIENCES: { key: AudienceKey; label: string; primary: string; secondary: string; dest: string }[] = [
-  { key: 'advisor', label: 'RIA advisor', primary: 'Watch the 90-second tour', secondary: 'Book 15 minutes', dest: 'Tour, then inline scheduler' },
+  { key: 'advisor', label: 'RIA advisor', primary: 'Watch a 60-second tour', secondary: 'Book 15 minutes', dest: 'Tour, then inline scheduler' },
   { key: 'leader', label: 'Firm leader', primary: 'Book 15 minutes', secondary: 'Read peer stories', dest: 'Scheduler with agenda' },
   { key: 'client', label: 'Existing client', primary: 'See what you can turn on', secondary: 'Log in', dest: 'Already-on-Envestnet view' },
   { key: 'bd', label: 'Broker-dealer home office', primary: 'Book 15 minutes with enterprise', secondary: 'See the parent story', dest: '/broker-dealers (new)' },
@@ -165,32 +132,71 @@ export function audienceFor(d: DialState): AudienceKey {
 }
 
 /* Beat 7: Close */
+// Promotions point to real, published Envestnet resources (checked Nov 12, 2026). Events page lists none upcoming.
 export const PROMOS: Record<'advisor' | 'leader' | 'client', Record<StopKey, { kicker: string; title: string; cta: string }>> = {
   advisor: {
-    build: { kicker: 'Webinar · Dec 4', title: 'Running one model across every account, tax-aware', cta: 'Save a seat' },
-    run: { kicker: 'Webinar · Dec 4', title: 'Rebalancing at scale: a live walkthrough', cta: 'Save a seat' },
-    mix: { kicker: 'Guide', title: 'When to run it yourself and when to hand it off', cta: 'Read the guide' },
-    handoff: { kicker: 'Guide', title: 'Choosing a managed solution: 7 questions to ask', cta: 'Read the guide' },
+    build: { kicker: 'Whitepaper', title: 'Investment considerations for direct indexing strategies', cta: 'Read the whitepaper' },
+    run: { kicker: 'On-demand webinar · 56 min', title: 'Tamarac Report Studio: the future of advisor reporting', cta: 'Watch now' },
+    mix: { kicker: 'Whitepaper', title: '5 key trends defining the RIA industry in 2026', cta: 'Read the whitepaper' },
+    handoff: { kicker: 'Guide', title: 'Your guide to getting started with UMAs', cta: 'Read the guide' },
   },
   leader: {
-    build: { kicker: 'Playbook', title: 'One house view across every advisor', cta: 'Get the playbook' },
-    run: { kicker: 'Playbook', title: 'Absorbing an acquisition without a second tech stack', cta: 'Get the playbook' },
-    mix: { kicker: 'Playbook', title: 'Standardize models without losing advisor freedom', cta: 'Get the playbook' },
-    handoff: { kicker: 'Playbook', title: 'Launching a firm-wide managed-account program', cta: 'Get the playbook' },
+    build: { kicker: 'Article', title: 'What firms should standardize before they scale', cta: 'Read the article' },
+    run: { kicker: 'On-demand webinar', title: 'Tamarac’s 2026 roadmap: what’s new and what’s ahead', cta: 'Watch now' },
+    mix: { kicker: 'Article', title: 'How firms can scale advisor flexibility without adding complexity', cta: 'Read the article' },
+    handoff: { kicker: 'News · Oct 27, 2026', title: 'Custom Model Solutions: a white-labeled path to outsourced model management', cta: 'Read the release' },
   },
   client: {
-    build: { kicker: 'New this quarter', title: 'Strategy build is coming to the platform', cta: 'See what’s new' },
-    run: { kicker: 'New this quarter', title: 'Turn on planning: connect MoneyGuide to Tamarac', cta: 'See how' },
-    mix: { kicker: 'New this quarter', title: 'Hand off part of your book in a few clicks', cta: 'See how' },
-    handoff: { kicker: 'New this quarter', title: 'New model programs from 10 asset managers', cta: 'Browse models' },
+    build: { kicker: 'News · Sep 9, 2026', title: 'Envestnet to acquire Vestmark', cta: 'Read the release' },
+    run: { kicker: 'New for Tamarac', title: 'AI Report Studio and full MoneyGuide integration', cta: 'See what’s new' },
+    mix: { kicker: 'On-demand webinar', title: 'Maximizing Tamarac’s UMA platform: new features you can use today', cta: 'Watch now' },
+    handoff: { kicker: 'News · Oct 27, 2026', title: 'Custom Model Solutions for RIAs', cta: 'Read the release' },
   },
 }
 
-// Illustrative: titles, dates and summaries are placeholders. Art is generated (scripts/gen-insight-art.py).
-export const INSIGHTS = [
-  { type: 'Article', date: 'Nov 6, 2026', read: '6 min', title: 'The unbundled tech stack', lead: 'Most firms now run more than one vendor.', desc: 'We looked at how advisory firms assemble their technology today, where the seams show, and what it costs to keep every piece talking to the others.', author: 'Envestnet Research', img: '/insights/insight-1.jpg' },
-  { type: 'Video', date: 'Oct 29, 2026', read: '4 min', title: 'Breakaway advisors: the first 90 days', lead: 'The first 90 days of tech decisions set the pace.', desc: 'Three advisors who left a larger firm walk through what they chose first, what they delayed, and what they would do differently.', author: 'Advisor Solutions', img: '/insights/insight-2.jpg' },
-  { type: 'Report', date: 'Oct 21, 2026', read: '12 min', title: 'Managed accounts in 2027', lead: 'Managed accounts are still where the growth is.', desc: 'Our annual look at flows, fees and adoption, and which advisor segments are moving assets onto models the fastest.', author: 'Envestnet Research', img: '/insights/insight-3.jpg' },
-  { type: 'Article', date: 'Oct 8, 2026', read: '5 min', title: 'Tax-aware investing at scale', lead: 'Tax alpha is now a workflow, not a project.', desc: 'How firms are moving tax-loss harvesting and overlay from a quarterly exercise to something that runs on every account, every day.', author: 'Envestnet Research', img: '/insights/insight-4.jpg' },
-  { type: 'Report', date: 'Sep 24, 2026', read: '10 min', title: 'The next wave of RIA consolidation', lead: 'Acquirers are buying platforms, not just books.', desc: 'What integration looks like after the deal closes, and why a shared data model decides how quickly two firms become one.', author: 'Advisor Solutions', img: '/insights/insight-5.jpg' },
+// Real, published Envestnet pieces (checked Nov 12, 2026). Leads and summaries are ours; titles, dates and sources are theirs.
+// `stops` / `leader` let the Dial pick and order them. Art is generated (scripts/gen-insight-art.py).
+export interface Insight {
+  type: 'Research' | 'Article' | 'Whitepaper'
+  date: string
+  read?: string
+  title: string
+  lead: string
+  desc: string
+  author: string
+  img: string
+  url: string
+  stops: StopKey[]
+  leader?: boolean
+}
+
+export const INSIGHTS: Insight[] = [
+  { type: 'Research', date: 'Oct 7, 2026', read: '5 min', title: 'Retainer fees and the move to planning-led advice', lead: 'Planning retainer fees are up 52% since 2023.', desc: 'Findings from the 2026 State of Financial Planning Fees study with Datos Insights: more advisors charge retainers, and planning technology is how they show the value of advice.', author: 'Envestnet | MoneyGuide', img: '/insights/insight-2.jpg', url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice', stops: ['handoff', 'mix'] },
+  { type: 'Article', date: 'Oct 14, 2026', title: 'The future of tax management is year-round, not year end', lead: 'Tax management is moving from a December task to an everyday one.', desc: 'Why firms are building tax awareness into ongoing portfolio decisions instead of saving it for year end.', author: 'Envestnet', img: '/insights/insight-4.jpg', url: 'https://www.envestnet.com/tax-management/future-tax-management-year-round', stops: ['build'] },
+  { type: 'Article', date: 'Sep 23, 2026', title: 'Why client reporting becomes a growth bottleneck for RIAs', lead: 'Reporting can become the bottleneck as an RIA grows.', desc: 'How smarter reporting cuts the prep work, so advisors spend more time on the client conversations that matter.', author: 'Envestnet', img: '/insights/insight-1.jpg', url: 'https://www.envestnet.com/rias/why-client-reporting-becomes-a-growth-bottleneck-for-RIAs', stops: ['run'] },
+  { type: 'Article', date: 'Oct 19, 2026', title: 'What firms should standardize before they scale', lead: 'Scale starts with a few shared standards.', desc: 'A look at the foundations growing firms put in place before they add advisors and clients.', author: 'Envestnet', img: '/insights/insight-5.jpg', url: 'https://www.envestnet.com/wealth-management/what-firms-should-standardize-before-they-scale', stops: ['mix'], leader: true },
+  { type: 'Whitepaper', date: '2026', title: '5 key trends defining the RIA industry in 2026', lead: 'AI moves from the back office to the client conversation.', desc: 'Envestnet’s outlook for RIAs this year, including how more advisors are adopting AI-powered tools to cut back-office work and anticipate client needs.', author: 'Envestnet', img: '/insights/insight-3.jpg', url: 'https://resources.envestnet.com/homepage-stream/5-key-trends-defining-the-ria-industry-in-2026', stops: ['run', 'build', 'mix', 'handoff'] },
 ]
+
+/* Research Index: headline findings from Envestnet's own research, each sourced and linked. */
+export const RESEARCH_INDEX = {
+  title: '2026 State of Financial Planning Fees',
+  url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice',
+  source: 'Datos Insights survey of 491 financial advisors, Q1 2026, and Envestnet | MoneyGuide survey of 600 financial advisors, 2023.',
+  stats: [
+    { value: '52%', label: 'rise in the average planning retainer fee since 2023, to $6,815' },
+    { value: '38%', label: 'of advisors now use retainer fees, up from 14% in 2023' },
+    { value: '79%', label: 'use planning technology to quantify the impact of their advice' },
+  ],
+}
+
+/* Go deeper: one real Envestnet read at the end of each product tour (checked Nov 12, 2026). */
+export const TOUR_READS: Record<TourKey, { type: string; title: string; url: string }> = {
+  rebalance: { type: 'Article', title: 'The future of tax management is year-round, not year end', url: 'https://www.envestnet.com/tax-management/future-tax-management-year-round' },
+  planning: { type: 'Research', title: 'Retainer fees and the move to planning-led advice', url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice' },
+  reporting: { type: 'Article', title: 'Why client reporting becomes a growth bottleneck for RIAs', url: 'https://www.envestnet.com/rias/why-client-reporting-becomes-a-growth-bottleneck-for-RIAs' },
+  managed: { type: 'Guide', title: 'Your guide to getting started with UMAs', url: 'https://resources.envestnet.com/homepage-stream/your-guide-to-getting-started-with-umas' },
+  strategy: { type: 'Whitepaper', title: 'Investment considerations for direct indexing strategies', url: 'https://resources.envestnet.com/homepage-stream/investment-considerations-for-direct-indexing-strategies' },
+  integrations: { type: 'Brochure', title: 'Unlock the full power of Envestnet | Tamarac with iCapital', url: 'https://resources.envestnet.com/homepage-stream/unlock-the-full-power-of-envestnet-tamarac-with-icapital' },
+  data: { type: 'Whitepaper', title: '5 key trends defining the RIA industry in 2026', url: 'https://resources.envestnet.com/homepage-stream/5-key-trends-defining-the-ria-industry-in-2026' },
+}

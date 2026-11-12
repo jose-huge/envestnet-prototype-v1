@@ -55,7 +55,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
         <div className="max-w-2xl">
           <Badge data-hero-in variant="outline" className="mb-6 gap-2 rounded-full bg-background/50 px-3 py-1 font-mono text-[11px] tracking-wide uppercase backdrop-blur">
             <span className="size-1.5 rounded-full bg-accent" />
-            Wealth management technology
+            Adaptive wealthtech platform
           </Badge>
           <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold">
             Everything your practice runs on, connected.

@@ -84,9 +84,9 @@ export function Explainer({ reduced }: { reduced: boolean }) {
               />
             ))}
           </svg>
-          <Card box="left-[5%] top-[5%] w-[56%]" kicker="Plan · MoneyGuide" title="Plan on track" meta="87% likelihood" ring />
-          <Card box="left-[39%] top-[27%] w-[56%]" kicker="Invest · Tamarac" title="200 accounts rebalanced" meta="Ready to trade" />
-          <Card box="left-[5%] top-[49%] w-[56%]" kicker="Report · Portal" title="Q3 report sent" meta="Clients notified" />
+          <Card box="left-[5%] top-[5%] w-[56%]" kicker="Plan · MoneyGuide" title="Plan on track" meta="87% probability of success" ring />
+          <Card box="left-[39%] top-[27%] w-[56%]" kicker="Invest · Tamarac" title="Model rebalanced in one pass" meta="Losses harvested · ready to trade" />
+          <Card box="left-[5%] top-[49%] w-[56%]" kicker="Report · Portal" title="Q3 report shared" meta="Interactive report in the client portal" />
           <Card box="left-[39%] top-[72%] w-[56%]" kicker="Hand off · Run the firm" title="Managed, with one view" meta="CRM and custodian connected" />
         </div>
       </div>

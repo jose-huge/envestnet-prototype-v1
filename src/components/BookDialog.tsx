@@ -70,7 +70,7 @@ export function BookDialog({ open, onOpenChange, dial, resolved, onTour }: Props
                 className="flex items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:border-foreground/30 [&_svg]:size-4 [&_svg]:text-muted-foreground"
               >
                 <Play />
-                <span><span className="block text-sm font-medium">Not ready?</span><span className="block text-xs text-muted-foreground">Watch a 90-second tour</span></span>
+                <span><span className="block text-sm font-medium">Not ready?</span><span className="block text-xs text-muted-foreground">Watch a 60-second tour</span></span>
               </button>
             </div>
 

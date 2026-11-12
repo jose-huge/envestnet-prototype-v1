@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Mail, Megaphone } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -38,13 +38,13 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
         </div>
 
         {/* Related, dated thought leadership: a Stripe-style gallery. One story open, the rest as slivers. */}
-        <InsightsGallery />
+        <InsightsGallery dial={dial} />
 
         {/* Subscribe: email + role, nothing else */}
         <div data-reveal className="mt-20 grid gap-6 rounded-2xl border bg-card/50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
           <div>
-            <p className="flex items-center gap-2 font-display text-2xl font-semibold"><Mail className="size-5 text-accent" />One email a month</p>
-            <p className="mt-2 text-muted-foreground">What shipped, what we’re seeing in the data, and one story from a firm like yours.</p>
+            <p className="flex items-center gap-2 font-display text-2xl font-semibold"><Mail className="size-5 text-accent" />One email a quarter</p>
+            <p className="mt-2 text-muted-foreground">What shipped, the latest Envestnet research, and one client story.</p>
           </div>
           {subscribed ? (
             <p className="text-accent" role="status">You’re in. First issue lands in early December.</p>
@@ -71,21 +71,28 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
   )
 }
 
-const CTA: Record<string, string> = { Article: 'Read the article', Video: 'Watch the video', Report: 'Read the report' }
+const CTA: Record<string, string> = { Research: 'Read the findings', Article: 'Read the article', Whitepaper: 'Read the whitepaper' }
 
-function InsightsGallery() {
+function InsightsGallery({ dial }: { dial: DialState }) {
   const [active, setActive] = useState(0)
   const reduced = usePrefersReducedMotion()
-  const item = INSIGHTS[active]
-  const go = (d: number) => setActive((a) => (a + d + INSIGHTS.length) % INSIGHTS.length)
+  // The read that fits the Dial answer opens first; the rest keep their order.
+  const stopKey = STOPS[dial.stop].key
+  const leader = dial.role === 'leader'
+  const items = useMemo(() => {
+    const fit = (x: (typeof INSIGHTS)[number]) => (leader ? !!x.leader : x.stops.length < 4 && x.stops.includes(stopKey))
+    return [...INSIGHTS].sort((a, b) => Number(fit(b)) - Number(fit(a)))
+  }, [stopKey, leader])
+  useEffect(() => setActive(0), [items])
+  const item = items[active] ?? items[0]
+  const go = (d: number) => setActive((a) => (a + d + items.length) % items.length)
   const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent'
 
   return (
     <div className="mt-20">
       <div className="flex items-end justify-between gap-4">
         <div data-reveal>
-          <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">What we’re seeing</h2>
-          <p className="mt-2 text-[clamp(1.4rem,2.6vw,2rem)] leading-tight text-muted-foreground">The latest from Envestnet.</p>
+          <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">The latest from Envestnet</h2>
         </div>
         <div data-reveal className="flex gap-2" role="group" aria-label="Browse insights">
           <button type="button" aria-label="Previous insight" onClick={() => go(-1)} className={arrow}><ArrowLeft className="size-4" /></button>
@@ -94,7 +101,7 @@ function InsightsGallery() {
       </div>
 
       <div data-reveal className="mt-8 flex h-[22rem] gap-3 [--sliver:2.5rem] sm:h-[30rem] sm:[--sliver:4rem]">
-        {INSIGHTS.map((x, i) => {
+        {items.map((x, i) => {
           const on = i === active
           return (
             <button
@@ -129,10 +136,10 @@ function InsightsGallery() {
       <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between" aria-live="polite">
         <p className="max-w-3xl text-lg leading-snug" key={item.title}>
           <span className="font-medium text-foreground">{item.lead}</span> <span className="text-muted-foreground">{item.desc}</span>
-          <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{item.date} · {item.read} · {item.author}</span>
+          <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{[item.date, item.read, item.author].filter(Boolean).join(' · ')}</span>
         </p>
         <Button variant="outline" size="lg" className="shrink-0" asChild>
-          <a href="#">{CTA[item.type]} <ChevronRight /></a>
+          <a href={item.url} target="_blank" rel="noopener noreferrer">{CTA[item.type]} <ChevronRight /></a>
         </Button>
       </div>
     </div>

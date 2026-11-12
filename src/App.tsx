@@ -83,7 +83,7 @@ export default function App() {
       <main>
         <Hero dial={dial} resolved={resolved} setDial={setDial} reduced={reduced} onPanelVisible={(v) => setDockVisible(!v)} />
         <Proof reduced={reduced} />
-        <ForYou dial={dial} resolved={resolved} onTour={setTour} onBook={() => setBookOpen(true)} />
+        <ForYou dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
         <Explainer reduced={reduced} />
         <PlatformMap resolved={resolved} onTour={setTour} />
         <NinetyDays reduced={reduced} />

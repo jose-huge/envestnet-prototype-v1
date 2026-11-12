@@ -26,11 +26,11 @@ function Planning() {
         </div>
         <div className="min-w-0 text-sm">
           <p className="font-medium text-foreground">On track</p>
-          <p className="text-xs text-muted-foreground">Plan syncs to the portfolio</p>
+          <p className="text-xs text-muted-foreground">Plan data fills the proposal</p>
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between rounded-lg bg-accent/10 px-3 py-2 text-xs text-foreground">
-        <span>Send to model</span>
+        <span>Send to proposal</span>
         <ArrowRight className="size-3.5 text-accent" />
       </div>
     </Panel>
@@ -47,7 +47,7 @@ function Trading() {
   return (
     <Panel className="w-80">
       <div className="flex items-center justify-between">
-        <p className={label}>Rebalance · 200 accounts</p>
+        <p className={label}>Rebalance · Growth 60/40</p>
         <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">Ready</span>
       </div>
       <ul className="mt-3 flex flex-col gap-2.5">
@@ -105,7 +105,7 @@ function Integrations() {
 }
 
 function Data() {
-  const items = ['12 accounts drifting', 'Advisor capacity at 94%', '3 clients ready to rollover']
+  const items = ['Held-away assets found: 9 households', 'Tax-loss harvesting: 14 lots', '3 plans below their Confidence Zone']
   return (
     <Panel className="w-72">
       <p className={cn(label, 'flex items-center gap-1.5')}>

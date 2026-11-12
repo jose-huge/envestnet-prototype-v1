@@ -27,14 +27,14 @@ export interface PlatformNode {
 }
 
 export const NODES: PlatformNode[] = [
-  { key: 'planning', title: 'Financial planning', product: 'MoneyGuide', job: 'Plan', line: 'Plans that feed the portfolio directly.', tour: 'planning', tourTitle: 'From plan to portfolio', pos: [-2.6, 1.1, 0.4] },
-  { key: 'trading', title: 'Trading & rebalancing', product: 'Tamarac', job: 'Invest', line: 'Rebalance every account in one pass.', tour: 'rebalance', tourTitle: 'Rebalance 200 accounts', pos: [-0.6, 0.2, 1.4] },
-  { key: 'reporting', title: 'Reporting & client portal', product: 'Tamarac', job: 'Report', line: 'Reports and a portal clients actually use.', tour: 'reporting', tourTitle: 'Build a quarterly report', pos: [1.6, 1.3, 0.6] },
-  { key: 'integrations', title: 'CRM & custodian connections', product: 'Integrations', job: 'Run the firm', line: 'Keep your CRM. Connect the rest.', tour: 'integrations', tourTitle: 'Keep your CRM, sync the rest', pos: [2.8, -0.4, -0.6] },
-  { key: 'data', title: 'Data & AI insights', product: 'Data', job: 'Run the firm', line: 'Signals across every client and advisor.', tour: 'data', tourTitle: 'Spot what needs attention', pos: [0.4, 2.3, -1.2] },
-  { key: 'managed', title: 'Managed solutions', product: 'Models & managed accounts', job: 'Hand off', line: 'Hand off investment management.', tour: 'managed', tourTitle: 'Hand off to a model', pos: [-1.8, -1.5, -0.4] },
-  { key: 'uma', title: 'Models & UMA', product: 'Overlay & tax', job: 'Invest', line: 'Unified accounts with tax-aware overlay.', tour: 'strategy', tourTitle: 'One model, every account', pos: [0.6, -1.4, 0.9] },
-  { key: 'strategy', title: 'Strategy build', product: 'Vestmark · after close', job: 'Build', line: 'Build a strategy once, run it at scale.', tour: 'strategy', tourTitle: 'One model, every account', pos: [2.0, -2.0, -1.6] },
+  { key: 'planning', title: 'Financial planning', product: 'MoneyGuide', job: 'Plan', line: 'Plan data flows straight into proposals.', tour: 'planning', tourTitle: 'From plan to proposal', pos: [-2.6, 1.1, 0.4] },
+  { key: 'trading', title: 'Trading & rebalancing', product: 'Tamarac', job: 'Invest', line: 'Rebalance every account in one pass.', tour: 'rebalance', tourTitle: 'Rebalance a model in one pass', pos: [-0.6, 0.2, 1.4] },
+  { key: 'reporting', title: 'Reporting & client portal', product: 'Tamarac', job: 'Report', line: 'Client-ready reports in minutes, shared to the portal.', tour: 'reporting', tourTitle: 'Build a client report', pos: [1.6, 1.3, 0.6] },
+  { key: 'integrations', title: 'CRM & custodian connections', product: 'Integrations', job: 'Run the firm', line: 'Keep your CRM. Connect the rest.', tour: 'integrations', tourTitle: 'Keep your CRM, connect the rest', pos: [2.8, -0.4, -0.6] },
+  { key: 'data', title: 'Data & AI insights', product: 'Data', job: 'Run the firm', line: 'Insights across held-away assets, planning and tax.', tour: 'data', tourTitle: 'Spot what needs attention', pos: [0.4, 2.3, -1.2] },
+  { key: 'managed', title: 'Managed solutions', product: 'Models & managed accounts', job: 'Hand off', line: 'Hand off investment management.', tour: 'managed', tourTitle: 'Hand off to a managed solution', pos: [-1.8, -1.5, -0.4] },
+  { key: 'uma', title: 'Models & UMA', product: 'Overlay & tax', job: 'Invest', line: '1,700+ third-party SMAs in one account, with tax overlay.', tour: 'strategy', tourTitle: 'One model, every account', pos: [0.6, -1.4, 0.9] },
+  { key: 'strategy', title: 'Strategy build', product: 'Vestmark · pending close', job: 'Build', line: 'Build a strategy once, run it at scale.', tour: 'strategy', tourTitle: 'One model, every account', pos: [2.0, -2.0, -1.6] },
 ]
 
 export const EDGES: [NodeKey, NodeKey][] = [
@@ -87,7 +87,7 @@ export const STOPS: StopVariant[] = [
     flow: ['strategy', 'uma', 'trading', 'reporting'],
     you: 'Design the models and own the investment view.',
     us: 'Roll them out across every account, with overlay and tax management.',
-    proof: 'Vestmark: $2T+ in assets and 5M+ accounts, as announced (Sep 2026).',
+    proof: 'Vestmark supports $2T+ in assets and 5M+ accounts; acquisition pending close (announced Sep 9, 2026).',
     proofNote: 'Shows after the Vestmark close.',
     tour: 'strategy',
     tourCta: 'Watch: one model, every account',
@@ -99,7 +99,7 @@ export const STOPS: StopVariant[] = [
     source: 'envestnet',
     slug: 'portfolio-managers',
     eyebrow: 'For advisors who run the portfolios',
-    headline: 'Rebalance 200 accounts before lunch.',
+    headline: 'Rebalance every account before lunch.',
     sub: 'Trading, rebalancing and reporting in one place, connected to the plan.',
     active: ['trading', 'reporting', 'planning', 'integrations'],
     flow: ['planning', 'trading', 'reporting', 'integrations'],
@@ -107,7 +107,7 @@ export const STOPS: StopVariant[] = [
     us: 'Trading, rebalancing and reporting in one place, tied to each client’s plan.',
     proof: 'Tamarac trading & rebalancing: T3 “Software All Star,” 8.05 (2026).',
     tour: 'rebalance',
-    tourCta: 'Watch: rebalance 200 accounts',
+    tourCta: 'Watch: rebalance every account',
   },
   {
     key: 'mix',
@@ -122,8 +122,7 @@ export const STOPS: StopVariant[] = [
     flow: ['trading', 'uma', 'managed', 'reporting'],
     you: 'Run the accounts you want to run yourself.',
     us: 'Manage the rest on models, with one view of every client.',
-    proof: 'Proof point to source: a client running both models.',
-    proofNote: 'Needs a client example.',
+    proof: 'LibertyFi supports advisors across the U.S. on the Envestnet platform (client story, May 2024).',
     tour: 'managed',
     tourCta: 'Watch: hand off part of the book',
   },
@@ -140,7 +139,7 @@ export const STOPS: StopVariant[] = [
     flow: ['planning', 'managed', 'uma', 'reporting'],
     you: 'Own the plan and the client relationship.',
     us: 'Investment management on models from leading asset managers.',
-    proof: 'New model programs with 10 asset managers, incl. BlackRock and Fidelity (Oct 2026).',
+    proof: 'Custom Model Solutions: asset-manager-built models with outsourced trading, billing and reporting (Oct 2026).',
     tour: 'managed',
     tourCta: 'Watch: from plan to managed account',
   },
@@ -148,7 +147,7 @@ export const STOPS: StopVariant[] = [
 
 export const LEADER = {
   eyebrow: 'For firm leaders',
-  sub: 'One platform for the whole firm: operations, data and reporting across every advisor, built to absorb acquisitions.',
+  sub: 'One platform for the whole firm: standardize where it counts, personalize where it matters, and run as one firm.',
   you: 'Set the strategy and standards for every advisor.',
   proof: 'Nearly 40% of $1B+ RIAs work with Envestnet (as of Dec 31, 2024).',
   addNodes: ['data', 'integrations'] as NodeKey[],

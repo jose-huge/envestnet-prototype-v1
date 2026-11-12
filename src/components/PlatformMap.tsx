@@ -22,7 +22,7 @@ export function PlatformMap({ resolved, onTour }: { resolved: Resolved; onTour: 
           <div className="max-w-2xl">
             <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">The platform</p>
             <h2 className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Use one piece or the whole platform. Every piece connects.</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Hover a capability to see what it connects to. Open any one for a 60-second tour of the real product.</p>
+            <p className="mt-4 text-lg text-muted-foreground">Hover a capability to see what it connects to. Open any one for a 60-second tour.</p>
           </div>
           <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <Legend className="border-accent bg-accent/20" label="Lit for your answer" />

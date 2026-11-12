@@ -1,12 +1,14 @@
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CalendarClock, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NodeVisual } from '@/components/NodeVisual'
-import { NODES, type DialState, type Resolved, type TourKey } from '@/data/dial'
+import { NODES, STOPS, type DialState, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
 
 interface Props {
   dial: DialState
   resolved: Resolved
+  setDial: (n: Partial<DialState>) => void
   onTour: (t: TourKey) => void
   onBook: () => void
 }
@@ -16,7 +18,7 @@ const SPANS = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3
 
 // The "page that rebuilds": text and cards here are tagged data-swap, so a Dial change fades them in place.
 // They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
-export function ForYou({ resolved, onTour, onBook }: Props) {
+export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
   const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
 
   return (
@@ -24,7 +26,28 @@ export function ForYou({ resolved, onTour, onBook }: Props) {
       <div className="mx-auto max-w-7xl">
         <div className="min-w-0 max-w-3xl">
           <p data-swap key={resolved.eyebrow} className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
-            {resolved.eyebrow}
+            {dial.client ? (
+              resolved.eyebrow
+            ) : (
+              <>
+                For{' '}
+                <InlineMenu
+                  label={dial.role === 'leader' ? 'firm leaders' : 'advisors'}
+                  ariaLabel="Change who this page is for"
+                  value={dial.role}
+                  options={[{ value: 'advisor', label: 'Advisors' }, { value: 'leader', label: 'Firm leaders' }]}
+                  onSelect={(v) => setDial({ role: v as Role })}
+                />
+                {dial.role === 'leader' ? ' · ' : ' who '}
+                <InlineMenu
+                  label={dial.role === 'leader' ? STOPS[dial.stop].tick.toLowerCase() : stopPhrase(dial.stop)}
+                  ariaLabel="Change how much you want to run yourself"
+                  value={String(dial.stop)}
+                  options={STOPS.map((st, i) => ({ value: String(i), label: dial.role === 'leader' ? st.tick : sentenceCase(stopPhrase(i)) }))}
+                  onSelect={(v) => setDial({ stop: Number(v) })}
+                />
+              </>
+            )}
           </p>
           <h2 data-swap key={resolved.headline} className="mt-4 text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.02] font-semibold">
             {resolved.headline}
@@ -78,5 +101,53 @@ export function ForYou({ resolved, onTour, onBook }: Props) {
         </ol>
       </div>
     </section>
+  )
+}
+
+// "For advisors who build investment strategies" -> "build investment strategies"
+const stopPhrase = (i: number) => STOPS[i].eyebrow.replace(/^For advisors who /, '')
+const sentenceCase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
+
+// A dotted-underlined phrase that opens a small menu, so the eyebrow doubles as a quick way to change the answer.
+function InlineMenu({ label, ariaLabel, value, options, onSelect }: { label: string; ariaLabel: string; value: string; options: { value: string; label: string }[]; onSelect: (v: string) => void }) {
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const away = (e: MouseEvent) => { if (!root.current?.contains(e.target as Node)) setOpen(false) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
+    document.addEventListener('mousedown', away)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('mousedown', away); document.removeEventListener('keydown', esc) }
+  }, [open])
+
+  return (
+    <span ref={root} className="relative inline-block">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={`${ariaLabel}: ${label}`}
+        onClick={() => setOpen((o) => !o)}
+        className="cursor-pointer rounded-sm text-foreground underline decoration-dotted decoration-from-font underline-offset-[5px] transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+      >
+        {label}
+      </button>
+      {open && (
+        <ul role="listbox" aria-label={ariaLabel} className="absolute top-full left-0 z-20 mt-2 min-w-56 rounded-lg border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl">
+          {options.map((o) => (
+            <li key={o.value} role="option" aria-selected={o.value === value}>
+              <button
+                type="button"
+                onClick={() => { onSelect(o.value); setOpen(false) }}
+                className={`w-full rounded-md px-3 py-2 text-left transition-colors hover:bg-secondary ${o.value === value ? 'font-medium text-accent' : ''}`}
+              >
+                {o.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
   )
 }
