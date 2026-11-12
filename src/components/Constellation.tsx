@@ -1,19 +1,39 @@
-import { useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { EDGES, NODES, type NodeKey, type Resolved } from '@/data/dial'
 
 /*
   The platform constellation.
-  - 8 capability nodes, connected by the real product edges.
-  - The Dial lights the nodes for the current answer and sends data particles along the flow, in order.
-  - ~420 ambient points; every third one is lit, a quiet nod to "a third of US advisors."
+  - 8 capability nodes, connected by the real product edges (drawn as straight lines; BOW and TAPER below restore curves and tapering).
+  - The Dial lights the nodes for the current answer and sends comet-like pulses along the flow, in order.
+    Changing the answer sends a wave of light through the lit nodes, in flow order.
+  - Atmosphere: a faint nebula behind the scene, depth fog, two layers of ambient points (soft dust + a few
+    out-of-focus bokeh), and layered parallax. ~420 ambient points; every third is lit, a quiet nod to "a third of US advisors."
 */
 
 const ACCENT = new THREE.Color('#5fd6c8')
 const IN_USE = new THREE.Color('#e9edf2')
 const DIM = new THREE.Color('#4a515c')
-const EDGE_DIM = new THREE.Color('#5b6370')
+const EDGE_DIM = new THREE.Color('#6b7482')
+const FOG = '#0a0b0d'
+
+// A soft round falloff, used for glows, nebula and points so nothing renders as a hard square or flat disc.
+function makeGlowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+  g.addColorStop(0, 'rgba(255,255,255,1)')
+  g.addColorStop(0.25, 'rgba(255,255,255,0.45)')
+  g.addColorStop(0.6, 'rgba(255,255,255,0.1)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
 
 interface SceneProps {
   resolved: Resolved
@@ -22,36 +42,80 @@ interface SceneProps {
   narrow: boolean
 }
 
+// 0 = straight lines (preferred). Raise to ~0.2 for gently bowed edges.
+const BOW = 0
+// Fade edges out toward both ends. Off to keep the original full-length lines.
+const TAPER = false
+
+const HEADS = 6
+const TRAIL = 7
+const PCOUNT = HEADS * TRAIL
+
 function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
   const group = useRef<THREE.Group>(null)
+  const nebula = useRef<THREE.Group>(null)
   const nodeMeshes = useRef<(THREE.Mesh | null)[]>([])
-  const haloMeshes = useRef<(THREE.Mesh | null)[]>([])
-  const particles = useRef<THREE.InstancedMesh>(null)
+  const glows = useRef<(THREE.Sprite | null)[]>([])
+  const pulses = useRef<THREE.InstancedMesh>(null)
+  const pulseGlow = useRef<THREE.InstancedMesh>(null)
   const clock = useRef(0)
+  const wave = useRef(-10)
   const tmp = useMemo(() => new THREE.Vector3(), [])
   const dummy = useMemo(() => new THREE.Object3D(), [])
+  const glowTex = useMemo(() => makeGlowTexture(), [])
 
   const pos = useMemo(() => Object.fromEntries(NODES.map((n) => [n.key, new THREE.Vector3(...n.pos)])) as Record<NodeKey, THREE.Vector3>, [])
+
+  // One gently bowed curve per node pair, cached so edges and pulses share the same path.
+  const curveFor = useMemo(() => {
+    const cache = new Map<string, THREE.QuadraticBezierCurve3>()
+    return (a: NodeKey, b: NodeKey) => {
+      const [lo, hi] = a < b ? [a, b] : [b, a]
+      const id = `${lo}|${hi}`
+      let c = cache.get(id)
+      if (!c) {
+        const p0 = pos[lo]
+        const p1 = pos[hi]
+        const mid = p0.clone().add(p1).multiplyScalar(0.5)
+        const dir = p1.clone().sub(p0)
+        const side = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0.35)).normalize()
+        const sign = (id.length + id.charCodeAt(0)) % 2 ? 1 : -1
+        mid.addScaledVector(side, dir.length() * BOW * sign)
+        c = new THREE.QuadraticBezierCurve3(p0, mid, p1)
+        cache.set(id, c)
+      }
+      return { curve: c, reversed: a !== lo }
+    }
+  }, [pos])
 
   const edges = useMemo(
     () =>
       EDGES.map(([a, b]) => {
-        const geo = new THREE.BufferGeometry().setFromPoints([pos[a], pos[b]])
-        const mat = new THREE.LineBasicMaterial({ color: EDGE_DIM.clone(), transparent: true, opacity: 0.16 })
+        const { curve } = curveFor(a, b)
+        const pts = curve.getPoints(48)
+        const geo = new THREE.BufferGeometry().setFromPoints(pts)
+        // Taper: brightness fades to nothing at both ends, so lines grow out of the nodes instead of being cut off.
+        const colors = new Float32Array(pts.length * 3)
+        pts.forEach((_, i) => {
+          const f = TAPER ? Math.pow(Math.sin((i / (pts.length - 1)) * Math.PI), 0.7) : 1
+          colors.set([f, f, f], i * 3)
+        })
+        geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+        const mat = new THREE.LineBasicMaterial({ color: EDGE_DIM.clone(), vertexColors: true, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false })
         return { a, b, line: new THREE.Line(geo, mat) }
       }),
-    [pos],
+    [curveFor],
   )
 
-  const ambient = useMemo(() => {
+  // Two ambient layers: fine dust (soft discs) and a few large faint bokeh for depth of field.
+  const dust = useMemo(() => {
     const count = 420
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const lit = new THREE.Color('#5fd6c8').multiplyScalar(0.9)
-    const off = new THREE.Color('#3a4049')
+    const off = new THREE.Color('#4a515c')
     for (let i = 0; i < count; i++) {
-      // shell between r=3.6 and r=7, flattened a little so it reads as a field, not a ball
-      const r = 3.6 + Math.random() * 3.4
+      const r = 3.6 + Math.random() * 3.6
       const th = Math.random() * Math.PI * 2
       const ph = Math.acos(2 * Math.random() - 1)
       positions.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.65, r * Math.sin(ph) * Math.sin(th)], i * 3)
@@ -63,8 +127,28 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     return geo
   }, [])
 
-  const PCOUNT = 42
+  const bokeh = useMemo(() => {
+    const count = 26
+    const positions = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      const r = 2.5 + Math.random() * 5
+      const th = Math.random() * Math.PI * 2
+      const ph = Math.acos(2 * Math.random() - 1)
+      positions.set([r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.7, r * Math.sin(ph) * Math.sin(th)], i * 3)
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    return geo
+  }, [])
+
+  // A new Dial answer sends a wave of light through the lit nodes, in flow order.
+  const flowKey = resolved.flow.join('>')
+  useEffect(() => {
+    wave.current = clock.current
+  }, [flowKey])
+
   const viewport = useThree((s) => s.viewport)
+  const centerX = narrow ? 0 : viewport.width * 0.21
 
   useFrame((state, dt) => {
     const d = Math.min(dt, 0.05)
@@ -73,62 +157,84 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     const g = group.current
     if (!g) return
 
-    // Slow drift plus a little pointer parallax.
+    // Slow drift plus pointer parallax. The nebula sits behind and moves the other way, which sells the depth.
     const targetY = t * 0.06 + state.pointer.x * 0.25
     const targetX = -0.12 + state.pointer.y * -0.12
     g.rotation.y += (targetY - g.rotation.y) * 0.05
     g.rotation.x += (targetX - g.rotation.x) * 0.05
+    const nb = nebula.current
+    if (nb) {
+      nb.position.x += (centerX - state.pointer.x * 0.5 - nb.position.x) * 0.04
+      nb.position.y += (0.35 - state.pointer.y * 0.3 - nb.position.y) * 0.04
+    }
 
     const active = resolved.active
     const inUse = resolved.inUse
     const k = 1 - Math.pow(0.001, d) // frame-rate independent ease
+    const sinceWave = t - wave.current
 
     NODES.forEach((n, i) => {
       const on = active.includes(n.key)
       const used = inUse.includes(n.key)
+      const order = resolved.flow.indexOf(n.key)
+      // Flash passes through the flow in order, ~0.22s per hop.
+      const flash = !reduced && on && order >= 0 ? Math.max(0, 1 - Math.abs(sinceWave - order * 0.22) / 0.4) : 0
       const m = nodeMeshes.current[i]
-      const h = haloMeshes.current[i]
+      const h = glows.current[i]
       if (m) {
-        const s = on ? 1.55 + Math.sin(t * 2 + i) * 0.08 : used ? 1.2 : 0.85
+        const s = (on ? 1.55 + Math.sin(t * 2 + i) * 0.08 : used ? 1.2 : 0.85) + flash * 0.5
         m.scale.setScalar(m.scale.x + (s - m.scale.x) * k)
         ;(m.material as THREE.MeshBasicMaterial).color.lerp(on ? ACCENT : used ? IN_USE : DIM, k)
       }
       if (h) {
-        const mat = h.material as THREE.MeshBasicMaterial
-        mat.opacity += ((on ? 0.22 : used ? 0.08 : 0) - mat.opacity) * k
-        h.scale.setScalar(1 + Math.sin(t * 1.6 + i) * 0.12)
+        const mat = h.material as THREE.SpriteMaterial
+        mat.opacity += ((on ? 0.7 : used ? 0.28 : 0.1) + flash * 0.3 - mat.opacity) * k
+        mat.color.lerp(on ? ACCENT : used ? IN_USE : DIM, k)
+        const size = (on ? 1.5 : used ? 1.0 : 0.7) * (1 + Math.sin(t * 1.6 + i) * 0.08) + flash * 0.7
+        h.scale.setScalar(h.scale.x + (size - h.scale.x) * k)
       }
     })
 
     edges.forEach((e) => {
       const on = active.includes(e.a) && active.includes(e.b)
       const mat = e.line.material as THREE.LineBasicMaterial
-      mat.opacity += ((on ? 0.7 : 0.13) - mat.opacity) * k
+      mat.opacity += ((on ? 0.95 : 0.22) - mat.opacity) * k
       mat.color.lerp(on ? ACCENT : EDGE_DIM, k)
     })
 
-    // Particles travel the flow path in order: e.g. plan -> trade -> report -> CRM.
-    const p = particles.current
-    if (p) {
-      const pts = resolved.flow.map((key) => pos[key])
-      const segs = pts.slice(1).map((v, i) => v.distanceTo(pts[i]))
-      const total = segs.reduce((a, b) => a + b, 0)
+    // Comets travel the flow path in order along the same curves: e.g. plan -> trade -> report -> CRM.
+    const p = pulses.current
+    const pg = pulseGlow.current
+    if (p && pg) {
+      const legs = resolved.flow.slice(1).map((key, i) => curveFor(resolved.flow[i], key))
+      const lens = legs.map((l) => l.curve.getLength())
+      const total = lens.reduce((a, b) => a + b, 0) || 1
       for (let i = 0; i < PCOUNT; i++) {
-        let u = ((i / PCOUNT + t * 0.07) % 1) * total
+        const head = Math.floor(i / TRAIL)
+        const tail = i % TRAIL
+        const phase = (((head / HEADS + t * 0.07 - tail * 0.011) % 1) + 1) % 1
+        let u = phase * total
         let si = 0
-        while (si < segs.length - 1 && u > segs[si]) {
-          u -= segs[si]
+        while (si < lens.length - 1 && u > lens[si]) {
+          u -= lens[si]
           si++
         }
-        const f = segs[si] ? Math.min(u / segs[si], 1) : 0
-        tmp.copy(pts[si]).lerp(pts[si + 1] ?? pts[si], f)
+        const leg = legs[si]
+        if (leg) {
+          const f = lens[si] ? Math.min(u / lens[si], 1) : 0
+          leg.curve.getPointAt(leg.reversed ? 1 - f : f, tmp)
+        }
+        const fade = Math.pow(1 - tail / TRAIL, 1.4)
         dummy.position.copy(tmp)
-        const pulse = reduced ? 0 : 0.6 + 0.4 * Math.sin((i / PCOUNT) * Math.PI * 2 * 3)
-        dummy.scale.setScalar(pulse)
+        dummy.scale.setScalar(Math.max(0.05, fade * (reduced ? 0.8 : 1.15)))
         dummy.updateMatrix()
         p.setMatrixAt(i, dummy.matrix)
+        dummy.scale.setScalar(Math.max(0.05, fade * 3.4))
+        dummy.updateMatrix()
+        pg.setMatrixAt(i, dummy.matrix)
       }
       p.instanceMatrix.needsUpdate = true
+      pg.instanceMatrix.needsUpdate = true
     }
 
     // Project node positions to screen for the DOM labels.
@@ -160,32 +266,55 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     }
   })
 
+  const scale = narrow ? 0.72 : Math.min(0.82, viewport.width / 12)
+
   return (
-    // Sit right of the headline, scaled to the viewport so outer nodes never clip.
-    <group ref={group} position={narrow ? [0, 0.4, 0] : [viewport.width * 0.21, 0.35, 0]} scale={narrow ? 0.72 : Math.min(0.82, viewport.width / 12)}>
-      <points geometry={ambient}>
-        <pointsMaterial size={0.035} vertexColors transparent opacity={0.85} sizeAttenuation depthWrite={false} />
-      </points>
-      {edges.map((e, i) => (
-        <primitive key={i} object={e.line} />
-      ))}
-      {NODES.map((n, i) => (
-        <group key={n.key} position={n.pos}>
-          <mesh ref={(el) => { nodeMeshes.current[i] = el }}>
-            <sphereGeometry args={[0.075, 24, 24]} />
-            <meshBasicMaterial color={DIM} />
-          </mesh>
-          <mesh ref={(el) => { haloMeshes.current[i] = el }}>
-            <sphereGeometry args={[0.32, 24, 24]} />
-            <meshBasicMaterial color={ACCENT} transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
-          </mesh>
-        </group>
-      ))}
-      <instancedMesh ref={particles} args={[undefined, undefined, PCOUNT]} frustumCulled={false}>
-        <sphereGeometry args={[0.028, 10, 10]} />
-        <meshBasicMaterial color={ACCENT} transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </instancedMesh>
-    </group>
+    <>
+      <fog attach="fog" args={[FOG, 6.5, 15]} />
+      {/* Nebula: huge, very faint colour fields behind everything. */}
+      <group ref={nebula} position={[centerX, 0.35, -4]}>
+        <sprite scale={[16, 12, 1]} position={[0.5, 0.2, 0]}>
+          <spriteMaterial map={glowTex} color="#1fa89b" transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </sprite>
+        <sprite scale={[12, 10, 1]} position={[-3, -1.5, -0.5]}>
+          <spriteMaterial map={glowTex} color="#4a5bd6" transparent opacity={0.11} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </sprite>
+        <sprite scale={[9, 7, 1]} position={[3.5, 2, -0.8]}>
+          <spriteMaterial map={glowTex} color="#5fd6c8" transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </sprite>
+      </group>
+
+      <group ref={group} position={[centerX, 0.35, 0]} scale={scale}>
+        <points geometry={dust}>
+          <pointsMaterial size={0.09} map={glowTex} vertexColors transparent opacity={0.9} sizeAttenuation depthWrite={false} alphaTest={0.01} />
+        </points>
+        <points geometry={bokeh}>
+          <pointsMaterial size={0.55} map={glowTex} color="#5fd6c8" transparent opacity={0.07} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} />
+        </points>
+        {edges.map((e, i) => (
+          <primitive key={i} object={e.line} />
+        ))}
+        {NODES.map((n, i) => (
+          <group key={n.key} position={n.pos}>
+            <sprite ref={(el) => { glows.current[i] = el }} scale={[0.7, 0.7, 1]}>
+              <spriteMaterial map={glowTex} color={DIM} transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+            </sprite>
+            <mesh ref={(el) => { nodeMeshes.current[i] = el }}>
+              <sphereGeometry args={[0.075, 24, 24]} />
+              <meshBasicMaterial color={DIM} />
+            </mesh>
+          </group>
+        ))}
+        <instancedMesh ref={pulseGlow} args={[undefined, undefined, PCOUNT]} frustumCulled={false}>
+          <sphereGeometry args={[0.028, 10, 10]} />
+          <meshBasicMaterial color={ACCENT} transparent opacity={0.1} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </instancedMesh>
+        <instancedMesh ref={pulses} args={[undefined, undefined, PCOUNT]} frustumCulled={false}>
+          <sphereGeometry args={[0.028, 10, 10]} />
+          <meshBasicMaterial color="#c9fff7" transparent opacity={0.95} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </instancedMesh>
+      </group>
+    </>
   )
 }
 

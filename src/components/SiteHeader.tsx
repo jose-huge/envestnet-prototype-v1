@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
-import { CalendarClock, ChevronDown } from 'lucide-react'
+import { CalendarClock } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { STOPS, type DialState, type Resolved } from '@/data/dial'
 
+// Flat, dropdown-free main nav that sketches the future IA. Items are deliberately inert (not anchors), so the prototype doesn't read as a one-page site. Mirrors envestnet.com's top level
+// (What We Do, Who We Serve, Why Envestnet, Resources), with proof split out as Stories.
 const NAV = [
-  { label: 'Platform', href: '#platform' },
-  { label: 'Who we serve', href: '#next' },
-  { label: 'Stories', href: '#stories' },
-  { label: 'Insights', href: '#insights' },
+  'Platform',
+  'Who we serve',
+  'Why Envestnet',
+  'Stories',
+  'Resources',
 ]
 
 export function SiteHeader({ dial, resolved, onBook }: { dial: DialState; resolved: Resolved; onBook: () => void }) {
@@ -43,10 +46,9 @@ export function SiteHeader({ dial, resolved, onBook }: { dial: DialState; resolv
         </a>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {NAV.map((n) => (
-            <a key={n.label} href={n.href} className="flex items-center gap-1 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
-              {n.label}
-              <ChevronDown className="size-3.5 opacity-60" />
-            </a>
+            <button key={n} type="button" aria-disabled="true" title="Future navigation, not part of this prototype" className="rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground cursor-default">
+              {n}
+            </button>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
