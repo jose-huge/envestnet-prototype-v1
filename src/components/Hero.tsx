@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
-import { Badge } from '@/components/ui/badge'
 
 // three.js is ~1MB; load it after the first paint so the headline and Dial show immediately.
 const Constellation = lazy(() => import('@/components/Constellation').then((m) => ({ default: m.Constellation })))
@@ -53,10 +52,6 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pt-10 pb-8 sm:px-6">
         <div className="max-w-2xl">
-          <Badge data-hero-in variant="outline" className="mb-6 gap-2 rounded-full bg-background/50 px-3 py-1 font-mono text-[11px] tracking-wide uppercase backdrop-blur">
-            <span className="size-1.5 rounded-full bg-accent" />
-            Adaptive wealthtech platform
-          </Badge>
           <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold">
             Everything your practice runs on, connected.
           </h1>
