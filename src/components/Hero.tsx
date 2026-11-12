@@ -40,11 +40,16 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
 
   return (
     <section ref={root} id="top" className="dark relative isolate flex min-h-svh flex-col overflow-hidden pt-16">
+      {/* Atmosphere under the canvas: layered colour fields, a faint fading grid and film grain, so black never reads flat. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,oklch(0.17_0.012_250),oklch(0.12_0.006_262)_55%,oklch(0.145_0.004_260))]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.45_0.13_270/0.22),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.06] mix-blend-overlay [background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;)]" />
       <Suspense fallback={null}>
         <Constellation resolved={resolved} reduced={reduced} />
       </Suspense>
       {/* Legibility wash over the canvas, heavier on the text side */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(120%_90%_at_0%_40%,var(--background)_25%,transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(110%_90%_at_0%_45%,color-mix(in_oklab,var(--background)_78%,transparent)_20%,transparent_65%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pt-10 pb-8 sm:px-6">

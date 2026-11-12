@@ -21,8 +21,17 @@ export function DialDock({ visible, dial, resolved, setDial }: { visible: boolea
       <div className="flex w-full max-w-xl items-center gap-5 rounded-2xl border border-white/10 bg-card/90 px-5 py-3.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
         <div className="hidden w-32 shrink-0 sm:block">
           <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Your Dial</p>
-          <p className="truncate text-sm font-medium" data-swap key={resolved.key + dial.role}>
-            {dial.role === 'leader' ? 'Firm leader' : 'Advisor'} · {resolved.tick}
+          <p className="truncate text-sm font-medium">
+            {/* Plain-text quick switch: click the role to flip between advisor and firm leader. */}
+            <button
+              type="button"
+              onClick={() => setDial({ role: dial.role === 'leader' ? 'advisor' : 'leader' })}
+              title={`Switch to ${dial.role === 'leader' ? 'advisor' : 'firm leader'}`}
+              className="cursor-pointer rounded-sm underline decoration-white/30 decoration-dotted underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              {dial.role === 'leader' ? 'Firm leader' : 'Advisor'}
+            </button>
+            <span data-swap key={resolved.key}> · {resolved.tick}</span>
           </p>
         </div>
         <div className="min-w-0 flex-1">

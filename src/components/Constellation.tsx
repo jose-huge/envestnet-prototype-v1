@@ -141,6 +141,38 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     return geo
   }, [])
 
+  // Far field: small, dim constellations scattered across the whole hero (including behind the headline),
+  // so the main one reads as one of many. Seeded so the layout is stable between renders.
+  const farField = useMemo(() => {
+    let seed = 7
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647
+      return (seed - 1) / 2147483646
+    }
+    const centers: [number, number, number][] = [[-7.5, 2.6, -4], [-4.2, -2.9, -5], [0.5, 3.4, -6], [-9.5, -0.6, -5.5], [4.8, -3.6, -4.5], [8.6, 3.2, -6]]
+    const pts: number[] = []
+    const segs: number[] = []
+    centers.forEach(([cx, cy, cz]) => {
+      const n = 5 + Math.floor(rnd() * 3)
+      const local: THREE.Vector3[] = []
+      for (let i = 0; i < n; i++) local.push(new THREE.Vector3(cx + (rnd() - 0.5) * 2.6, cy + (rnd() - 0.5) * 1.8, cz + (rnd() - 0.5) * 1.2))
+      local.sort((a, b) => a.x - b.x)
+      local.forEach((v) => pts.push(v.x, v.y, v.z))
+      for (let i = 0; i < n - 1; i++) segs.push(local[i].x, local[i].y, local[i].z, local[i + 1].x, local[i + 1].y, local[i + 1].z)
+      // one cross-link so it isn't just a chain
+      if (n > 4) segs.push(local[0].x, local[0].y, local[0].z, local[n - 2].x, local[n - 2].y, local[n - 2].z)
+    })
+    // plus a wide scatter of fine stars across the field
+    for (let i = 0; i < 260; i++) pts.push((rnd() - 0.5) * 24, (rnd() - 0.5) * 11, -2 - rnd() * 7)
+    const pg = new THREE.BufferGeometry()
+    pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3))
+    const lg = new THREE.BufferGeometry()
+    lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs), 3))
+    return { pg, lg }
+  }, [])
+  const far = useRef<THREE.Group>(null)
+  const farPoints = useRef<THREE.PointsMaterial>(null)
+
   // A new Dial answer sends a wave of light through the lit nodes, in flow order.
   const flowKey = resolved.flow.join('>')
   useEffect(() => {
@@ -168,6 +200,13 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
       nb.position.x += (centerX - state.pointer.x * 0.5 - nb.position.x) * 0.04
       nb.position.y += (0.35 - state.pointer.y * 0.3 - nb.position.y) * 0.04
     }
+
+    const f = far.current
+    if (f) {
+      f.position.x += (-state.pointer.x * 0.35 + Math.sin(t * 0.05) * 0.25 - f.position.x) * 0.03
+      f.position.y += (-state.pointer.y * 0.2 - f.position.y) * 0.03
+    }
+    if (farPoints.current) farPoints.current.opacity = 0.55 + Math.sin(t * 0.7) * 0.15
 
     const active = resolved.active
     const inUse = resolved.inUse
@@ -283,6 +322,15 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
         <sprite scale={[9, 7, 1]} position={[3.5, 2, -0.8]}>
           <spriteMaterial map={glowTex} color="#5fd6c8" transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
         </sprite>
+      </group>
+
+      <group ref={far}>
+        <points geometry={farField.pg}>
+          <pointsMaterial ref={farPoints} size={0.07} map={glowTex} color="#9fb4c4" transparent opacity={0.55} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+        </points>
+        <lineSegments geometry={farField.lg}>
+          <lineBasicMaterial color="#6f8aa0" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+        </lineSegments>
       </group>
 
       <group ref={group} position={[centerX, 0.35, 0]} scale={scale}>

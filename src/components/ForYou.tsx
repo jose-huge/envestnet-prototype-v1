@@ -70,7 +70,7 @@ export function ForYou({ resolved, onTour, onBook }: Props) {
                     <ArrowRight className="size-4" />
                   </span>
                 </span>
-                <NodeVisual node={n.key} />
+                <NodeVisual node={n.key} wide={i === 0 || i === 3} />
                 </span>
               </button>
             </li>

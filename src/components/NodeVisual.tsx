@@ -188,6 +188,34 @@ function Strategy() {
   )
 }
 
+// Second, smaller panel shown beside the main one on wide desktop cards, so the card is filled instead of leaving empty sides.
+function List({ title, rows }: { title: string; rows: [string, string][] }) {
+  return (
+    <Panel className="w-64">
+      <p className={label}>{title}</p>
+      <ul className="mt-3 flex flex-col gap-2 text-xs">
+        {rows.map(([k, v]) => (
+          <li key={k} className="flex items-center justify-between gap-3 rounded-lg bg-foreground/5 px-3 py-2">
+            <span className="text-muted-foreground">{k}</span>
+            <span className="font-medium text-foreground">{v}</span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+const SECONDARY: Record<NodeKey, () => ReactNode> = {
+  planning: () => <List title="Goals" rows={[['Retire at 62', 'Funded'], ['College · 2031', 'On track'], ['Legacy', 'Review']]} />,
+  trading: () => <List title="Trade queue" rows={[['Tax-loss harvest', '14 lots'], ['Model drift', '3 accounts'], ['Trades staged', '38']]} />,
+  reporting: () => <List title="Client portal" rows={[['New documents', '3'], ['Portfolio', '$1.24M'], ['Last viewed', 'Today']]} />,
+  integrations: () => <List title="Sync" rows={[['CRM contacts', '1,204'], ['Custodian feed', '2 min ago'], ['Planning data', 'Up to date']]} />,
+  data: () => <List title="Capacity" rows={[['Advisors at limit', '4'], ['Open seats', '11'], ['Avg. book', '$82M']]} />,
+  managed: () => <List title="Managed accounts" rows={[['Handed off', '212'], ['Still yours', '88'], ['One view', 'Yes']]} />,
+  uma: () => <List title="Tax overlay" rows={[['Losses harvested', '$18.4k'], ['Wash-sale flags', '0'], ['Households', '3']]} />,
+  strategy: () => <List title="Rollout" rows={[['Accounts live', '1,200'], ['Rebalance bands', '5%'], ['Next run', 'Tonight']]} />,
+}
+
 const VISUALS: Record<NodeKey, () => ReactNode> = {
   planning: Planning,
   trading: Trading,
@@ -199,11 +227,17 @@ const VISUALS: Record<NodeKey, () => ReactNode> = {
   strategy: Strategy,
 }
 
-export function NodeVisual({ node }: { node: NodeKey }) {
+export function NodeVisual({ node, wide = false }: { node: NodeKey; wide?: boolean }) {
   const V = VISUALS[node]
+  const S = SECONDARY[node]
   return (
-    <div aria-hidden className="pointer-events-none relative -mx-7 mt-6 -mb-7 flex h-64 lg:absolute lg:inset-x-0 lg:top-36 lg:-bottom-7 lg:mt-0 lg:mb-0 lg:h-auto flex justify-center overflow-hidden px-6 pt-6 [mask-image:linear-gradient(to_bottom,black_60%,transparent)]">
+    <div aria-hidden className="pointer-events-none relative -mx-7 mt-6 -mb-7 flex h-64 items-start justify-center gap-5 overflow-hidden px-6 pt-6 [mask-image:linear-gradient(to_bottom,black_60%,transparent)] lg:absolute lg:inset-x-0 lg:top-36 lg:-bottom-7 lg:mt-0 lg:mb-0 lg:h-auto">
       <V />
+      {wide && (
+        <div className="mt-10 hidden lg:block">
+          <S />
+        </div>
+      )}
     </div>
   )
 }
