@@ -6,54 +6,54 @@
 /*
   Pre-brand, neutral shadcn theme. Light by default.
   Add class="dark" to any section (hero, platform map, next step, footer) to scope the dark tokens to it.
-  Accent is a placeholder teal until the new brand lands in January: deeper on light for contrast, brighter on dark.
+  Darks follow the Everest product navy (#020f1c page, #0a1e2d cards, #001524 bars); the accent is the original teal. Placeholder until the new brand lands in January.
 */
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.988 0.002 250);
-  --foreground: oklch(0.19 0.012 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.012 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.012 255);
-  --primary: oklch(0.19 0.012 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.955 0.004 250);
-  --secondary-foreground: oklch(0.22 0.012 255);
-  --muted: oklch(0.955 0.004 250);
-  --muted-foreground: oklch(0.47 0.012 255);
-  --accent: oklch(0.52 0.1 188);
-  --accent-foreground: oklch(0.99 0 0);
+  --background: #f7fafc;
+  --foreground: #0a1e2d;
+  --card: #ffffff;
+  --card-foreground: #0a1e2d;
+  --popover: #ffffff;
+  --popover-foreground: #0a1e2d;
+  --primary: #0a1e2d;
+  --primary-foreground: #f7fafc;
+  --secondary: #eef3f8;
+  --secondary-foreground: #0a1e2d;
+  --muted: #eef3f8;
+  --muted-foreground: #566b7d;
+  --accent: oklch(0.52 0.1 188); /* original teal, deeper on light for contrast */
+  --accent-foreground: #ffffff;
   --destructive: oklch(0.58 0.2 25);
-  --border: oklch(0.905 0.005 250);
-  --input: oklch(0.88 0.006 250);
+  --border: #dbe4ec;
+  --input: #cfdae4;
   --ring: oklch(0.52 0.1 188);
   --warn: oklch(0.58 0.13 60);
-  --surface: oklch(0.965 0.004 250); /* soft section band on light */
+  --surface: #eef3f8; /* soft section band on light */
   color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.145 0.004 260);
-  --foreground: oklch(0.97 0 0);
-  --card: oklch(0.185 0.005 260);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.185 0.005 260);
-  --popover-foreground: oklch(0.97 0 0);
-  --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.2 0 0);
-  --secondary: oklch(0.25 0.006 260);
-  --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.25 0.006 260);
-  --muted-foreground: oklch(0.7 0.01 260);
-  --accent: oklch(0.78 0.11 185);
+  --background: #020f1c; /* Everest page navy */
+  --foreground: #eef4fa;
+  --card: #0a1e2d; /* Everest card / sidebar navy */
+  --card-foreground: #eef4fa;
+  --popover: #0a1e2d;
+  --popover-foreground: #eef4fa;
+  --primary: #eef4fa;
+  --primary-foreground: #021324;
+  --secondary: #0b2635;
+  --secondary-foreground: #eef4fa;
+  --muted: #0b2635;
+  --muted-foreground: #8ea5b9;
+  --accent: oklch(0.78 0.11 185); /* original teal, brighter on dark */
   --accent-foreground: oklch(0.18 0.03 185);
   --destructive: oklch(0.65 0.2 25);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 14%);
+  --border: rgb(140 185 225 / 14%);
+  --input: rgb(140 185 225 / 18%);
   --ring: oklch(0.78 0.11 185);
   --warn: oklch(0.8 0.13 75);
-  --surface: oklch(0.17 0.005 260);
+  --surface: #001524; /* Everest top bar navy */
   color-scheme: dark;
 }
 

@@ -14,9 +14,9 @@ import { EDGES, NODES, type NodeKey, type Resolved } from '@/data/dial'
 
 const ACCENT = new THREE.Color('#5fd6c8')
 const IN_USE = new THREE.Color('#e9edf2')
-const DIM = new THREE.Color('#4a515c')
-const EDGE_DIM = new THREE.Color('#6b7482')
-const FOG = '#0a0b0d'
+const DIM = new THREE.Color('#3f566b')
+const EDGE_DIM = new THREE.Color('#6b8bab')
+const FOG = '#020f1c'
 
 // A soft round falloff, used for glows, nebula and points so nothing renders as a hard square or flat disc.
 function makeGlowTexture() {
@@ -113,7 +113,7 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     const positions = new Float32Array(count * 3)
     const colors = new Float32Array(count * 3)
     const lit = new THREE.Color('#5fd6c8').multiplyScalar(0.9)
-    const off = new THREE.Color('#4a515c')
+    const off = new THREE.Color('#41586d')
     for (let i = 0; i < count; i++) {
       const r = 3.6 + Math.random() * 3.6
       const th = Math.random() * Math.PI * 2
@@ -317,7 +317,7 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
           <spriteMaterial map={glowTex} color="#1fa89b" transparent opacity={0.16} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
         </sprite>
         <sprite scale={[12, 10, 1]} position={[-3, -1.5, -0.5]}>
-          <spriteMaterial map={glowTex} color="#4a5bd6" transparent opacity={0.11} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+          <spriteMaterial map={glowTex} color="#3a56d6" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
         </sprite>
         <sprite scale={[9, 7, 1]} position={[3.5, 2, -0.8]}>
           <spriteMaterial map={glowTex} color="#5fd6c8" transparent opacity={0.08} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
@@ -326,10 +326,10 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
 
       <group ref={far}>
         <points geometry={farField.pg}>
-          <pointsMaterial ref={farPoints} size={0.07} map={glowTex} color="#9fb4c4" transparent opacity={0.55} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+          <pointsMaterial ref={farPoints} size={0.07} map={glowTex} color="#9db8d6" transparent opacity={0.55} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
         </points>
         <lineSegments geometry={farField.lg}>
-          <lineBasicMaterial color="#6f8aa0" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
+          <lineBasicMaterial color="#6f93bc" transparent opacity={0.14} blending={THREE.AdditiveBlending} depthWrite={false} fog={false} />
         </lineSegments>
       </group>
 

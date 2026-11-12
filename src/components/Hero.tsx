@@ -41,8 +41,8 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
   return (
     <section ref={root} id="top" className="dark grain grain-dark relative isolate flex min-h-svh flex-col overflow-hidden pt-16">
       {/* Atmosphere under the canvas: layered colour fields, a faint fading grid, with the shared film grain on top, so black never reads flat. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,oklch(0.17_0.012_250),oklch(0.12_0.006_262)_55%,oklch(0.145_0.004_260))]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.45_0.13_270/0.22),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06182a,#020f1c_55%,#020f1c)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.46_0.18_268/0.28),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
       <Suspense fallback={null}>
         <Constellation resolved={resolved} reduced={reduced} />
@@ -70,7 +70,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
       <div id="dial" className="relative mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-10 sm:px-6">
         <div
           ref={panel}
-          className="grid gap-6 rounded-2xl border border-white/15 bg-[oklch(0.25_0.006_260/0.85)] p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
+          className="grid gap-6 rounded-2xl border border-border bg-card/80 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
         >
           <div className="min-w-0">
             <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">How much do you want to run yourself?</p>
