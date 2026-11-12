@@ -5,8 +5,8 @@ import { STOPS, type DialState } from '@/data/dial'
 import { useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-type Filter = 'Like you' | 'All' | Segment
-const FILTERS: Filter[] = ['Like you', 'All', 'RIA under $1B', 'RIA $1B+', 'Enterprise']
+type Filter = 'All' | Segment
+const FILTERS: Filter[] = ['All', 'RIA under $1B', 'RIA $1B+', 'Enterprise']
 
 // Placeholder art: one calm gradient per card with a faint grid. Swap for real photography or client brand art later.
 const ART = [
@@ -16,26 +16,21 @@ const ART = [
   'from-[oklch(0.3_0.07_235)] via-[oklch(0.22_0.05_250)] to-[oklch(0.15_0.02_265)]',
 ]
 
-// Firms like yours: a quiet card slider. Defaults to stories matching the Dial and resets when the Dial changes.
+// Firms like yours: a quiet card slider. Shows every story, with the ones matching the Dial first; resets when the Dial changes.
 export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const [filter, setFilter] = useState<Filter>('Like you')
+  const [filter, setFilter] = useState<Filter>('All')
   const [edge, setEdge] = useState({ start: true, end: false })
   useReveal(root, reduced)
 
   const stopKey = STOPS[dial.stop].key
-  useEffect(() => setFilter('Like you'), [stopKey, dial.role])
+  useEffect(() => setFilter('All'), [stopKey, dial.role])
 
-  const stories = useMemo(
-    () =>
-      STORIES.filter((s) =>
-        filter === 'Like you'
-          ? s.stops.includes(stopKey) && (dial.role !== 'leader' || s.segment !== 'RIA under $1B')
-          : filter === 'All' || s.segment === filter,
-      ),
-    [filter, stopKey, dial.role],
-  )
+  const stories = useMemo(() => {
+    const matches = (s: (typeof STORIES)[number]) => s.stops.includes(stopKey) && (dial.role !== 'leader' || s.segment !== 'RIA under $1B')
+    return STORIES.filter((s) => filter === 'All' || s.segment === filter).sort((a, b) => Number(matches(b)) - Number(matches(a)))
+  }, [filter, stopKey, dial.role])
 
   const measure = useCallback(() => {
     const el = track.current
