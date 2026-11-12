@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
 import { STORIES, type Segment } from '@/data/content'
 import { STOPS, type DialState } from '@/data/dial'
 import { useReveal } from '@/lib/motion'
@@ -9,12 +8,20 @@ import { cn } from '@/lib/utils'
 type Filter = 'Like you' | 'All' | Segment
 const FILTERS: Filter[] = ['Like you', 'All', 'RIA under $1B', 'RIA $1B+', 'Enterprise']
 
-// Firms like yours: defaults to stories matching the Dial and resets when the Dial changes.
+// Placeholder art: one calm gradient per card with a faint grid. Swap for real photography or client brand art later.
+const ART = [
+  'from-[oklch(0.32_0.08_200)] via-[oklch(0.24_0.06_215)] to-[oklch(0.16_0.03_250)]',
+  'from-[oklch(0.34_0.12_275)] via-[oklch(0.25_0.09_270)] to-[oklch(0.16_0.04_255)]',
+  'from-[oklch(0.36_0.09_165)] via-[oklch(0.26_0.06_190)] to-[oklch(0.16_0.03_240)]',
+  'from-[oklch(0.3_0.07_235)] via-[oklch(0.22_0.05_250)] to-[oklch(0.15_0.02_265)]',
+]
+
+// Firms like yours: a quiet card slider. Defaults to stories matching the Dial and resets when the Dial changes.
 export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const [filter, setFilter] = useState<Filter>('Like you')
-  const [index, setIndex] = useState(0)
+  const [edge, setEdge] = useState({ start: true, end: false })
   useReveal(root, reduced)
 
   const stopKey = STOPS[dial.stop].key
@@ -30,147 +37,93 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
     [filter, stopKey, dial.role],
   )
 
+  const measure = useCallback(() => {
+    const el = track.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+  }, [])
+
   // A new filter or Dial answer starts the slider from the first story.
   useEffect(() => {
-    setIndex(0)
     track.current?.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior })
-  }, [stories])
+    measure()
+  }, [stories, measure])
 
-  const goTo = useCallback(
-    (i: number) => {
-      const el = track.current
-      if (!el) return
-      const n = Math.max(0, Math.min(stories.length - 1, i))
-      el.scrollTo({ left: n * el.clientWidth, behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
-    },
-    [stories.length, reduced],
-  )
+  useEffect(() => {
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
 
-  const onScroll = () => {
+  const page = (dir: 1 | -1) => {
     const el = track.current
-    if (el) setIndex(Math.round(el.scrollLeft / el.clientWidth))
+    if (!el) return
+    const card = el.querySelector('figure')
+    const step = (card?.getBoundingClientRect().width ?? el.clientWidth) + 24
+    el.scrollBy({ left: dir * step, behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
   }
+
+  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:pointer-events-none disabled:opacity-40'
 
   return (
     <section ref={root} id="stories" className="scroll-mt-20 border-t bg-surface px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div data-reveal>
-            <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Stories</p>
-            <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">Firms like yours</h2>
-            <p className="mt-3 text-muted-foreground">Showing firms that work the way you do. Each story names the products used.</p>
-          </div>
-          <div data-reveal className="flex flex-wrap gap-2" role="group" aria-label="Filter stories">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                aria-pressed={filter === f}
-                onClick={() => setFilter(f)}
-                className={cn('rounded-full border px-3.5 py-1.5 text-sm transition-colors', filter === f ? 'border-accent bg-accent/15 text-accent' : 'bg-card text-muted-foreground hover:text-foreground')}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-        </div>
-        {/* Slider: one story per slide, each pairs a quote with the numbers behind it */}
-        <div
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Customer stories"
-          className="mt-8"
-        >
-          <div
-            ref={track}
-            onScroll={onScroll}
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1) }
-              if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1) }
-            }}
-            className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-scrollbar]:hidden"
-          >
-            {stories.map((s, i) => {
-              const match = s.stops.includes(stopKey)
-              return (
-                <figure
-                  key={s.firm}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${stories.length}`}
-                  aria-hidden={i !== index}
+            <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">Firms like yours</h2>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Filter stories">
+              {FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={filter === f}
+                  onClick={() => setFilter(f)}
                   className={cn(
-                    'relative flex w-full shrink-0 snap-center flex-col overflow-hidden rounded-2xl border bg-card lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]',
-                    match && 'border-accent/35',
+                    'border-b-2 pb-1 text-sm transition-colors',
+                    filter === f ? 'border-accent text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
                   )}
                 >
-                <div className={'flex flex-col p-6 sm:p-8 lg:p-10'}>
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="outline" className="font-mono text-[10px] uppercase">{s.segment}</Badge>
-                    <div className="flex gap-1.5">
-                      {match && <Badge variant="accent" className="text-[10px]">Like you</Badge>}
-                    </div>
-                  </div>
-                  <span aria-hidden className="mt-6 font-display text-6xl leading-none text-accent/40">“</span>
-                  <blockquote className={cn('-mt-4 font-display font-medium text-balance', 'text-[clamp(1.4rem,2.4vw,2rem)] leading-snug')}>
-                    {s.quote}
-                  </blockquote>
-                  <figcaption className="mt-8 flex items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/12 font-mono text-xs font-medium text-accent">{s.initials}</span>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-medium">{s.person}</span>
-                      <span className="block text-sm text-muted-foreground">{s.firm}</span>
-                    </span>
-                  </figcaption>
-                  <div className="mt-6 flex flex-wrap gap-1.5">
-                    {s.tools.map((t) => (
-                      <a key={t} href="#platform" className="rounded-md border px-2 py-1 text-xs text-muted-foreground transition-colors hover:border-accent/50 hover:text-accent">{t}</a>
-                    ))}
-                  </div>
-                </div>
-                {/* The numbers behind the quote */}
-                <dl
-                  className={'grid grid-cols-3 border-t bg-surface lg:grid-cols-1 lg:content-center lg:border-t-0 lg:border-l'}
-                >
-                  {s.stats.map((st, j) => (
-                    <div key={st.label} className={cn('flex flex-col gap-1 p-5 lg:border-l-0 lg:px-10 lg:py-6', j > 0 && 'border-l lg:border-t')}>
-                      <dd className={cn('order-1 font-display font-semibold tracking-tight text-accent tabular-nums', 'text-2xl lg:text-4xl')}>{st.value}</dd>
-                      <dt className="order-2 text-xs text-muted-foreground">{st.label}</dt>
-                    </div>
-                  ))}
-                </dl>
-                </figure>
-              )
-            })}
-          </div>
-          <div className="mt-5 flex items-center justify-between gap-4">
-            <p className="font-mono text-xs text-muted-foreground tabular-nums" aria-live="polite">
-              {stories.length ? `${index + 1} / ${stories.length}` : ''}
-            </p>
-            <div className="flex items-center gap-1.5" role="group" aria-label="Choose story">
-              {stories.map((s, i) => (
-                <button
-                  key={s.firm}
-                  type="button"
-                  aria-label={`Story ${i + 1}: ${s.firm}`}
-                  aria-current={i === index}
-                  onClick={() => goTo(i)}
-                  className="grid size-6 place-items-center"
-                >
-                  <span className={cn('h-1.5 rounded-full transition-all', i === index ? 'w-6 bg-accent' : 'w-1.5 bg-muted-foreground/40')} />
+                  {f}
                 </button>
               ))}
             </div>
-            <div className="flex gap-2">
-              <button type="button" aria-label="Previous story" disabled={index === 0} onClick={() => goTo(index - 1)} className="grid size-10 place-items-center rounded-full border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-40">
-                <ChevronLeft className="size-4" />
-              </button>
-              <button type="button" aria-label="Next story" disabled={index >= stories.length - 1} onClick={() => goTo(index + 1)} className="grid size-10 place-items-center rounded-full border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:opacity-40">
-                <ChevronRight className="size-4" />
-              </button>
-            </div>
           </div>
+          <div data-reveal className="flex gap-2" role="group" aria-label="Scroll stories">
+            <button type="button" aria-label="Previous stories" disabled={edge.start} onClick={() => page(-1)} className={arrow}>
+              <ArrowLeft className="size-4" />
+            </button>
+            <button type="button" aria-label="Next stories" disabled={edge.end} onClick={() => page(1)} className={arrow}>
+              <ArrowRight className="size-4" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={track}
+          onScroll={measure}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Customer stories"
+          tabIndex={0}
+          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-scrollbar]:hidden"
+        >
+          {stories.map((s, i) => (
+            <figure key={s.firm} className="group w-[84%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
+              <div className={cn('relative aspect-[4/5] overflow-hidden rounded-2xl bg-gradient-to-br', ART[i % ART.length])}>
+                <div
+                  aria-hidden
+                  className="absolute inset-0 opacity-[0.09] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)]"
+                />
+                <div className="absolute inset-0 grid place-items-center px-6 text-center">
+                  <p className="font-display text-[clamp(2.4rem,4.4vw,3.6rem)] leading-none font-semibold tracking-tight text-white">{s.metric}</p>
+                </div>
+                <p className="absolute bottom-5 left-6 font-display text-lg font-medium text-white/90">{s.firm}</p>
+              </div>
+              <blockquote className="mt-5 font-display text-xl leading-snug font-medium text-balance">{s.outcome}</blockquote>
+              <a href="#" className="mt-4 inline-flex items-center gap-1 font-medium text-accent hover:underline underline-offset-4">
+                Read the story <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </a>
+            </figure>
+          ))}
         </div>
       </div>
     </section>
