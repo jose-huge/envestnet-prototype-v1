@@ -48,7 +48,7 @@ export function PlatformMap({ resolved, onTour }: { resolved: Resolved; onTour: 
                 onBlur={() => setHover(null)}
                 onClick={() => onTour(n.tour)}
                 className={cn(
-                  'group relative flex min-h-56 flex-col rounded-2xl border p-5 text-left transition-[border-color,background-color,opacity,box-shadow] duration-300',
+                  'group relative flex min-h-40 flex-col rounded-2xl border p-5 text-left transition-[border-color,background-color,opacity,box-shadow] duration-300',
                   lit ? 'border-accent/45 bg-accent/[0.07] shadow-[0_0_0_1px_color-mix(in_oklch,var(--accent)_20%,transparent),0_20px_60px_-30px_var(--accent)]' : 'bg-card/40',
                   !lit && !used && 'opacity-60 hover:opacity-100',
                   isNear && 'border-accent/70 opacity-100',
@@ -56,24 +56,26 @@ export function PlatformMap({ resolved, onTour }: { resolved: Resolved; onTour: 
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <Badge variant="outline" className="font-mono text-[10px] tracking-wide uppercase">{n.job}</Badge>
-                  {used ? (
-                    <Badge variant="secondary" className="text-[10px]">In use</Badge>
-                  ) : resolved.inUse.length > 0 && lit ? (
-                    <Badge variant="accent" className="text-[10px]">Turn on</Badge>
-                  ) : lit && step >= 0 ? (
-                    <span className="grid size-6 place-items-center rounded-full bg-accent font-mono text-[11px] font-semibold text-accent-foreground">{step + 1}</span>
-                  ) : null}
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <Badge variant="outline" className={cn('font-mono text-[10px] tracking-wide uppercase', lit && step >= 0 && !used && resolved.inUse.length === 0 && 'pl-1')}>
+                      {lit && step >= 0 && !used && resolved.inUse.length === 0 && (
+                        <span className="grid size-4 place-items-center rounded-full bg-accent text-[10px] font-semibold text-accent-foreground">{step + 1}</span>
+                      )}
+                      {n.job}
+                    </Badge>
+                    {used ? (
+                      <Badge variant="secondary" className="text-[10px]">In use</Badge>
+                    ) : resolved.inUse.length > 0 && lit ? (
+                      <Badge variant="accent" className="text-[10px]">Turn on</Badge>
+                    ) : null}
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-accent opacity-80 transition-opacity group-hover:opacity-100">
+                    <Play className="size-3.5 fill-current" /> Tour
+                  </span>
                 </div>
                 <h3 className="mt-5 text-xl leading-tight font-semibold">{n.title}</h3>
                 <p className="mt-1 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{n.product}</p>
                 <p className="mt-3 text-sm text-muted-foreground">{n.line}</p>
-                <div className="mt-auto flex items-center justify-between pt-5">
-                  <span className="text-xs text-muted-foreground">Connects to {neighbors(n.key).length}</span>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-accent opacity-80 transition-opacity group-hover:opacity-100">
-                    <Play className="size-3.5 fill-current" /> Tour
-                  </span>
-                </div>
               </button>
             )
           })}
