@@ -20,7 +20,7 @@ export function Proof({ reduced }: { reduced: boolean }) {
           <div data-reveal key={s.label} className={cn('flex flex-col gap-1.5 pr-6', i > 0 && 'md:border-l md:pl-6')}>
             <dd className={cn('order-1 font-display text-4xl font-semibold tracking-tight tabular-nums', s.lock && 'text-muted-foreground')}>{s.value}</dd>
             <dt className="order-2 text-sm leading-snug">{s.label}</dt>
-            <p className={cn('order-3 font-mono text-[10px] tracking-wide uppercase', s.lock ? 'text-warn' : 'text-muted-foreground')}>{s.meta}</p>
+            <p className={cn('order-3 font-mono text-[10px] tracking-wide uppercase', 'text-muted-foreground')}>{s.meta}</p>
           </div>
         ))}
       </dl>

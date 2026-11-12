@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, Plus } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { EXPLAINER } from '@/data/content'
 import { gsap, useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -84,7 +83,6 @@ export function Explainer({ reduced }: { reduced: boolean }) {
           <div data-reveal className="rounded-2xl border bg-card/40">
             <div className="flex items-center justify-between gap-3 border-b px-5 py-3">
               <p className="text-sm font-medium">Straight answers</p>
-              <Badge variant="warn" className="font-mono text-[10px] uppercase">Draft · compliance review</Badge>
             </div>
             {EXPLAINER.faq.map((f, i) => {
               const isOpen = open === i

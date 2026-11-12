@@ -49,7 +49,6 @@ export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) 
             <a data-reveal key={x.title} href="#" className={cn('group flex min-h-56 flex-col rounded-2xl border bg-card/40 p-6 transition-colors hover:border-foreground/30', i === 0 && 'md:bg-card/70')}>
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="outline" className="font-mono text-[10px] uppercase">{x.type}</Badge>
-                <Badge variant="warn" className="font-mono text-[10px] uppercase">Sample</Badge>
               </div>
               <p className="mt-5 font-display text-xl leading-snug font-semibold">{x.title}</p>
               <p className="mt-auto pt-6 font-mono text-[11px] text-muted-foreground">{x.date} · {x.read} · {x.author}</p>

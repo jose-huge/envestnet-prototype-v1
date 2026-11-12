@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { ArrowRight, CalendarClock, Play, ShieldCheck, User2, Building2, Sparkles } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { NODES, type DialState, type Resolved, type TourKey } from '@/data/dial'
 
@@ -11,7 +10,7 @@ interface Props {
   onBook: () => void
 }
 
-// The "page that rebuilds": every block here is tagged data-flip / data-swap, so a Dial change morphs it.
+// The "page that rebuilds": text blocks here are tagged data-swap, so a Dial change fades them in place. They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
 export function ForYou({ dial, resolved, onTour, onBook }: Props) {
   const leader = dial.role === 'leader'
   const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
@@ -19,7 +18,7 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
   return (
     <section id="for-you" className="relative scroll-mt-20 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <div data-flip="url" className="mb-10 flex w-fit max-w-full items-center gap-3 rounded-full border bg-card/60 py-1.5 pr-4 pl-1.5 text-xs">
+        <div className="mb-10 flex w-fit max-w-full items-center gap-3 rounded-full border bg-card/60 py-1.5 pr-4 pl-1.5 text-xs">
           <span className="rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[10px] tracking-wide text-accent uppercase">Rebuilt for you</span>
           <span data-swap key={resolved.url} className="truncate font-mono text-muted-foreground">
             {resolved.url}
@@ -27,7 +26,7 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
         </div>
 
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-16">
-          <div data-flip="intro" className="min-w-0">
+          <div className="min-w-0">
             <p data-swap key={resolved.eyebrow} className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
               {resolved.eyebrow}
             </p>
@@ -37,7 +36,7 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
             <p data-swap key={resolved.sub} className="mt-5 max-w-xl text-lg text-muted-foreground">
               {resolved.sub}
             </p>
-            <div data-flip="ctas" className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" variant="accent" onClick={() => onTour(resolved.tour)}>
                 <Play className="fill-current" />
                 <span data-swap key={resolved.primaryCta}>{resolved.primaryCta}</span>
@@ -50,11 +49,11 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
           </div>
 
           {/* The flow this answer runs through, in order. Reorders with Flip. */}
-          <div data-flip="flow" className="min-w-0 rounded-2xl border bg-card/50 p-5">
+          <div className="min-w-0 self-start rounded-2xl border bg-card/50 p-5">
             <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">How it connects for you</p>
             <ol className="mt-4 flex flex-col">
               {activeNodes.map((n, i) => (
-                <li key={n.key} data-flip={`flow-${n.key}`} className="relative flex gap-4 pb-5 last:pb-0">
+                <li key={`${resolved.url}-${n.key}`} data-swap className="relative flex gap-4 pb-5 last:pb-0">
                   {i < activeNodes.length - 1 && <span aria-hidden className="absolute top-8 bottom-0 left-[15px] w-px bg-gradient-to-b from-accent/60 to-accent/10" />}
                   <span className="grid size-8 shrink-0 place-items-center rounded-full border border-accent/40 bg-accent/10 font-mono text-xs text-accent">{i + 1}</span>
                   <div className="min-w-0">
@@ -71,14 +70,13 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
         </div>
 
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Block flip="you" icon={<User2 />} label={leader ? 'What you do as a firm leader' : 'What you do'} text={resolved.you} />
-          <Block flip="us" icon={<Sparkles />} label="What Envestnet does" text={resolved.us} accent />
-          <Block flip="proof" icon={<ShieldCheck />} label="Proof" text={resolved.proof} note={resolved.proofNote} />
+          <Block icon={<User2 />} label={leader ? 'What you do as a firm leader' : 'What you do'} text={resolved.you} />
+          <Block icon={<Sparkles />} label="What Envestnet does" text={resolved.us} accent />
+          <Block icon={<ShieldCheck />} label="Proof" text={resolved.proof} />
           {leader ? (
-            <Block flip="firm" icon={<Building2 />} label="Across the firm" text="One data model, one reporting standard and one view of every advisor’s book. Built to absorb acquisitions." />
+            <Block icon={<Building2 />} label="Across the firm" text="One data model, one reporting standard and one view of every advisor’s book. Built to absorb acquisitions." />
           ) : (
             <button
-              data-flip="tour-card"
               type="button"
               onClick={() => onTour(resolved.tour)}
               className="group flex min-h-40 flex-col justify-between rounded-2xl border bg-card/50 p-5 text-left transition-colors hover:border-accent/50"
@@ -98,9 +96,9 @@ export function ForYou({ dial, resolved, onTour, onBook }: Props) {
   )
 }
 
-function Block({ flip, icon, label, text, note, accent }: { flip: string; icon: ReactNode; label: string; text: string; note?: string; accent?: boolean }) {
+function Block({ icon, label, text, accent }: { icon: ReactNode; label: string; text: string; accent?: boolean }) {
   return (
-    <div data-flip={flip} className={`flex min-h-40 flex-col gap-3 rounded-2xl border p-5 ${accent ? 'border-accent/30 bg-accent/[0.06]' : 'bg-card/50'}`}>
+    <div className={`flex min-h-40 flex-col gap-3 rounded-2xl border p-5 ${accent ? 'border-accent/30 bg-accent/[0.06]' : 'bg-card/50'}`}>
       <span className={`flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] uppercase [&_svg]:size-3.5 ${accent ? 'text-accent' : 'text-muted-foreground'}`}>
         {icon}
         {label}
@@ -108,11 +106,6 @@ function Block({ flip, icon, label, text, note, accent }: { flip: string; icon: 
       <p data-swap key={text} className="text-[15px] leading-relaxed">
         {text}
       </p>
-      {note && (
-        <Badge variant="warn" className="mt-auto font-mono text-[10px] uppercase" data-swap key={note}>
-          {note}
-        </Badge>
-      )}
     </div>
   )
 }

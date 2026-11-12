@@ -110,7 +110,6 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
                     <Badge variant="outline" className="font-mono text-[10px] uppercase">{s.segment}</Badge>
                     <div className="flex gap-1.5">
                       {match && <Badge variant="accent" className="text-[10px]">Like you</Badge>}
-                      <Badge variant="warn" className="font-mono text-[10px] uppercase">Illustrative</Badge>
                     </div>
                   </div>
                   <span aria-hidden className="mt-6 font-display text-6xl leading-none text-accent/40">“</span>

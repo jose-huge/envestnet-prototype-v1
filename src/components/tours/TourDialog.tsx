@@ -40,7 +40,6 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
             <DialogHeader className="border-b px-6 py-5">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="font-mono text-[10px] uppercase">{def.product}</Badge>
-                <Badge variant="warn" className="font-mono text-[10px] uppercase">Sample data</Badge>
               </div>
               <DialogTitle className="mt-2 text-2xl">{def.title}</DialogTitle>
               <DialogDescription>{def.job}</DialogDescription>
