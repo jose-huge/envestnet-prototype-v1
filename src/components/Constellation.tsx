@@ -157,9 +157,10 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
     const g = group.current
     if (!g) return
 
-    // Slow drift plus pointer parallax. The nebula sits behind and moves the other way, which sells the depth.
-    const targetY = t * 0.06 + state.pointer.x * 0.25
-    const targetX = -0.12 + state.pointer.y * -0.12
+    // Gentle sway plus pointer parallax. The nebula sits behind and moves the other way, which sells the depth.
+    // Kept small and bounded (no continuous spin) so labels float a little but never swing into each other.
+    const targetY = Math.sin(t * 0.18) * 0.07 + state.pointer.x * 0.07
+    const targetX = -0.12 + Math.sin(t * 0.14 + 1) * 0.03 + state.pointer.y * -0.04
     g.rotation.y += (targetY - g.rotation.y) * 0.05
     g.rotation.x += (targetX - g.rotation.x) * 0.05
     const nb = nebula.current
@@ -188,9 +189,9 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
       }
       if (h) {
         const mat = h.material as THREE.SpriteMaterial
-        mat.opacity += ((on ? 0.7 : used ? 0.28 : 0.1) + flash * 0.3 - mat.opacity) * k
+        mat.opacity += ((on ? 0.3 : used ? 0.12 : 0.04) + flash * 0.2 - mat.opacity) * k
         mat.color.lerp(on ? ACCENT : used ? IN_USE : DIM, k)
-        const size = (on ? 1.5 : used ? 1.0 : 0.7) * (1 + Math.sin(t * 1.6 + i) * 0.08) + flash * 0.7
+        const size = (on ? 0.95 : used ? 0.65 : 0.45) * (1 + Math.sin(t * 1.6 + i) * 0.06) + flash * 0.4
         h.scale.setScalar(h.scale.x + (size - h.scale.x) * k)
       }
     })
@@ -253,7 +254,7 @@ function Scene({ resolved, reduced, labels, narrow }: SceneProps) {
         const on = active.includes(n.key)
         const used = inUse.includes(n.key)
         // Offset clears the halo so labels stay readable.
-        const off = on ? 34 : 16
+        const off = on ? 26 : 14
         const flip = x > width - 280 // near the right edge: put the label on the node's left
         el.style.transform = flip
           ? `translate3d(${x}px, ${y}px, 0) translate(calc(-100% - ${off}px), -50%)`
