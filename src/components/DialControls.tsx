@@ -1,5 +1,4 @@
 import { Slider } from '@/components/ui/slider'
-import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { STOPS, type DialState, type Role } from '@/data/dial'
 import { cn } from '@/lib/utils'
@@ -61,14 +60,5 @@ export function RoleToggle({ dial, setDial, className }: { dial: DialState; setD
       <ToggleGroupItem value="advisor">An advisor</ToggleGroupItem>
       <ToggleGroupItem value="leader">A firm leader</ToggleGroupItem>
     </ToggleGroup>
-  )
-}
-
-export function ClientSwitch({ dial, setDial, id = 'client-switch' }: { dial: DialState; setDial: (n: Partial<DialState>) => void; id?: string }) {
-  return (
-    <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-3 text-sm">
-      <span>My firm already uses Envestnet</span>
-      <Switch id={id} checked={dial.client} onCheckedChange={(c) => setDial({ client: c })} />
-    </label>
   )
 }

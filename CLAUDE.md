@@ -6,7 +6,7 @@ Huge's pitch prototype for the Envestnet website RFP. Proof of thinking, not a p
 Vite + React 19 + TypeScript, Tailwind v4, shadcn/ui (hand-written in `src/components/ui`, new-york style, Radix + CVA), GSAP (Flip, ScrollTrigger), three.js via @react-three/fiber. Run: `npm install && npm run dev`.
 
 ## The idea
-Headline: "Everything your practice runs on, connected." The Dial (control slider: Build / Run / Mix / Hand off, plus advisor/firm-leader toggle and "My firm already uses Envestnet" switch) rebuilds the page live. Personalization is self-declared only (no CRM data in MVP).
+Headline: "Everything your practice runs on, connected." The Dial (control slider: Build / Run / Mix / Hand off, plus advisor/firm-leader toggle) rebuilds the page live. Personalization is self-declared only (no CRM data in MVP). Existing-client mode (`dial.client`: products in use, cross-sell copy) has no on-page control: in production it switches on when the visitor is logged in. In the prototype, preview it with `window.__PREVIEW = { client: true }`.
 
 ## Page order (src/App.tsx)
 Hero + Dial (dark, 3D constellation) → Proof stats strip → "Rebuilt for you" (ForYou) → Envestnet in 60 seconds (Explainer) → Platform map + product tours (dark) → First 90 days → Firms like yours (testimonials + stats, filtered by Dial) → Next step (dark) → Insights/promo/subscribe (Close) → Footer (dark).

@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge'
 
 // three.js is ~1MB; load it after the first paint so the headline and Dial show immediately.
 const Constellation = lazy(() => import('@/components/Constellation').then((m) => ({ default: m.Constellation })))
-import { ClientSwitch, RoleToggle, StopSlider } from '@/components/DialControls'
+import { RoleToggle, StopSlider } from '@/components/DialControls'
 import { STOPS, type DialState, type Resolved } from '@/data/dial'
 import { gsap } from '@/lib/motion'
 
@@ -81,9 +81,8 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
               <span>Handle it for me</span>
             </div>
           </div>
-          <div className="flex min-w-0 flex-col gap-4">
+          <div className="min-w-0">
             <RoleToggle dial={dial} setDial={setDial} />
-            <ClientSwitch dial={dial} setDial={setDial} />
           </div>
         </div>
       </div>
