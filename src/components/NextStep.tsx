@@ -41,7 +41,7 @@ export function NextStep({ dial, resolved, reduced, onBook, onTour }: Props) {
   }
 
   return (
-    <section ref={root} id="next" className="dark grain scroll-mt-20 bg-[radial-gradient(70%_70%_at_82%_100%,color-mix(in_oklch,var(--accent)_17%,transparent),transparent_75%)] px-4 py-24 [--grain:0.12] sm:px-6">
+    <section ref={root} id="next" className="dark grain grain-dark scroll-mt-20 bg-[radial-gradient(70%_70%_at_82%_100%,color-mix(in_oklch,var(--accent)_17%,transparent),transparent_75%)] px-4 py-24 sm:px-6">
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
         <div className="min-w-0">
           <p data-reveal className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Next step</p>

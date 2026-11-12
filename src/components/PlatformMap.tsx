@@ -16,7 +16,7 @@ export function PlatformMap({ resolved, onTour }: { resolved: Resolved; onTour: 
   const near = hover ? neighbors(hover) : []
 
   return (
-    <section id="platform" className="dark scroll-mt-20 bg-[radial-gradient(80%_60%_at_50%_0%,color-mix(in_oklch,var(--accent)_7%,transparent),transparent)] px-4 py-24 sm:px-6">
+    <section id="platform" className="dark grain grain-dark scroll-mt-20 bg-[radial-gradient(80%_60%_at_50%_0%,color-mix(in_oklch,var(--accent)_7%,transparent),transparent)] px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">

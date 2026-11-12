@@ -90,7 +90,12 @@ section.dark, footer.dark, .dark-band { background-color: var(--background); col
   --color-surface: var(--surface);
 }
 
-/* Film grain, the shared texture of the generated art. Add `grain` to a positioned element; tune with --grain (opacity). */
+/* Film grain, the shared texture of the generated art. Two variations:
+   .grain-dark  for black / dark-band backgrounds (quiet, so it does not wash out the blacks)
+   .grain-color for coloured or gradient backgrounds (stronger, so it reads on mid-tones)
+   Use with `grain`, e.g. class="grain grain-dark". */
+.grain-dark { --grain: 0.08; }
+.grain-color { --grain: 0.32; }
 .grain { position: relative; }
 .grain::after {
   content: '';
