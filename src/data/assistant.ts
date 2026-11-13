@@ -144,12 +144,12 @@ export function fitAnswer(dial: DialState): Answer {
 
 // Suggested prompts change with the Dial answer and role.
 export function suggestionsFor(dial: DialState): string[] {
-  if (dial.role === 'leader') return ['fit', 'scale', 'switch', 'crm']
+  if (dial.role === 'leader') return ['brief', 'fit', 'scale', 'switch']
   const byStop: Record<StopKey, string[]> = {
-    build: ['fit', 'models', 'crm', 'switch'],
-    run: ['fit', 'reporting', 'planning', 'crm'],
-    mix: ['fit', 'handoff', 'crm', 'switch'],
-    handoff: ['fit', 'handoff', 'planning', 'switch'],
+    build: ['fit', 'brief', 'models', 'crm'],
+    run: ['fit', 'brief', 'reporting', 'planning'],
+    mix: ['fit', 'brief', 'handoff', 'crm'],
+    handoff: ['fit', 'brief', 'handoff', 'planning'],
   }
   return byStop[STOPS[dial.stop].key]
 }
@@ -159,12 +159,13 @@ export function answerFor(id: string, dial: DialState): Answer {
 }
 
 export function promptLabel(id: string, dial: DialState) {
-  return answerFor(id, dial).q
+  return id === 'brief' ? BRIEF_PROMPT : answerFor(id, dial).q
 }
 
 // Keyword match for typed questions.
 export function matchQuestion(text: string): string {
   const t = text.toLowerCase()
+  if (/business case|leadership|c-suite|ceo|board|evaluat|brief|compare/.test(t)) return 'brief'
   if (/crm|custodian|integrat|salesforce|redtail|wealthbox|connect/.test(t)) return 'crm'
   if (/moneyguide|plan|proposal|ips/.test(t)) return 'planning'
   if (/report|portal|\bai\b|brief/.test(t)) return 'reporting'
@@ -175,4 +176,109 @@ export function matchQuestion(text: string): string {
   if (/price|pricing|cost|fee/.test(t)) return 'pricing'
   if (/fit|my firm|like mine|right for/.test(t)) return 'fit'
   return 'fallback'
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Business case: for someone evaluating platforms who has to report back to their leadership.
+   Three quick questions, then an evaluation brief with tabs per stakeholder. Every claim below is
+   from Envestnet's published pages and press releases (checked Nov 12, 2026); the switching plan is
+   labeled as proposed.
+--------------------------------------------------------------------------------------------- */
+
+export const BRIEF_PROMPT = 'Help me build a business case'
+
+export const BRIEF_STEPS = [
+  { q: 'Happy to. Three quick questions, then I’ll put together a brief you can share with your leadership. What kind of firm are you evaluating for?', options: ['RIA under $1B', 'RIA $1B+', 'Broker-dealer or enterprise'] },
+  { q: 'What does your technology look like today?', options: ['A mix of vendors', 'One platform we want to replace', 'Mostly spreadsheets and custodian tools'] },
+  { q: 'What matters most to your leadership?', options: ['Give advisors time back', 'Scale without adding staff', 'Personalize portfolios at scale', 'Consolidate our technology'] },
+]
+
+export type Stakeholder = 'Summary' | 'CEO' | 'COO' | 'CTO' | 'Compliance'
+
+export interface Brief {
+  firm: string
+  stack: string
+  priority: string
+  summary: string
+  fit: { need: string; how: string }[]
+  savings: string
+  switching: string[]
+  stakeholders: Record<Exclude<Stakeholder, 'Summary'>, string[]>
+  research: { q: string; a: string }[]
+  questions: string[]
+  sources: { label: string; url: string }[]
+}
+
+const FIRM_FIT: Record<string, string> = {
+  'RIA under $1B': 'Tamarac is built for RIAs, including emerging firms that want to scale without adding operational complexity.',
+  'RIA $1B+': 'Nearly 40% of $1B+ RIAs work with Envestnet (as of Dec 31, 2024), and Tamarac supports institutional-grade investment processes.',
+  'Broker-dealer or enterprise': 'Envestnet serves more than a third of all advisors and $8 trillion in platform assets, including enterprise firms such as Osaic.',
+}
+
+const STACK_FIT: Record<string, string> = {
+  'A mix of vendors': 'Keep the tools that work: keep your CRM, connect custodians and partners, and add Envestnet pieces one at a time.',
+  'One platform we want to replace': 'Envestnet’s stated approach is no forced migration, so a switch can be phased rather than all at once.',
+  'Mostly spreadsheets and custodian tools': 'The biggest gains are usually in rebalancing at scale and client reporting, where manual work is heaviest.',
+}
+
+const PRIORITY_FIT: Record<string, { need: string; how: string }[]> = {
+  'Give advisors time back': [
+    { need: 'Faster client reporting', how: 'Tamarac Report Studio: drag-and-drop reports, delivered as interactive or PDF; AI-drafted client briefs in beta.' },
+    { need: 'No re-keying', how: 'MoneyGuide plan data (goals, risk, net worth, held-away) flows into Tamarac proposals and IPS documentation.' },
+  ],
+  'Scale without adding staff': [
+    { need: 'Rebalance at scale', how: 'Tamarac trading: model management, cash monitoring, tax-loss harvesting and compliance workflows.' },
+    { need: 'Outsource what you don’t want to run', how: 'Custom Model Solutions and Envestnet PMC, with outsourced trading, billing and reporting.' },
+  ],
+  'Personalize portfolios at scale': [
+    { need: 'More building blocks', how: 'Envestnet UMA: 1,700+ third-party SMAs in one account, with tax overlay.' },
+    { need: 'Client-level customization', how: 'Direct indexing with restrictions on securities and industries, plus tax-loss harvesting.' },
+  ],
+  'Consolidate our technology': [
+    { need: 'One connected platform', how: 'Planning (MoneyGuide), trading and reporting (Tamarac) and managed solutions on one platform.' },
+    { need: 'Clean data', how: 'Reconciled data across multiple custodians, with partners such as iCapital and Canoe Intelligence plugged in.' },
+  ],
+}
+
+export function buildBrief(answers: string[], research: Answer[]): Brief {
+  const [firm, stack, priority] = answers
+  return {
+    firm,
+    stack,
+    priority,
+    summary: `${FIRM_FIT[firm]} ${STACK_FIT[stack]}`,
+    fit: PRIORITY_FIT[priority],
+    savings:
+      'Envestnet’s own estimate: a typical advisor serves 235 households and produces about 1,175 client reports a year. Saving about 55 minutes per report adds up to roughly 1,077 hours a year.',
+    switching: ['Map accounts, custodians and data', 'Convert data and turn on connections', 'Run old and new side by side', 'Go live, with clients keeping their portal and reports'],
+    stakeholders: {
+      CEO: [
+        'RIAs over $1B are 7% of firms but manage 74% of industry assets; the operating model is the difference (Envestnet, Sep 2026).',
+        'Envestnet is investing $1 billion in R&D over five years and has increased its Tamarac technology investment 2.5x.',
+        'Pending acquisition of Vestmark adds institutional-grade trading and tax transition capabilities.',
+      ],
+      COO: [
+        'No forced migration: start with one piece and connect the rest when ready.',
+        'Reconciled, multi-custodian data means fewer manual reconciliations.',
+        'Outsourced trading, billing and reporting are available where you don’t want to run them.',
+      ],
+      CTO: [
+        'Keep your CRM or use Tamarac CRM; partners such as MoneyGuide, iCapital and Canoe Intelligence connect to the platform.',
+        'APIs are available through the Envestnet developer portal.',
+        'AI is applied to reconciled data inside the platform, not as a separate tool to learn.',
+      ],
+      Compliance: [
+        'IPS documentation is generated from the plan data, so the proposal and the plan agree.',
+        '80+ investment policy configurations, with user permissions, rights and roles.',
+        'Security and compliance documentation is available in Envestnet’s Trust Center.',
+      ],
+    },
+    research: research.map((a) => ({ q: a.q, a: a.text[0] })),
+    questions: ['What would a phased switch look like for our current stack?', 'Which pieces could we start with in the first 90 days?', 'How is pricing structured for a firm our size?'],
+    sources: [
+      { label: 'Envestnet press release, Sep 3, 2026', url: 'https://www.envestnet.com/newsroom/press-releases/envestnet-deepens-1-billion-wealthtech-commitment-more-doubling-technology' },
+      { label: 'Envestnet press release, Sep 9, 2026', url: 'https://www.envestnet.com/newsroom/press-releases/envestnet-acquire-vestmark-extending-its-capabilities-meet-advisor-markets' },
+      { label: 'envestnet.com/rias', url: 'https://www.envestnet.com/rias' },
+    ],
+  }
 }
