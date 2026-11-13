@@ -74,7 +74,7 @@ export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
             </Button>
             <Button size="lg" variant="outline" onClick={onBook}>
               <CalendarClock />
-              Book 15 minutes
+              Schedule a demo
             </Button>
           </div>
         </div>

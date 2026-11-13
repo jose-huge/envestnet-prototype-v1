@@ -93,7 +93,7 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
                   <RotateCcw />
                 </Button>
                 <Button variant={done ? 'accent' : 'outline'} onClick={onBook}>
-                  <CalendarClock /> Book 15 minutes
+                  <CalendarClock /> Schedule a demo
                 </Button>
               </div>
             </div>

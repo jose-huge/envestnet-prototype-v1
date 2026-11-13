@@ -118,12 +118,12 @@ export const NINETY_DAYS = [
 export type AudienceKey = 'advisor' | 'leader' | 'client' | 'bd' | 'am' | 'bank' | 'browse'
 
 export const AUDIENCES: { key: AudienceKey; label: string; primary: string; secondary: string; dest: string }[] = [
-  { key: 'advisor', label: 'RIA advisor', primary: 'Watch a 60-second tour', secondary: 'Book 15 minutes', dest: 'Tour, then inline scheduler' },
-  { key: 'leader', label: 'Firm leader', primary: 'Book 15 minutes', secondary: 'Read peer stories', dest: 'Scheduler with agenda' },
+  { key: 'advisor', label: 'RIA advisor', primary: 'Watch a 60-second tour', secondary: 'Schedule a demo', dest: 'Tour, then inline scheduler' },
+  { key: 'leader', label: 'Firm leader', primary: 'Schedule a demo', secondary: 'Read peer stories', dest: 'Scheduler with agenda' },
   { key: 'client', label: 'Existing client', primary: 'See what you can turn on', secondary: 'Log in', dest: 'Already-on-Envestnet view' },
-  { key: 'bd', label: 'Broker-dealer home office', primary: 'Book 15 minutes with enterprise', secondary: 'See the parent story', dest: '/broker-dealers (new)' },
+  { key: 'bd', label: 'Broker-dealer home office', primary: 'Schedule a demo with enterprise', secondary: 'See the parent story', dest: '/broker-dealers (new)' },
   { key: 'am', label: 'Asset manager', primary: 'Talk to partnerships', secondary: 'Distribution overview', dest: '/asset-managers' },
-  { key: 'bank', label: 'Bank or trust', primary: 'Book 15 minutes', secondary: 'Security and compliance overview', dest: '/banks (new)' },
+  { key: 'bank', label: 'Bank or trust', primary: 'Schedule a demo', secondary: 'Security and compliance overview', dest: '/banks (new)' },
   { key: 'browse', label: 'Just browsing', primary: 'Envestnet in 60 seconds', secondary: 'Subscribe', dest: 'Explainer page' },
 ]
 
