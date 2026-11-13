@@ -167,14 +167,14 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
         <div className="group relative w-full max-w-2xl rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
           {/* Close on hover: a solid circle floating above the dock's top-right corner. The wrapper's bottom padding
               bridges the gap so moving the pointer up to the button keeps it visible. Minimizes to a chat bubble. */}
-          <div className="pointer-events-none absolute right-0 bottom-full z-10 pb-3 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
+          <div className="pointer-events-none absolute right-0 bottom-full z-10 pb-2 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100">
             <button
               type="button"
               aria-label="Minimize assistant"
               onClick={() => { setInline(false); setMinimized(true) }}
-              className="grid size-11 place-items-center rounded-full bg-[#0a1e2d] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="grid size-6 place-items-center rounded-full bg-[#0a1e2d] text-white shadow-md shadow-black/25 transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <X className="size-5" strokeWidth={2.5} />
+              <X className="size-3.5" strokeWidth={2.75} />
             </button>
           </div>
           {inline ? (
