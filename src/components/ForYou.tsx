@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarClock, Play } from 'lucide-react'
+import { ArrowRight, CalendarClock, Check, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NodeVisual } from '@/components/NodeVisual'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
@@ -26,12 +26,25 @@ const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string 
 }
 
 // Bento spans on a 5-column grid: 3+2 on the first row, 2+3 on the second.
-const SPANS = ['lg:col-span-3', 'lg:col-span-2', 'lg:col-span-2', 'lg:col-span-3']
+// Bento spans on a 5-column grid for any number of cards: rows alternate 3+2 and 2+3; a lone last card spans the row.
+function spanFor(i: number, count: number) {
+  if (i === count - 1 && count % 2 === 1) return { cls: 'lg:col-span-5', wide: true }
+  const row = Math.floor(i / 2)
+  const first = i % 2 === 0
+  const wide = row % 2 === 0 ? first : !first
+  return { cls: wide ? 'lg:col-span-3' : 'lg:col-span-2', wide }
+}
 
 // The "page that rebuilds": text and cards here are tagged data-swap, so a Dial change fades them in place.
 // They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
 export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
-  const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
+  // Every application as a checkbox; the Dial answer checks its four. Checking more (or fewer) changes the bento below.
+  const flowKey = resolved.flow.join(',')
+  const [picked, setPicked] = useState<NodeKey[]>(resolved.flow)
+  useEffect(() => setPicked(resolved.flow), [flowKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const toggle = (k: NodeKey) => setPicked((p) => (p.includes(k) ? (p.length > 1 ? p.filter((x) => x !== k) : p) : [...p, k]))
+  const order = [...resolved.flow, ...NODES.map((n) => n.key).filter((k) => !resolved.flow.includes(k))]
+  const activeNodes = order.filter((k) => picked.includes(k)).map((k) => NODES.find((n) => n.key === k)!)
 
   return (
     <section id="for-you" className="relative scroll-mt-20 px-4 py-24 sm:px-6">
@@ -80,9 +93,54 @@ export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
         </div>
 
         {/* The flow this answer runs through, in order, one card per step. */}
-        <ol className="mt-14 grid gap-4 lg:grid-cols-5">
+        {/* All applications; the checked ones are shown below */}
+        <div className="mt-14" role="group" aria-label="Applications to show">
+          {/* One row; scrolls sideways (swipe, trackpad or drag) when it runs past the edge */}
+          <div
+            className="-mx-4 flex cursor-grab gap-2 overflow-x-auto px-4 pb-1 select-none active:cursor-grabbing [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
+            onPointerDown={(e) => {
+              if (e.pointerType !== 'mouse') return
+              const el = e.currentTarget
+              const startX = e.clientX
+              const startLeft = el.scrollLeft
+              let moved = false
+              const move = (ev: PointerEvent) => {
+                const dx = ev.clientX - startX
+                if (Math.abs(dx) > 4) moved = true
+                el.scrollLeft = startLeft - dx
+              }
+              const up = () => {
+                window.removeEventListener('pointermove', move)
+                window.removeEventListener('pointerup', up)
+                // A drag shouldn't also toggle the checkbox it ended on.
+                if (moved) el.addEventListener('click', (ce) => { ce.stopPropagation(); ce.preventDefault() }, { capture: true, once: true })
+              }
+              window.addEventListener('pointermove', move)
+              window.addEventListener('pointerup', up)
+            }}
+          >
+            {NODES.map((n) => {
+              const on = picked.includes(n.key)
+              return (
+                <button
+                  key={n.key}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={on}
+                  onClick={() => toggle(n.key)}
+                  className={cn('inline-flex shrink-0 items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2 text-sm whitespace-nowrap transition-colors', on ? 'border-accent/50 bg-accent/10 text-foreground' : 'bg-card text-muted-foreground hover:text-foreground')}
+                >
+                  <span className={cn('grid size-4 shrink-0 place-items-center rounded-[5px] border transition-colors', on ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/25')}>{on && <Check className="size-3" strokeWidth={3} />}</span>
+                  {n.title}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <ol className="mt-6 grid gap-4 lg:grid-cols-5">
           {activeNodes.map((n, i) => (
-            <li key={`${resolved.url}-${n.key}`} data-swap className={cn('min-w-0', SPANS[i])}>
+            <li key={`${resolved.url}-${n.key}`} data-swap className={cn('min-w-0', spanFor(i, activeNodes.length).cls)}>
               <button
                 type="button"
                 onClick={() => onTour(n.tour)}
@@ -111,11 +169,11 @@ export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
                       <span className="text-muted-foreground">{n.line}</span>
                     </span>
                   </span>
-                  <span className="grid size-10 shrink-0 place-items-center rounded-full border border-accent/40 text-accent transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <ArrowRight className="size-4" />
+                  <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-accent/40 px-4 text-sm font-medium text-accent transition-colors group-hover:bg-foreground group-hover:text-background">
+                    Tour <ArrowRight className="size-4" />
                   </span>
                 </span>
-                <NodeVisual node={n.key} wide={i === 0 || i === 3} />
+                <NodeVisual node={n.key} wide={spanFor(i, activeNodes.length).wide} />
                 </span>
               </button>
             </li>

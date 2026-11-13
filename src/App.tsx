@@ -4,7 +4,6 @@ import { Flip, gsap, usePrefersReducedMotion } from '@/lib/motion'
 import { SiteHeader } from '@/components/SiteHeader'
 import { Hero } from '@/components/Hero'
 import { ForYou } from '@/components/ForYou'
-import { PlatformMap } from '@/components/PlatformMap'
 import { AiDock } from '@/components/AiDock'
 import { TourDialog } from '@/components/tours/TourDialog'
 import { BookDialog } from '@/components/BookDialog'
@@ -85,7 +84,6 @@ export default function App() {
         <Latest dial={dial} reduced={reduced} />
         <ForYou dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
         <Explainer reduced={reduced} />
-        <PlatformMap resolved={resolved} onTour={setTour} />
         <NinetyDays reduced={reduced} />
         <Stories dial={dial} reduced={reduced} />
         <NextStep dial={dial} resolved={resolved} reduced={reduced} onBook={() => setBookOpen(true)} onTour={setTour} />
