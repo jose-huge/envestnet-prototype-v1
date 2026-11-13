@@ -23,13 +23,18 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
   const [draft, setDraft] = useState('')
   const [inline, setInline] = useState(false) // desktop: first exchange shown inside the dock
   const [minimized, setMinimized] = useState(false) // dock closed down to a chat bubble
+  // Once the conversation reaches the side panel, it stays a panel until the page reloads:
+  // closing it minimizes to the bubble, and the bubble reopens the panel (the dock doesn't come back).
+  const [panelMode, setPanelMode] = useState(false)
+  useEffect(() => { if (open) setPanelMode(true) }, [open])
+  const closePanel = () => { setOpen(false); setMinimized(true) }
   const inlineScroller = useRef<HTMLDivElement>(null)
 
   // Collapsed dock: slides up once the hero scrolls away, hides while the panel is open.
   useLayoutEffect(() => {
-    const show = (visible || inline) && !open && !minimized
+    const show = (visible || inline) && !open && !minimized && !panelMode
     gsap.to(dock.current, { y: show ? 0 : 140, opacity: show ? 1 : 0, duration: reduced ? 0 : 0.45, ease: show ? 'power3.out' : 'power2.in' })
-  }, [visible, open, inline, minimized, reduced])
+  }, [visible, open, inline, minimized, panelMode, reduced])
 
   // Desktop: the page makes room for the panel instead of being covered (see .chat-open in index.css).
   useEffect(() => {
@@ -43,7 +48,7 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
 
   useEffect(() => {
     if (!open && !inline) return
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) { setOpen(false); setInline(false) } }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) { if (open) closePanel(); else setInline(false) } }
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
   }, [open, inline])
@@ -160,8 +165,8 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
       {/* Collapsed dock */}
       <div
         ref={dock}
-        aria-hidden={!(visible || inline) || open || minimized}
-        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open || minimized) && 'pointer-events-none')}
+        aria-hidden={!(visible || inline) || open || minimized || panelMode}
+        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open || minimized || panelMode) && 'pointer-events-none')}
         style={{ opacity: 0, transform: 'translateY(140px)' }}
       >
         <div className="group relative w-full max-w-2xl rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
@@ -207,7 +212,7 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
       <button
         type="button"
         aria-label={msgs.length ? 'Open the assistant, conversation in progress' : 'Ask Envestnet'}
-        onClick={() => setMinimized(false)}
+        onClick={() => { setMinimized(false); if (panelMode) setOpen(true) }}
         className={cn(
           'dark fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-full border border-white/15 bg-card text-accent shadow-2xl shadow-black/40',
           !reduced && 'transition-[transform,opacity] duration-300',
@@ -230,14 +235,14 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
           open ? 'translate-x-0 translate-y-0' : 'pointer-events-none translate-y-full lg:translate-x-full lg:translate-y-0',
         )}
       >
-        <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)} className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-foreground/20 lg:hidden" />
+        <button type="button" aria-label="Close assistant" onClick={closePanel} className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-foreground/20 lg:hidden" />
         <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
           <Sparkles className="size-4 text-accent" />
           <p className="text-sm font-medium">Envestnet assistant</p>
           <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
           <span className="ml-auto flex items-center gap-1">
             <button type="button" onClick={() => { setMsgs([]); setInline(false) }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
-            <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
+            <button type="button" aria-label="Close assistant" onClick={closePanel} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
           </span>
         </div>
         <div className="relative z-10 shrink-0 border-b px-4 py-2">{contextControl('Tailored to', false)}</div>
