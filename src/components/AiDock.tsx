@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, ArrowUpRight, CalendarClock, Play, Sparkles, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { STOPS, type DialState, type Resolved, type TourKey } from '@/data/dial'
+import { STOPS, type DialState, type Resolved, type Role, type TourKey } from '@/data/dial'
+import { InlineMenu } from '@/components/ForYou'
 import { answerFor, matchQuestion, promptLabel, suggestionsFor, type Answer } from '@/data/assistant'
 import { gsap, usePrefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -12,7 +13,7 @@ type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer }
 // Desktop: the first answer appears right in the dock; asking again moves the conversation into a side panel
 // (the page shifts over to make room). Phones: the conversation opens as a bottom sheet.
 // Answers are scripted and sourced (prototype only).
-export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; onTour: (t: TourKey) => void; onBook: () => void }) {
+export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; setDial: (n: Partial<DialState>) => void; onTour: (t: TourKey) => void; onBook: () => void }) {
   const dock = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const reduced = usePrefersReducedMotion()
@@ -70,7 +71,29 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   }
 
   const suggestions = suggestionsFor(dial)
-  const context = `${dial.role === 'leader' ? 'Firm leader' : 'Advisor'} · ${STOPS[dial.stop].tick}`
+  // "For Advisor · Run": both parts switch the Dial answer, and the suggested prompts follow.
+  const contextControl = (prefix: string, up: boolean) => (
+    <span className="shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+      {prefix}{' '}
+      <InlineMenu
+        up={up}
+        label={dial.role === 'leader' ? 'Firm leader' : 'Advisor'}
+        ariaLabel="Change who you are"
+        value={dial.role}
+        options={[{ value: 'advisor', label: 'Advisor' }, { value: 'leader', label: 'Firm leader' }]}
+        onSelect={(v) => setDial({ role: v as Role })}
+      />
+      {' · '}
+      <InlineMenu
+        up={up}
+        label={STOPS[dial.stop].tick}
+        ariaLabel="Change how much you run yourself"
+        value={String(dial.stop)}
+        options={STOPS.map((st, i) => ({ value: String(i), label: `${st.tick}: ${st.label}` }))}
+        onSelect={(v) => setDial({ stop: Number(v) })}
+      />
+    </span>
+  )
   const last = msgs[msgs.length - 1]
   const followUps = last?.role === 'ai' && !thinking ? last.answer.next ?? [] : []
 
@@ -109,7 +132,11 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
         </button>
       </form>
       <div className={cn('mt-2.5 flex gap-2', inPanel ? 'flex-col' : 'items-center')}>
-        <span className={cn('shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase', !inPanel && 'hidden sm:inline')}>{(inPanel || inline) && followUps.length ? 'Ask next' : inPanel ? 'Suggested' : `For ${context}`}</span>
+        {inPanel ? (
+          <span className="shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{followUps.length ? 'Ask next' : 'Suggested'}</span>
+        ) : (
+          <span className="hidden sm:inline">{contextControl('For', true)}</span>
+        )}
         <div className={cn('flex min-w-0 gap-2', inPanel ? 'flex-wrap' : 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
           {((inPanel || inline) && followUps.length ? followUps : suggestions).map((id) => (
             <button
@@ -136,7 +163,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
         className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open) && 'pointer-events-none')}
         style={{ opacity: 0, transform: 'translateY(140px)' }}
       >
-        <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
           {inline ? (
             <div className="border-b">
               <div className="flex items-center gap-2 px-4 py-2.5">
@@ -185,7 +212,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
             <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
           </span>
         </div>
-        <p className="shrink-0 border-b px-4 py-2 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Tailored to {context}</p>
+        <div className="relative z-10 shrink-0 border-b px-4 py-2">{contextControl('Tailored to', false)}</div>
         <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" aria-live="polite">
           {msgs.length === 0 && <p className="text-sm text-muted-foreground">Ask how Envestnet fits your firm, or pick a question below.</p>}
           {open && thread}

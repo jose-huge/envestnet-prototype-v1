@@ -93,7 +93,7 @@ export default function App() {
         <Faq reduced={reduced} />
       </main>
       <SiteFooter />
-      <AiDock visible={dockVisible} dial={dial} resolved={resolved} onTour={setTour} onBook={() => setBookOpen(true)} />
+      <AiDock visible={dockVisible} dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
       <TourDialog tour={tour} onOpenChange={(o) => !o && setTour(null)} onBook={() => { setTour(null); setBookOpen(true) }} />
       <BookDialog open={bookOpen} onOpenChange={setBookOpen} dial={dial} resolved={resolved} onTour={setTour} />
     </div>

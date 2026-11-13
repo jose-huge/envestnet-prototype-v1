@@ -131,7 +131,7 @@ const stopPhrase = (i: number) => STOPS[i].eyebrow.replace(/^For advisors who /,
 const sentenceCase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 // A dotted-underlined phrase that opens a small menu, so the eyebrow doubles as a quick way to change the answer.
-function InlineMenu({ label, ariaLabel, value, options, onSelect }: { label: string; ariaLabel: string; value: string; options: { value: string; label: string }[]; onSelect: (v: string) => void }) {
+export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = false }: { label: string; ariaLabel: string; value: string; options: { value: string; label: string }[]; onSelect: (v: string) => void; up?: boolean }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -156,7 +156,7 @@ function InlineMenu({ label, ariaLabel, value, options, onSelect }: { label: str
         {label}
       </button>
       {open && (
-        <ul role="listbox" aria-label={ariaLabel} className="absolute top-full left-0 z-20 mt-2 min-w-56 rounded-lg border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl">
+        <ul role="listbox" aria-label={ariaLabel} className={`absolute left-0 z-20 min-w-48 rounded-lg ${up ? 'bottom-full mb-2' : 'top-full mt-2'} border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl`}>
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
               <button
