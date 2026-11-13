@@ -43,7 +43,7 @@ export function BookDialog({ open, onOpenChange, dial, resolved, onTour }: Props
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-2xl">Book 15 minutes</DialogTitle>
+              <DialogTitle className="text-2xl">Schedule a demo</DialogTitle>
               <DialogDescription>No pitch deck. Here’s the agenda.</DialogDescription>
             </DialogHeader>
 

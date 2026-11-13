@@ -45,14 +45,14 @@ export function NextStep({ dial, resolved, reduced, onBook, onTour }: Props) {
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-20">
         <div className="min-w-0">
           <p data-reveal className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Next step</p>
-          <h2 data-reveal className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Book 15 minutes. Here’s the agenda.</h2>
+          <h2 data-reveal className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Schedule a 15-minute demo. Here’s the agenda.</h2>
           <ol data-reveal className="mt-8 space-y-3">
             {['5 min: how your firm runs today', '5 min: the parts of Envestnet that fit', '5 min: next steps, only if it makes sense'].map((x) => (
               <li key={x} className="flex items-start gap-3 text-[15px]"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{x}</li>
             ))}
           </ol>
           <div data-reveal className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" variant="accent" onClick={onBook}><CalendarClock />Book 15 minutes</Button>
+            <Button size="lg" variant="accent" onClick={onBook}><CalendarClock />Schedule a demo</Button>
             <Button size="lg" variant="ghost" onClick={() => onTour(resolved.tour)}>Not ready? Watch a tour</Button>
           </div>
           <p data-reveal className="mt-4 text-sm text-muted-foreground">Three fields, no blank forms. Already a client? <a href="#" className="text-foreground underline underline-offset-4">Go to support</a>.</p>

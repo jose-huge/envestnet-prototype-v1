@@ -67,10 +67,10 @@ export function SiteHeader({ dial, resolved, onBook }: { dial: DialState; resolv
           <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
             Log in
           </Button>
-          <Button variant="accent" size="sm" onClick={onBook} aria-label={`Book 15 minutes (${resolved.tick})`}>
+          <Button variant="accent" size="sm" onClick={onBook} aria-label={`Schedule a demo (${resolved.tick})`}>
             <CalendarClock />
-            <span className="hidden sm:inline">Book 15 minutes</span>
-            <span className="sm:hidden">Book</span>
+            <span className="hidden sm:inline">Schedule a demo</span>
+            <span className="sm:hidden">Demo</span>
           </Button>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
             {menuOpen ? <X /> : <Menu />}
