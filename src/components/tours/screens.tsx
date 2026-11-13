@@ -31,9 +31,9 @@ function Count({ to, prefix = '', suffix = '', decimals = 0, className }: { to: 
 
 function Stat({ label, children, tone }: { label: string; children: ReactNode; tone?: 'accent' | 'warn' }) {
   return (
-    <div className="rounded-lg border bg-background/40 p-3">
+    <div className="rounded-lg border bg-background/40 px-3 py-2.5">
       <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 font-display text-2xl font-semibold transition-colors duration-500', tone === 'accent' && 'text-accent', tone === 'warn' && 'text-warn')}>{children}</p>
+      <p className={cn('mt-0.5 font-display text-xl font-semibold transition-colors duration-500', tone === 'accent' && 'text-accent', tone === 'warn' && 'text-warn')}>{children}</p>
     </div>
   )
 }
@@ -42,18 +42,17 @@ const T = 'transition-all duration-700 ease-out'
 
 /* 1. Rebalance a model (Tamarac trading) */
 const ACCOUNTS = [
-  ['Alvarez Family Trust', 6.8], ['Chen IRA', 4.1], ['Okafor Joint', 7.9], ['Patel Roth', 3.2], ['Nguyen IRA rollover', 5.6], ['Brooks Revocable', 8.4], ['Ramos Custodial', 2.9],
+  ['Alvarez Family Trust', 6.8], ['Chen IRA', 4.1], ['Okafor Joint', 7.9], ['Nguyen IRA rollover', 5.6], ['Brooks Revocable', 8.4],
 ] as const
 
 function Rebalance({ step }: { step: number }) {
   const fixed = step >= 3
   return (
     <div className="grid gap-5 lg:grid-cols-[220px_1fr]">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-1">
+      <div className="grid grid-cols-3 gap-3 lg:grid-cols-1 lg:content-start">
         <Stat label="Accounts in tolerance" tone={fixed ? 'accent' : 'warn'}><Count to={fixed ? 184 : 122} />/184</Stat>
         <Stat label="Trades generated"><Count to={step >= 1 ? 356 : 0} /></Stat>
         <Stat label="Losses harvested">{step >= 2 ? <Count to={12.6} prefix="$" suffix="K" decimals={1} /> : <span className="text-muted-foreground">—</span>}</Stat>
-        <Stat label="Model">Growth 60/40</Stat>
       </div>
       <div className="min-w-0 rounded-lg border">
         <div className="grid grid-cols-[1fr_140px_56px] gap-3 border-b px-4 py-2 text-[11px] text-muted-foreground"><span>Account</span><span>Drift from model</span><span className="text-right">Drift</span></div>
@@ -117,19 +116,19 @@ function Planning({ step }: { step: number }) {
 
 /* 3. Client report (Tamarac Report Studio) */
 const MODULES = [
-  ['KPI tiles', BarChart3], ['Performance chart', BarChart3], ['Holdings table', Table2], ['Attribution', Table2], ['Tax summary', Table2], ['Capital flows', Table2],
+  ['KPI tiles', BarChart3], ['Performance chart', BarChart3], ['Holdings table', Table2], ['Tax summary', Table2],
 ] as const
 function Reporting({ step }: { step: number }) {
   return (
     <div className="grid gap-5 md:grid-cols-[1fr_210px]">
-      <div className="rounded-lg border bg-background/40 p-5">
+      <div className="rounded-lg border bg-background/40 p-4">
         <div className="flex items-center gap-2 text-sm font-medium"><FileText className="size-4 text-accent" />Q3 2026 Review · Chen Household</div>
-        <div className={cn('mt-4 grid grid-cols-3 gap-3', T, step >= 0 ? 'opacity-100' : 'opacity-10')}>
+        <div className={cn('mt-3 grid grid-cols-3 gap-3', T, step >= 0 ? 'opacity-100' : 'opacity-10')}>
           {[['Return QTD', '+3.4%'], ['Since inception', '+41.2%'], ['vs. benchmark', '+0.6%']].map(([a, b]) => (
             <div key={a} className="rounded-md border p-2.5"><p className="text-[10px] text-muted-foreground">{a}</p><p className="font-display text-lg font-semibold">{step >= 1 ? b : '—'}</p></div>
           ))}
         </div>
-        <svg viewBox="0 0 300 70" className="mt-4 h-20 w-full" aria-hidden>
+        <svg viewBox="0 0 300 70" className="mt-3 h-16 w-full" aria-hidden>
           <path d="M0 55 C40 50 60 40 90 42 S150 25 180 28 S240 12 300 8" fill="none" stroke="var(--accent)" strokeWidth="2" strokeDasharray="400" strokeDashoffset={step >= 1 ? 0 : 400} style={{ transition: 'stroke-dashoffset 1.4s ease-out' }} />
         </svg>
         <div className={cn('mt-3 rounded-md border border-accent/30 bg-accent/[0.06] p-3 text-xs', T, step >= 2 ? 'opacity-100' : 'opacity-0')}>
@@ -181,7 +180,7 @@ function Managed({ step }: { step: number }) {
       </div>
       <div className="flex flex-col gap-3">
         {SOLUTIONS.map(([m, d], i) => (
-          <div key={m} className={cn('rounded-lg border p-3 text-sm', T, step >= 1 && i === 1 ? 'border-accent/60 bg-accent/10' : 'opacity-70')}>
+          <div key={m} className={cn('rounded-lg border px-3 py-2.5 text-sm', T, step >= 1 && i === 1 ? 'border-accent/60 bg-accent/10' : 'opacity-70')}>
             <p className="font-medium">{m}</p>
             <p className="text-xs text-muted-foreground">{d}</p>
           </div>
@@ -210,11 +209,11 @@ function Strategy({ step }: { step: number }) {
         </div>
         <Stat label="Accounts aligned" tone={step >= 3 ? 'accent' : undefined}><Count to={filled * 25} /></Stat>
       </div>
-      <div className="grid grid-cols-12 content-start gap-1.5 rounded-lg border p-4" aria-label="Accounts">
+      <div className="grid grid-cols-12 content-start gap-1.5 rounded-lg border p-4 md:grid-cols-24" aria-label="Accounts">
         {Array.from({ length: 120 }, (_, i) => (
           <span key={i} className={cn('aspect-square rounded-[3px] transition-colors duration-300', i < filled ? 'bg-accent' : 'bg-muted')} style={{ transitionDelay: `${(i % 60) * 12}ms` }} />
         ))}
-        <p className="col-span-12 mt-2 text-[11px] text-muted-foreground">Each square ≈ 25 UMA accounts</p>
+        <p className="col-span-full mt-2 text-[11px] text-muted-foreground">Each square ≈ 25 UMA accounts</p>
       </div>
     </div>
   )
@@ -265,7 +264,7 @@ function Data({ step }: { step: number }) {
   return (
     <div className="flex flex-col gap-3">
       {SIGNALS.map(([cat, a, b], i) => (
-        <div key={a} className={cn('flex items-center gap-4 rounded-lg border p-4', T, step >= i ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0', step >= 1 && i === 0 && 'border-warn/40')}>
+        <div key={a} className={cn('flex items-center gap-4 rounded-lg border px-4 py-3', T, step >= i ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0', step >= 1 && i === 0 && 'border-warn/40')}>
           <TriangleAlert className={cn('size-5 shrink-0', i === 0 ? 'text-warn' : 'text-muted-foreground')} />
           <div className="min-w-0 flex-1"><p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{cat}</p><p className="font-medium">{a}</p><p className="text-sm text-muted-foreground">{b}</p></div>
           <span className={cn('rounded-md border px-2.5 py-1 text-xs', T, step >= 2 ? 'border-accent/50 text-accent' : 'opacity-0')}>Review</span>

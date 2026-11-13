@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 // three.js is ~1MB; load it after the first paint so the headline and Dial show immediately.
 const Constellation = lazy(() => import('@/components/Constellation').then((m) => ({ default: m.Constellation })))
@@ -17,6 +17,13 @@ interface Props {
 export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props) {
   const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
+  const [showConstellation, setShowConstellation] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const on = () => setShowConstellation(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
   const stop = STOPS[dial.stop]
 
   // Entrance: headline lines rise in, then the Dial bar.
@@ -43,9 +50,12 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06182a,#020f1c_55%,#020f1c)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.46_0.18_268/0.28),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
-      <Suspense fallback={null}>
-        <Constellation resolved={resolved} reduced={reduced} />
-      </Suspense>
+      {/* The 3D constellation is desktop and tablet only; phones get the atmosphere without it (and skip loading three.js). */}
+      {showConstellation && (
+        <Suspense fallback={null}>
+          <Constellation resolved={resolved} reduced={reduced} />
+        </Suspense>
+      )}
       {/* Legibility wash over the canvas, heavier on the text side */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(110%_90%_at_0%_45%,color-mix(in_oklab,var(--background)_78%,transparent)_20%,transparent_65%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
