@@ -115,6 +115,20 @@ section.dark, footer.dark, .dark-band { background-color: var(--background); col
   mix-blend-mode: var(--grain-blend, normal);
 }
 
+/* AI assistant side panel (desktop): the page shifts over to make room instead of being covered. */
+:root { --chat-w: 400px; }
+body { transition: padding-right 0.5s cubic-bezier(0.65, 0, 0.2, 1); }
+header.fixed { transition-property: right, background-color, border-color; transition-duration: 0.5s; }
+@media (min-width: 1024px) {
+  html.chat-open body { padding-right: var(--chat-w); }
+  html.chat-open header.fixed { right: var(--chat-w); }
+}
+/* With the panel open, narrower desktops drop the nav links and Dial chip so the header doesn't wrap. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  html.chat-open header nav[aria-label='Main'],
+  html.chat-open header a[href='#dial'] { display: none; }
+}
+
 @keyframes grow { from { width: 0 } to { width: 100% } }
 @keyframes dash { to { stroke-dashoffset: -18 } }
 
