@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarClock, Check, Play } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowRight, Check } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
@@ -37,7 +36,7 @@ function spanFor(i: number, count: number) {
 
 // The "page that rebuilds": text and cards here are tagged data-swap, so a Dial change fades them in place.
 // They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
-export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
+export function ForYou({ dial, resolved, setDial, onTour }: Props) {
   // Every application as a checkbox; the Dial answer checks its four. Checking more (or fewer) changes the bento below.
   const flowKey = resolved.flow.join(',')
   const [picked, setPicked] = useState<NodeKey[]>(resolved.flow)
@@ -80,16 +79,6 @@ export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
           <p data-swap key={resolved.sub} className="mt-5 max-w-xl text-lg text-muted-foreground">
             {resolved.sub}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" variant="accent" onClick={() => onTour(resolved.tour)}>
-              <Play className="fill-current" />
-              <span data-swap key={resolved.primaryCta}>{resolved.primaryCta}</span>
-            </Button>
-            <Button size="lg" variant="outline" onClick={onBook}>
-              <CalendarClock />
-              Schedule a demo
-            </Button>
-          </div>
         </div>
 
         {/* The flow this answer runs through, in order, one card per step. */}
