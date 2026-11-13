@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, BookOpen, CalendarClock, Pause, Play, RotateCcw } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Pause, Play, RotateCcw } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -94,7 +94,7 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
                   <RotateCcw />
                 </Button>
                 <Button variant={done ? 'accent' : 'outline'} onClick={onBook}>
-                  <CalendarClock /> Schedule a demo
+                  Schedule a demo
                 </Button>
               </div>
             </div>

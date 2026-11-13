@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, CalendarClock, Check } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AUDIENCES, audienceFor, type AudienceKey } from '@/data/content'
@@ -52,7 +52,7 @@ export function NextStep({ dial, resolved, reduced, onBook, onTour }: Props) {
             ))}
           </ol>
           <div data-reveal className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" variant="accent" onClick={onBook}><CalendarClock />Schedule a demo</Button>
+            <Button size="lg" variant="accent" onClick={onBook}>Schedule a demo</Button>
             <Button size="lg" variant="ghost" onClick={() => onTour(resolved.tour)}>Not ready? Watch a tour</Button>
           </div>
           <p data-reveal className="mt-4 text-sm text-muted-foreground">Three fields, no blank forms. Already a client? <a href="#" className="text-foreground underline underline-offset-4">Go to support</a>.</p>

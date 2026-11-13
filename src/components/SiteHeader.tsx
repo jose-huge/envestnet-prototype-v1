@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarClock, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { STOPS, type DialState, type Resolved } from '@/data/dial'
@@ -94,7 +94,6 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
             Log in
           </Button>
           <Button variant="accent" size="sm" onClick={onBook} aria-label={`Schedule a demo (${resolved.tick})`}>
-            <CalendarClock />
             <span className="hidden sm:inline">Schedule a demo</span>
             <span className="sm:hidden">Demo</span>
           </Button>

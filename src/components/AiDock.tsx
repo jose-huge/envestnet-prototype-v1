@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Check, CalendarClock, Copy, Lock, Play, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Check, Copy, Lock, Play, Plus, Sparkles, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { STOPS, type DialState, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { InlineMenu } from '@/components/ForYou'
@@ -355,7 +355,7 @@ function AiMessage({ answer, animate, onTour, onBook }: { answer: Answer; animat
         ))}
         {answer.book && (
           <button type="button" onClick={onBook} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:bg-accent/90">
-            <CalendarClock className="size-3.5" /> Schedule a demo
+            Schedule a demo
           </button>
         )}
 
@@ -432,7 +432,7 @@ function ShareStep({ answers, onBook }: { answers: string[]; onBook: () => void 
             </button>
           </div>
           <button type="button" onClick={onBook} className="mt-1 inline-flex items-center gap-1.5 self-start rounded-lg border px-3 py-1.5 text-xs hover:border-accent/60 hover:text-accent">
-            <CalendarClock className="size-3.5" /> Schedule a demo with your team
+            Schedule a demo with your team
           </button>
         </div>
       )}
