@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CalendarClock, Play } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NodeVisual } from '@/components/NodeVisual'
-import { NODES, STOPS, type DialState, type Resolved, type Role, type TourKey } from '@/data/dial'
+import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -11,6 +11,18 @@ interface Props {
   setDial: (n: Partial<DialState>) => void
   onTour: (t: TourKey) => void
   onBook: () => void
+}
+
+// Product names as Envestnet styles them ("Envestnet | Tamarac"). Vestmark is shown by its own name until the deal closes.
+const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string }> = {
+  planning: { name: 'MoneyGuide', mark: 'M' },
+  trading: { name: 'Tamarac', mark: 'T' },
+  reporting: { name: 'Tamarac', mark: 'T' },
+  integrations: { name: 'Integrations', mark: 'I' },
+  data: { name: 'Insights Engine', mark: 'IE' },
+  managed: { name: 'PMC', mark: 'P' },
+  uma: { name: 'UMA', mark: 'U' },
+  strategy: { name: 'Vestmark', mark: 'V', standalone: 'pending close' },
 }
 
 // Bento spans on a 5-column grid: 3+2 on the first row, 2+3 on the second.
@@ -80,9 +92,19 @@ export function ForYou({ dial, resolved, setDial, onTour, onBook }: Props) {
                 <span className="relative block lg:h-full">
                 <span className="flex items-start justify-between gap-4">
                   <span className="block min-w-0">
-                    <span className="block font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">
-                      {String(i + 1).padStart(2, '0')} · {n.product}
-                      {resolved.inUse.includes(n.key) && <span className="ml-2 text-accent">· in use at your firm</span>}
+                    {/* Product lockup: makes it obvious which Envestnet product each step is */}
+                    <span className="flex flex-wrap items-center gap-2.5">
+                      <span className="inline-flex items-center rounded-full border border-foreground/10 bg-white/80 px-3 py-1">
+                        <span className="text-sm whitespace-nowrap">
+                          {BRANDS[n.key].standalone ? (
+                            <><span className="font-semibold text-foreground">{BRANDS[n.key].name}</span> <span className="text-muted-foreground">· {BRANDS[n.key].standalone}</span></>
+                          ) : (
+                            <><span className="text-muted-foreground">Envestnet |</span> <span className="font-semibold text-foreground">{BRANDS[n.key].name}</span></>
+                          )}
+                        </span>
+                      </span>
+                      <span className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">Step {String(i + 1).padStart(2, '0')}</span>
+                      {resolved.inUse.includes(n.key) && <span className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">In use at your firm</span>}
                     </span>
                     <span className="mt-3 block max-w-md font-display text-2xl leading-snug">
                       <span className="font-semibold text-foreground">{n.title}</span>{' '}

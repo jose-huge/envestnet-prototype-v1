@@ -19,7 +19,7 @@ const label = 'font-mono text-[10px] tracking-wide text-muted-foreground upperca
 function Planning() {
   return (
     <Panel className="w-72">
-      <p className={label}>Retirement plan</p>
+      <p className={label}>MoneyGuide · Retirement plan</p>
       <div className="mt-3 flex items-center gap-4">
         <div className="grid size-16 shrink-0 place-items-center rounded-full" style={{ background: 'conic-gradient(var(--accent) 0 87%, color-mix(in oklch, var(--accent) 15%, transparent) 87% 100%)' }}>
           <span className="grid size-12 place-items-center rounded-full bg-white font-display text-lg font-semibold text-foreground">87%</span>
@@ -47,7 +47,7 @@ function Trading() {
   return (
     <Panel className="w-80">
       <div className="flex items-center justify-between">
-        <p className={label}>Rebalance · Growth 60/40</p>
+        <p className={label}>Tamarac · Rebalance</p>
         <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">Ready</span>
       </div>
       <ul className="mt-3 flex flex-col gap-2.5">
@@ -70,7 +70,7 @@ function Reporting() {
   return (
     <Panel className="w-72">
       <div className="flex items-center justify-between">
-        <p className={label}>Q3 client report</p>
+        <p className={label}>Tamarac · Q3 client report</p>
         <span className="text-[10px] text-muted-foreground">Portal</span>
       </div>
       <p className="mt-2 font-display text-2xl font-semibold text-foreground">$1.24M</p>
@@ -109,7 +109,7 @@ function Data() {
   return (
     <Panel className="w-72">
       <p className={cn(label, 'flex items-center gap-1.5')}>
-        <Sparkles className="size-3 text-accent" /> Needs attention
+        <Sparkles className="size-3 text-accent" /> Insights Engine
       </p>
       <ul className="mt-3 flex flex-col gap-2">
         {items.map((t, i) => (
@@ -132,7 +132,7 @@ function Managed() {
   return (
     <Panel className="w-72">
       <div className="flex items-center justify-between">
-        <p className={label}>Model · Balanced</p>
+        <p className={label}>PMC · Balanced model</p>
         <span className="flex items-center gap-1 text-[10px] font-medium text-accent"><Check className="size-3" />Managed for you</span>
       </div>
       <div className="mt-3 flex h-3 overflow-hidden rounded-full">
