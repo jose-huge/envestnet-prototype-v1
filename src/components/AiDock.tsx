@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Check, CalendarClock, Download, FileText, Link2, Play, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Check, CalendarClock, Copy, Lock, Play, Plus, Sparkles, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { STOPS, type DialState, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { InlineMenu } from '@/components/ForYou'
-import { ANSWERS, BRIEF_PROMPT, BRIEF_STEPS, answerFor, buildBrief, matchQuestion, promptLabel, suggestionsFor, type Answer, type Brief, type Stakeholder } from '@/data/assistant'
+import { SECTION_PROMPTS, BRIEF_ADDONS, BRIEF_PROMPT, BRIEF_STEPS, answerFor, matchQuestion, promptLabel, suggestionsFor, type Answer } from '@/data/assistant'
 import { gsap, usePrefersReducedMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer } | { role: 'choices'; step: number } | { role: 'brief'; brief: Brief }
+type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer } | { role: 'choices'; step: number } | { role: 'build'; answers: string[] } | { role: 'share'; answers: string[] }
 
 // Once the hero Dial scrolls away, the dock becomes an AI question field with prompts tailored to the Dial answer.
 // Desktop: the first answer appears right in the dock; asking again moves the conversation into a side panel
@@ -29,10 +29,20 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
   useEffect(() => { if (open) setPanelMode(true) }, [open])
   const closePanel = () => { setOpen(false); setMinimized(true) }
   const inlineScroller = useRef<HTMLDivElement>(null)
-  // Business case: answers to the three questions, and answers the visitor pinned to the brief.
+  // The section in the middle of the screen: suggested prompts and the placeholder follow it.
+  const [section, setSection] = useState('top')
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>('main > section[id]')]
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setSection(e.target.id) }),
+      { rootMargin: '-50% 0px -50% 0px' },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
+  // Business case: answers to the three questions.
   const [briefAnswers, setBriefAnswers] = useState<string[]>([])
-  const [pinned, setPinned] = useState<string[]>([])
-  const togglePin = (id: string) => setPinned((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
 
   // Collapsed dock: slides up once the hero scrolls away, hides while the panel is open.
   useLayoutEffect(() => {
@@ -87,7 +97,12 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
     setBriefAnswers(answers)
     setMsgs((m) => [...m, { role: 'user', text: option }])
     if (step < BRIEF_STEPS.length - 1) reply({ role: 'choices', step: step + 1 })
-    else reply({ role: 'brief', brief: buildBrief(answers, []) }, true)
+    else reply({ role: 'build', answers }, true)
+  }
+  // "Build your case": confirm the add-ons, then move to the share step.
+  const confirmBuild = (answers: string[], added: string[]) => {
+    setMsgs((m) => [...m, { role: 'user', text: added.length ? `Add ${added.map((a) => a.toLowerCase()).join(', ')}` : 'Keep it as is' }])
+    reply({ role: 'share', answers })
   }
 
   const submit = (e: React.FormEvent) => {
@@ -98,7 +113,8 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
     ask(matchQuestion(q), q)
   }
 
-  const suggestions = suggestionsFor(dial)
+  const here = SECTION_PROMPTS[section]
+  const suggestions = here ? here.ids : suggestionsFor(dial)
   // "For Advisor · Run": both parts switch the Dial answer, and the suggested prompts follow.
   const contextControl = (prefix: string, up: boolean) => (
     <span className="shrink-0 font-mono text-[10px] tracking-wide whitespace-nowrap text-muted-foreground uppercase">
@@ -123,8 +139,10 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
     </span>
   )
   const last = msgs[msgs.length - 1]
-  const followUps = thinking || !last ? [] : last.role === 'ai' ? last.answer.next ?? [] : last.role === 'brief' ? ['switch', 'pricing'] : []
-  const pinnedAnswers = pinned.map((id) => answerFor(id, dial))
+  // From the second answer on, "Build a business case" leads the Ask next prompts, so the case is three steps away.
+  const briefStarted = msgs.some((m) => m.role === 'choices')
+  const nextFor = (a: Answer) => (asked >= 2 && !briefStarted ? ['brief', ...(a.next ?? []).filter((x) => x !== 'brief')].slice(0, 2) : a.next ?? [])
+  const followUps = thinking || !last ? [] : last.role === 'ai' ? nextFor(last.answer) : last.role === 'share' ? ['switch', 'pricing'] : []
 
   const thread = (
     <>
@@ -138,8 +156,6 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
             animate={i === msgs.length - 1 && !reduced}
             onTour={onTour}
             onBook={onBook}
-            pinned={pinned.includes(m.answer.id)}
-            onPin={m.answer.id in ANSWERS && m.answer.id !== 'fallback' && m.answer.id !== 'pricing' ? () => togglePin(m.answer.id) : undefined}
           />
         ) : m.role === 'choices' ? (
           <div key={i} className="flex max-w-[94%] flex-col gap-2.5 self-start">
@@ -163,7 +179,11 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
             </div>
           </div>
         ) : (
-          <BriefCard key={i} brief={m.brief} research={pinnedAnswers} onBook={onBook} />
+          m.role === 'build' ? (
+            <BuildStep key={i} answers={m.answers} active={i === msgs.length - 1 && !thinking} onConfirm={(added) => confirmBuild(m.answers, added)} />
+          ) : (
+            <ShareStep key={i} answers={m.answers} onBook={onBook} />
+          )
         ),
       )}
       {thinking && (
@@ -184,7 +204,7 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onFocus={() => !inPanel && msgs.length > 0 && !inline && (desktop() ? setInline(true) : setOpen(true))}
-          placeholder={inPanel ? 'Ask a follow-up' : 'Ask how Envestnet fits your firm'}
+          placeholder={inPanel ? 'Ask a follow-up' : here ? `Ask about ${here.topic}` : 'Ask how Envestnet fits your firm'}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
         <button type="submit" aria-label="Ask" disabled={!draft.trim()} className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground transition-opacity disabled:opacity-40">
@@ -311,7 +331,7 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
 }
 
 // One assistant reply: text types in, then the actions (tour, book) and source appear.
-function AiMessage({ answer, animate, onTour, onBook, pinned, onPin }: { answer: Answer; animate: boolean; onTour: (t: TourKey) => void; onBook: () => void; pinned: boolean; onPin?: () => void }) {
+function AiMessage({ answer, animate, onTour, onBook }: { answer: Answer; animate: boolean; onTour: (t: TourKey) => void; onBook: () => void }) {
   const full = answer.text.join('\n\n')
   const [n, setN] = useState(animate ? 0 : full.length)
   useEffect(() => {
@@ -338,11 +358,7 @@ function AiMessage({ answer, animate, onTour, onBook, pinned, onPin }: { answer:
             <CalendarClock className="size-3.5" /> Schedule a demo
           </button>
         )}
-        {onPin && (
-          <button type="button" onClick={onPin} aria-pressed={pinned} className={cn('inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs transition-colors', pinned ? 'text-accent' : 'text-muted-foreground hover:text-foreground')}>
-            {pinned ? <Check className="size-3.5" /> : <Plus className="size-3.5" />} {pinned ? 'Added to brief' : 'Add to brief'}
-          </button>
-        )}
+
       </div>
       {answer.source && done && (
         <a href={answer.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
@@ -353,81 +369,73 @@ function AiMessage({ answer, animate, onTour, onBook, pinned, onPin }: { answer:
   )
 }
 
-// The evaluation brief: a one-page summary for leadership, with a tab per stakeholder.
-const TABS: Stakeholder[] = ['Summary', 'CEO', 'COO', 'CTO', 'Compliance']
-function BriefCard({ brief, research, onBook }: { brief: Brief; research: Answer[]; onBook: () => void }) {
-  const [tab, setTab] = useState<Stakeholder>('Summary')
-  const [note, setNote] = useState<string | null>(null)
-  const flash = (t: string) => { setNote(t); window.setTimeout(() => setNote(null), 2200) }
-  const label = 'font-mono text-[10px] tracking-wide text-muted-foreground uppercase'
-
+// Step 1 after the questions: the brief is put together behind the scenes; the visitor picks what to add.
+function BuildStep({ answers, active, onConfirm }: { answers: string[]; active: boolean; onConfirm: (added: string[]) => void }) {
+  const options = BRIEF_ADDONS
+  const [added, setAdded] = useState<string[]>([])
+  const toggle = (o: string) => setAdded((a) => (a.includes(o) ? a.filter((x) => x !== o) : [...a, o]))
   return (
-    <div className="shrink-0 self-stretch overflow-hidden rounded-xl border border-accent/30 bg-background/40">
-      <div className="border-b px-4 py-3">
-        <p className="flex items-center gap-2 text-sm font-semibold"><FileText className="size-4 text-accent" />Evaluation brief</p>
-        <p className="mt-1 text-xs text-muted-foreground">{brief.firm} · {brief.stack} · Priority: {brief.priority}</p>
+    <div className="flex max-w-[94%] shrink-0 flex-col gap-3 self-start">
+      <p className="text-sm leading-relaxed">
+        Your evaluation brief is ready: <span className="font-medium">{answers.join(' · ')}</span>. Build your case: add anything else your leadership will ask about.
+      </p>
+      <ul className="divide-y rounded-lg border">
+        {options.map((o) => {
+          const on = added.includes(o)
+          return (
+            <li key={o}>
+              <button type="button" disabled={!active} onClick={() => toggle(o)} aria-pressed={on} className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-white/5 disabled:cursor-default disabled:hover:bg-transparent">
+                <span className={cn('grid size-6 shrink-0 place-items-center rounded-md border transition-colors', on ? 'border-accent bg-accent text-accent-foreground' : 'border-white/25')}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>
+                {`Add ${o.toLowerCase()}`}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {active && (
+        <button type="button" onClick={() => onConfirm(added)} className="self-start rounded-lg bg-foreground px-3.5 py-2 text-xs font-medium text-background hover:bg-foreground/90">
+          Confirm selections
+        </button>
+      )}
+    </div>
+  )
+}
+
+// Step 2: share it. Publishing shows a secure link to copy; PDF and slides are prototype-only.
+function ShareStep({ answers, onBook }: { answers: string[]; onBook: () => void }) {
+  const [published, setPublished] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const slug = answers[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+  const link = `https://envestnet.com/brief/${slug}-7kq2`
+  const btn = 'inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition-opacity'
+  return (
+    <div className="flex max-w-[94%] shrink-0 flex-col gap-3 self-start">
+      <Sparkles className="size-5 text-accent" />
+      <p className="font-medium">Ready to share your evaluation brief?</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">Publish a secure link for your leadership, download it as a PDF, or turn it into presentation-ready slides, so you’re ready for any conversation.</p>
+      <div className={cn('flex flex-col items-start gap-2', published && 'opacity-40')}>
+        <button type="button" disabled={published} onClick={() => setPublished(true)} className={cn(btn, 'bg-accent text-accent-foreground')}>
+          Publish a secure link <Lock className="size-3.5" />
+        </button>
+        <button type="button" disabled={published} onClick={() => setNote('Your PDF is being prepared (prototype).')} className={cn(btn, 'border border-accent/50 text-foreground')}>Download as PDF</button>
+        <button type="button" disabled={published} onClick={() => setNote('Your slides are being prepared (prototype).')} className={cn(btn, 'border border-accent/50 text-foreground')}>Convert to PPT slides</button>
       </div>
-      <div role="tablist" aria-label="Brief for" className="flex gap-1 overflow-x-auto border-b px-3 py-2 [scrollbar-width:none]">
-        {TABS.map((t) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn('shrink-0 rounded-md px-2.5 py-1 text-xs transition-colors', tab === t ? 'bg-accent/15 font-medium text-accent' : 'text-muted-foreground hover:text-foreground')}>
-            {t === 'Summary' ? t : `For the ${t}`}
+      {note && !published && <p className="text-xs text-accent" role="status">{note}</p>}
+      {published && (
+        <div className="flex flex-col gap-2" role="status">
+          <p className="text-sm leading-relaxed text-muted-foreground">Your secure link is ready to share. Anyone with access can view it online or download it as a PDF or slides.</p>
+          <div className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate rounded-lg border px-3 py-2 font-mono text-xs text-accent">{link}</span>
+            <button type="button" aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText(link).catch(() => {}); setCopied(true) }} className="grid size-8 shrink-0 place-items-center rounded-lg border text-muted-foreground hover:text-accent">
+              {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
+            </button>
+          </div>
+          <button type="button" onClick={onBook} className="mt-1 inline-flex items-center gap-1.5 self-start rounded-lg border px-3 py-1.5 text-xs hover:border-accent/60 hover:text-accent">
+            <CalendarClock className="size-3.5" /> Schedule a demo with your team
           </button>
-        ))}
-      </div>
-      <div className="space-y-4 px-4 py-4 text-sm leading-relaxed" role="tabpanel">
-        {tab === 'Summary' ? (
-          <>
-            <p>{brief.summary}</p>
-            <div>
-              <p className={label}>How it fits: {brief.priority.toLowerCase()}</p>
-              <ul className="mt-2 space-y-2">
-                {brief.fit.map((f) => (
-                  <li key={f.need}><span className="font-medium">{f.need}.</span> <span className="text-muted-foreground">{f.how}</span></li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className={label}>Time back</p>
-              <p className="mt-1 text-muted-foreground">{brief.savings}</p>
-            </div>
-            <div>
-              <p className={label}>Proposed switching plan</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-4 text-muted-foreground">{brief.switching.map((s) => <li key={s}>{s}</li>)}</ol>
-            </div>
-            {research.length > 0 && (
-              <div>
-                <p className={label}>From your research</p>
-                <ul className="mt-2 space-y-2">{research.map((r) => <li key={r.id}><span className="font-medium">{r.q}</span> <span className="text-muted-foreground">{r.text[0]}</span></li>)}</ul>
-              </div>
-            )}
-            <div>
-              <p className={label}>Questions for the demo</p>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">{brief.questions.map((q) => <li key={q}>{q}</li>)}</ul>
-            </div>
-          </>
-        ) : (
-          <ul className="list-disc space-y-2 pl-4">{brief.stakeholders[tab].map((b) => <li key={b}>{b}</li>)}</ul>
-        )}
-        <div className="flex flex-wrap gap-x-3 gap-y-1">
-          {brief.sources.map((s) => (
-            <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
-              {s.label} <ArrowUpRight className="size-3 shrink-0" />
-            </a>
-          ))}
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
-        <button type="button" onClick={onBook} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:bg-accent/90">
-          <CalendarClock className="size-3.5" /> Schedule a demo with your team
-        </button>
-        <button type="button" onClick={() => { navigator.clipboard?.writeText(window.location.href).catch(() => {}); flash('Share link copied') }} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs hover:border-accent/60 hover:text-accent">
-          <Link2 className="size-3.5" /> Copy share link
-        </button>
-        <button type="button" onClick={() => flash('PDF ready (prototype)')} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs hover:border-accent/60 hover:text-accent">
-          <Download className="size-3.5" /> Download PDF
-        </button>
-        {note && <span className="text-xs text-accent" role="status">{note}</span>}
-      </div>
+      )}
     </div>
   )
 }

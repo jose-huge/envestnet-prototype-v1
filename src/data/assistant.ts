@@ -95,6 +95,45 @@ export const ANSWERS: Record<string, Answer> = {
     tours: [{ key: 'data', label: 'Spot what needs attention' }],
     next: ['models', 'switch'],
   },
+  what: {
+    id: 'what',
+    q: 'What does Envestnet actually do?',
+    text: [
+      'Envestnet gives advisors and firms the software to plan (MoneyGuide), invest and report (Tamarac), and run the business, plus managed solutions when they want to hand off investment management.',
+      'More than a third of advisors use Envestnet across its platforms. Each piece works alone or connected.',
+    ],
+    source: { label: 'Envestnet press release, Sep 9, 2026', url: 'https://www.envestnet.com/newsroom/press-releases/envestnet-acquire-vestmark-extending-its-capabilities-meet-advisor-markets' },
+    next: ['fit', 'crm'],
+  },
+  stories: {
+    id: 'stories',
+    q: 'Which firms like mine use Envestnet?',
+    text: [
+      'LibertyFi, an RIA in Birmingham, now part of a firm serving over $20B in client assets. Osaic, with 11,000 advisors and more than a decade on Envestnet. Park Avenue Securities in New York, and Keebeck, which runs billing and reporting on Tamarac.',
+      'Each story is on envestnet.com in the client stories section.',
+    ],
+    source: { label: 'envestnet.com/client-stories', url: 'https://www.envestnet.com/client-stories' },
+    next: ['fit', 'switch'],
+  },
+  research: {
+    id: 'research',
+    q: 'What is Envestnet seeing in the market?',
+    text: [
+      'Planning-led advice is growing: the average planning retainer fee is up 52% since 2023, and 38% of advisors now use retainer fees.',
+      'Envestnet also expects more advisors to adopt AI-powered tools this year, and sees tax management moving from a year-end task to a year-round one.',
+    ],
+    source: { label: 'Retainer fees and the move to planning-led advice, Oct 7, 2026', url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice' },
+    next: ['planning', 'fit'],
+  },
+  agenda: {
+    id: 'agenda',
+    q: 'What happens in the demo?',
+    text: [
+      'Fifteen minutes, in three parts: five minutes on how your firm runs today, five on the parts of Envestnet that fit, and five on next steps, only if it makes sense.',
+    ],
+    book: true,
+    next: ['pricing', 'switch'],
+  },
   pricing: {
     id: 'pricing',
     q: 'How does pricing work?',
@@ -173,7 +212,11 @@ export function matchQuestion(text: string): string {
   if (/model|tax|rebalanc|overlay|direct index|vestmark/.test(t)) return 'models'
   if (/switch|migrat|move|onboard|implement|90/.test(t)) return 'switch'
   if (/scale|standard|firm|advisors|grow|acqui/.test(t)) return 'scale'
-  if (/price|pricing|cost|fee/.test(t)) return 'pricing'
+  if (/price|pricing|cost/.test(t)) return 'pricing'
+  if (/stor|client|firms like|who uses|customers/.test(t)) return 'stories'
+  if (/research|trend|market|seeing|latest/.test(t)) return 'research'
+  if (/demo|agenda|call|meeting/.test(t)) return 'agenda'
+  if (/what (is|does) envestnet|what do you do/.test(t)) return 'what'
   if (/fit|my firm|like mine|right for/.test(t)) return 'fit'
   return 'fallback'
 }
@@ -185,13 +228,16 @@ export function matchQuestion(text: string): string {
    labeled as proposed.
 --------------------------------------------------------------------------------------------- */
 
-export const BRIEF_PROMPT = 'Help me build a business case'
+export const BRIEF_PROMPT = 'Build a business case'
 
 export const BRIEF_STEPS = [
   { q: 'Happy to. Three quick questions, then I’ll put together a brief you can share with your leadership. What kind of firm are you evaluating for?', options: ['RIA under $1B', 'RIA $1B+', 'Broker-dealer or enterprise'] },
   { q: 'What does your technology look like today?', options: ['A mix of vendors', 'One platform we want to replace', 'Mostly spreadsheets and custodian tools'] },
   { q: 'What matters most to your leadership?', options: ['Give advisors time back', 'Scale without adding staff', 'Personalize portfolios at scale', 'Consolidate our technology'] },
 ]
+
+// Add-ons offered in the "Build your case" step.
+export const BRIEF_ADDONS = ['Product capabilities', 'Security and compliance information', 'Client stories', 'A time-savings estimate']
 
 export type Stakeholder = 'Summary' | 'CEO' | 'COO' | 'CTO' | 'Compliance'
 
@@ -281,4 +327,16 @@ export function buildBrief(answers: string[], research: Answer[]): Brief {
       { label: 'envestnet.com/rias', url: 'https://www.envestnet.com/rias' },
     ],
   }
+}
+
+/* Prompts follow the section in view, so the assistant is always about what's on screen. */
+export const SECTION_PROMPTS: Record<string, { topic: string; ids: string[] }> = {
+  latest: { topic: 'the latest research', ids: ['research', 'fit', 'brief'] },
+  explainer: { topic: 'what Envestnet does', ids: ['what', 'crm', 'brief'] },
+  platform: { topic: 'the platform', ids: ['planning', 'reporting', 'handoff', 'models'] },
+  'ninety-days': { topic: 'switching', ids: ['switch', 'crm', 'brief'] },
+  stories: { topic: 'client stories', ids: ['stories', 'fit', 'brief'] },
+  next: { topic: 'the demo', ids: ['agenda', 'pricing', 'brief'] },
+  insights: { topic: 'the latest research', ids: ['research', 'brief', 'fit'] },
+  faq: { topic: 'common questions', ids: ['pricing', 'crm', 'switch'] },
 }

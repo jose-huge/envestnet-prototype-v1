@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { EXPLAINER } from '@/data/content'
+import { STATS } from '@/components/Proof'
 import { gsap, useReveal } from '@/lib/motion'
 
 // Beat 3: answer "what does Envestnet do?" before anyone has to ask sales.
@@ -49,6 +50,22 @@ export function Explainer({ reduced }: { reduced: boolean }) {
           <a data-reveal href="#" className="mt-8 inline-flex items-center gap-2 font-medium text-accent">
             What is Envestnet <ArrowRight className="size-4" />
           </a>
+          {/* Proof: the four sourced stats, as a 2x2 grid under the copy */}
+          <dl data-reveal className="mt-12 grid max-w-lg grid-cols-2 gap-x-8 gap-y-8 border-t pt-8">
+            {STATS.map((s) => (
+              <div key={s.label} className="flex flex-col gap-1.5">
+                <dd className="order-1 font-display text-4xl font-semibold tracking-tight tabular-nums">{s.value}</dd>
+                <dt className="order-2 text-sm leading-snug">{s.label}</dt>
+                <p className="order-3 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+                  {s.url ? (
+                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent">{s.meta}</a>
+                  ) : (
+                    s.meta
+                  )}
+                </p>
+              </div>
+            ))}
+          </dl>
         </div>
 
         {/* The jobs, connected: sample cards floating along one flowing line. */}

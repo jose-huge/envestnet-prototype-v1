@@ -9,7 +9,7 @@ import { AiDock } from '@/components/AiDock'
 import { TourDialog } from '@/components/tours/TourDialog'
 import { BookDialog } from '@/components/BookDialog'
 import { Explainer } from '@/components/Explainer'
-import { Proof } from '@/components/Proof'
+import { Latest } from '@/components/Latest'
 import { NinetyDays } from '@/components/NinetyDays'
 import { Stories } from '@/components/Stories'
 import { NextStep } from '@/components/NextStep'
@@ -79,10 +79,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-svh overflow-x-clip">
-      <SiteHeader dial={dial} resolved={resolved} onBook={() => setBookOpen(true)} />
+      <SiteHeader dial={dial} resolved={resolved} setDial={setDial} onBook={() => setBookOpen(true)} />
       <main>
         <Hero dial={dial} resolved={resolved} setDial={setDial} reduced={reduced} onPanelVisible={(v) => setDockVisible(!v)} />
-        <Proof reduced={reduced} />
+        <Latest dial={dial} reduced={reduced} />
         <ForYou dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
         <Explainer reduced={reduced} />
         <PlatformMap resolved={resolved} onTour={setTour} />

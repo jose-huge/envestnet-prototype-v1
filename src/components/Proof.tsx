@@ -3,8 +3,8 @@ import { PROOF_BAND, SCORES } from '@/data/content'
 import { useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-// Proof strip: stats only, directly under the hero. One CMS entry feeds every page; every number dated.
-const STATS = [
+// Proof stats: one CMS entry feeds every page; every number dated. Shown as a 2x2 grid in the Explainer.
+export const STATS = [
   // Four stats only. The platform-assets figure is still to lock, so it stays in the data but off the page until Envestnet confirms it.
   ...PROOF_BAND.filter((p) => p.status !== 'lock').map((p) => ({ value: p.value, label: p.label, meta: p.status === 'lock' ? 'Figure to lock' : `${p.source} · ${p.asOf}`, lock: p.status === 'lock', url: p.url })),
   ...SCORES.map((s) => ({ value: s.score, label: s.label, meta: s.source, lock: false, url: undefined as string | undefined })),
