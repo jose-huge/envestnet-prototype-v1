@@ -9,8 +9,9 @@ import { cn } from '@/lib/utils'
 type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer }
 
 // Once the hero Dial scrolls away, the dock becomes an AI question field with prompts tailored to the Dial answer.
-// Asking opens the conversation in a side panel (desktop, the page shifts over to make room) or a bottom sheet
-// (phones), so a long chat never covers the page. Answers are scripted and sourced (prototype only).
+// Desktop: the first answer appears right in the dock; asking again moves the conversation into a side panel
+// (the page shifts over to make room). Phones: the conversation opens as a bottom sheet.
+// Answers are scripted and sourced (prototype only).
 export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; onTour: (t: TourKey) => void; onBook: () => void }) {
   const dock = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
@@ -19,12 +20,14 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [thinking, setThinking] = useState(false)
   const [draft, setDraft] = useState('')
+  const [inline, setInline] = useState(false) // desktop: first exchange shown inside the dock
+  const inlineScroller = useRef<HTMLDivElement>(null)
 
   // Collapsed dock: slides up once the hero scrolls away, hides while the panel is open.
   useLayoutEffect(() => {
-    const show = visible && !open
+    const show = (visible || inline) && !open
     gsap.to(dock.current, { y: show ? 0 : 140, opacity: show ? 1 : 0, duration: reduced ? 0 : 0.45, ease: show ? 'power3.out' : 'power2.in' })
-  }, [visible, open, reduced])
+  }, [visible, open, inline, reduced])
 
   // Desktop: the page makes room for the panel instead of being covered (see .chat-open in index.css).
   useEffect(() => {
@@ -33,20 +36,23 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   }, [open])
 
   useEffect(() => {
-    const el = scroller.current
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
+    for (const el of [scroller.current, inlineScroller.current]) el?.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
   }, [msgs, thinking, reduced])
 
   useEffect(() => {
-    if (!open) return
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) setOpen(false) }
+    if (!open && !inline) return
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role=dialog]')) { setOpen(false); setInline(false) } }
     document.addEventListener('keydown', esc)
     return () => document.removeEventListener('keydown', esc)
-  }, [open])
+  }, [open, inline])
 
+  const desktop = () => window.matchMedia('(min-width: 1024px)').matches
+  const asked = msgs.filter((m) => m.role === 'user').length
   const ask = (id: string, typed?: string) => {
     const answer = answerFor(id, dial)
-    setOpen(true)
+    // First question on desktop stays in the dock; the next one opens the side panel.
+    if (desktop() && asked === 0) setInline(true)
+    else { setInline(false); setOpen(true) }
     setMsgs((m) => [...m, { role: 'user', text: typed ?? answer.q }])
     setThinking(true)
     window.setTimeout(() => {
@@ -68,6 +74,23 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   const last = msgs[msgs.length - 1]
   const followUps = last?.role === 'ai' && !thinking ? last.answer.next ?? [] : []
 
+  const thread = (
+    <>
+      {msgs.map((m, i) =>
+        m.role === 'user' ? (
+          <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-accent px-3.5 py-2 text-sm text-accent-foreground">{m.text}</p>
+        ) : (
+          <AiMessage key={i} answer={m.answer} animate={i === msgs.length - 1 && !reduced} onTour={onTour} onBook={onBook} />
+        ),
+      )}
+      {thinking && (
+        <span className="flex items-center gap-1 self-start rounded-2xl bg-secondary px-3.5 py-3" aria-label="Thinking">
+          {[0, 1, 2].map((d) => <span key={d} className="size-1.5 animate-pulse rounded-full bg-muted-foreground" style={{ animationDelay: `${d * 150}ms` }} />)}
+        </span>
+      )}
+    </>
+  )
+
   const composer = (inPanel: boolean) => (
     <div className="px-3 pt-3 pb-3">
       <form onSubmit={submit} className="flex items-center gap-2 rounded-xl border bg-background/60 py-1.5 pr-1.5 pl-3 focus-within:border-accent/50">
@@ -77,7 +100,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
           id={inPanel ? 'ai-q-panel' : 'ai-q'}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onFocus={() => !inPanel && msgs.length > 0 && setOpen(true)}
+          onFocus={() => !inPanel && msgs.length > 0 && !inline && (desktop() ? setInline(true) : setOpen(true))}
           placeholder={inPanel ? 'Ask a follow-up' : 'Ask how Envestnet fits your firm'}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
@@ -86,9 +109,9 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
         </button>
       </form>
       <div className={cn('mt-2.5 flex gap-2', inPanel ? 'flex-col' : 'items-center')}>
-        <span className={cn('shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase', !inPanel && 'hidden sm:inline')}>{inPanel ? (followUps.length ? 'Ask next' : 'Suggested') : `For ${context}`}</span>
+        <span className={cn('shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase', !inPanel && 'hidden sm:inline')}>{(inPanel || inline) && followUps.length ? 'Ask next' : inPanel ? 'Suggested' : `For ${context}`}</span>
         <div className={cn('flex min-w-0 gap-2', inPanel ? 'flex-wrap' : 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
-          {(inPanel && followUps.length ? followUps : suggestions).map((id) => (
+          {((inPanel || inline) && followUps.length ? followUps : suggestions).map((id) => (
             <button
               key={id}
               type="button"
@@ -109,15 +132,32 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
       {/* Collapsed dock */}
       <div
         ref={dock}
-        aria-hidden={!visible || open}
-        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!visible || open) && 'pointer-events-none')}
+        aria-hidden={!(visible || inline) || open}
+        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open) && 'pointer-events-none')}
         style={{ opacity: 0, transform: 'translateY(140px)' }}
       >
         <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
-          {msgs.length > 0 && (
-            <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 border-b px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
-              <Sparkles className="size-3.5 text-accent" /> Continue your conversation · {msgs.filter((m) => m.role === 'user').length} questions
-            </button>
+          {inline ? (
+            <div className="border-b">
+              <div className="flex items-center gap-2 px-4 py-2.5">
+                <Sparkles className="size-4 text-accent" />
+                <p className="text-sm font-medium">Envestnet assistant</p>
+                <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
+                <span className="ml-auto flex items-center gap-1">
+                  <button type="button" onClick={() => { setInline(false); setOpen(true) }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Open in panel</button>
+                  <button type="button" aria-label="Collapse" onClick={() => setInline(false)} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
+                </span>
+              </div>
+              <div ref={inlineScroller} className="flex max-h-[min(46vh,420px)] flex-col gap-4 overflow-y-auto px-4 pb-4" aria-live="polite">
+                {thread}
+              </div>
+            </div>
+          ) : (
+            msgs.length > 0 && (
+              <button type="button" onClick={() => (desktop() ? setInline(true) : setOpen(true))} className="flex w-full items-center gap-2 border-b px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
+                <Sparkles className="size-3.5 text-accent" /> Continue your conversation · {asked} {asked === 1 ? 'question' : 'questions'}
+              </button>
+            )
           )}
           {composer(false)}
         </div>
@@ -141,25 +181,14 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
           <p className="text-sm font-medium">Envestnet assistant</p>
           <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
           <span className="ml-auto flex items-center gap-1">
-            <button type="button" onClick={() => setMsgs([])} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
+            <button type="button" onClick={() => { setMsgs([]); setInline(false) }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
             <button type="button" aria-label="Close assistant" onClick={() => setOpen(false)} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
           </span>
         </div>
         <p className="shrink-0 border-b px-4 py-2 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">Tailored to {context}</p>
         <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" aria-live="polite">
           {msgs.length === 0 && <p className="text-sm text-muted-foreground">Ask how Envestnet fits your firm, or pick a question below.</p>}
-          {msgs.map((m, i) =>
-            m.role === 'user' ? (
-              <p key={i} className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-accent px-3.5 py-2 text-sm text-accent-foreground">{m.text}</p>
-            ) : (
-              <AiMessage key={i} answer={m.answer} animate={i === msgs.length - 1 && !reduced} onTour={onTour} onBook={onBook} />
-            ),
-          )}
-          {thinking && (
-            <span className="flex items-center gap-1 self-start rounded-2xl bg-secondary px-3.5 py-3" aria-label="Thinking">
-              {[0, 1, 2].map((d) => <span key={d} className="size-1.5 animate-pulse rounded-full bg-muted-foreground" style={{ animationDelay: `${d * 150}ms` }} />)}
-            </span>
-          )}
+          {open && thread}
         </div>
         <div className="shrink-0 border-t">{composer(true)}</div>
       </aside>
