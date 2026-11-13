@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 // Tamarac Report Studio (drag-and-drop modules, interactive or PDF delivery, AI-assisted briefs in beta),
 // MoneyGuide + Tamarac integration (goals, risk profile, net worth, held-away accounts into proposals and IPS),
 // Envestnet UMA (1,700+ third-party SMAs, tax overlay, direct indexing), Envestnet PMC and Custom Model Solutions,
-// Envestnet Insights Engine (held-away, planning, tax and predictive insights), and the pending Vestmark acquisition.
+// Envestnet Insights Engine (held-away, planning, tax and predictive insights), and Vestmark, now part of Envestnet.
 
 function Count({ to, prefix = '', suffix = '', decimals = 0, className }: { to: number; prefix?: string; suffix?: string; decimals?: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -194,7 +194,7 @@ function Managed({ step }: { step: number }) {
   )
 }
 
-/* 5. One model, every account (Tamarac UMA; Vestmark pending close) */
+/* 5. One model, every account (Tamarac UMA; Vestmark) */
 function Strategy({ step }: { step: number }) {
   const filled = step >= 2 ? (step >= 3 ? 120 : 84) : 0
   return (
@@ -288,7 +288,7 @@ export const TOURS: Record<TourKey, TourDef> = {
   planning: { title: 'From plan to proposal', product: 'MoneyGuide → Tamarac', job: 'The plan fills the proposal. No re-keying.', window: 'moneyguide / okafor-household / plan', steps: ['Goals and risk profile live in the MoneyGuide plan', 'Probability of success, checked against the Confidence Zone', 'Plan data fills the Tamarac proposal', 'Model recommended and the IPS documented'], Screen: Planning },
   reporting: { title: 'Build a client report', product: 'Tamarac · Report Studio', job: 'From data to a client-ready report in minutes, not hours.', window: 'tamarac / report-studio / q3-2026', steps: ['Drag in modules: KPIs, charts, holdings', 'Performance fills from reconciled data', 'AI-assisted client brief with talking points (beta)', 'Deliver as an interactive report or PDF, shared to the portal'], Screen: Reporting },
   managed: { title: 'Hand off to a managed solution', product: 'Envestnet PMC · UMA', job: 'Hand off investment management. Keep the relationship.', window: 'envestnet / wealth-solutions / select', steps: ['Choose the accounts to hand off', 'Pick a PMC model, third-party SMAs or a custom model', 'Trading, billing and reporting handled for you', 'You keep the client relationship'], Screen: Managed },
-  strategy: { title: 'One model, every account', product: 'Tamarac UMA · Vestmark pending close', job: 'Build a strategy once. Run it at scale.', window: 'tamarac / models / dividend-growth', steps: ['Build the model once', 'Set rules: drift, tax overlay, restrictions', 'Roll it out across UMA accounts', 'Monitor and rebalance at scale'], Screen: Strategy },
+  strategy: { title: 'One model, every account', product: 'Tamarac UMA · Vestmark', job: 'Build a strategy once. Run it at scale.', window: 'tamarac / models / dividend-growth', steps: ['Build the model once', 'Set rules: drift, tax overlay, restrictions', 'Roll it out across UMA accounts', 'Monitor and rebalance at scale'], Screen: Strategy },
   integrations: { title: 'Keep your CRM, connect the rest', product: 'Envestnet integrations', job: 'Keep the tools you have. Connect them once.', window: 'envestnet / integrations', steps: ['Keep your CRM, or use Tamarac CRM', 'Custodian data comes in reconciled', 'Partners plug in: planning, alternatives, documents', 'One client record everywhere'], Screen: Integrations },
   data: { title: 'Spot what needs attention', product: 'Envestnet Insights Engine', job: 'Insights across held-away assets, planning and tax, ranked for today.', window: 'envestnet / insights-engine / today', steps: ['Insights across every client', 'Ranked by what matters today', 'One click to act'], Screen: Data },
 }

@@ -68,7 +68,7 @@ export const ANSWERS: Record<string, Answer> = {
     q: 'Can I run one model across every account, tax-aware?',
     text: [
       'Yes. Build a model once in Tamarac, set drift tolerance, a tax management overlay and security restrictions, then roll it out across UMA accounts and rebalance at scale.',
-      'Envestnet’s pending acquisition of Vestmark adds institutional-grade trading and tax transition, with no forced migration for existing clients.',
+      'With Vestmark now part of Envestnet, you get institutional-grade trading and tax transition, with no forced migration for existing clients.',
     ],
     tours: [{ key: 'strategy', label: 'One model, every account' }],
     source: SRC_VESTMARK,
@@ -301,7 +301,7 @@ export function buildBrief(answers: string[], research: Answer[]): Brief {
       CEO: [
         'RIAs over $1B are 7% of firms but manage 74% of industry assets; the operating model is the difference (Envestnet, Sep 2026).',
         'Envestnet is investing $1 billion in R&D over five years and has increased its Tamarac technology investment 2.5x.',
-        'Pending acquisition of Vestmark adds institutional-grade trading and tax transition capabilities.',
+        'The Vestmark acquisition adds institutional-grade trading and tax transition capabilities.',
       ],
       COO: [
         'No forced migration: start with one piece and connect the rest when ready.',

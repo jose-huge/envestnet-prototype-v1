@@ -147,7 +147,7 @@ export const PROMOS: Record<'advisor' | 'leader' | 'client', Record<StopKey, { k
     handoff: { kicker: 'News · Oct 27, 2026', title: 'Custom Model Solutions: a white-labeled path to outsourced model management', cta: 'Read the release' },
   },
   client: {
-    build: { kicker: 'News · Sep 9, 2026', title: 'Envestnet to acquire Vestmark', cta: 'Read the release' },
+    build: { kicker: 'News · Sep 9, 2026', title: 'Envestnet acquires Vestmark', cta: 'Read the release' },
     run: { kicker: 'New for Tamarac', title: 'AI Report Studio and full MoneyGuide integration', cta: 'See what’s new' },
     mix: { kicker: 'On-demand webinar', title: 'Maximizing Tamarac’s UMA platform: new features you can use today', cta: 'Watch now' },
     handoff: { kicker: 'News · Oct 27, 2026', title: 'Custom Model Solutions for RIAs', cta: 'Read the release' },

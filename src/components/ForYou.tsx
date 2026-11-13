@@ -12,7 +12,7 @@ interface Props {
   onBook: () => void
 }
 
-// Product names as Envestnet styles them ("Envestnet | Tamarac"). Vestmark is shown by its own name until the deal closes.
+// Product names as Envestnet styles them ("Envestnet | Tamarac"). Vestmark is styled the same way, as part of Envestnet.
 const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string }> = {
   planning: { name: 'MoneyGuide', mark: 'M' },
   trading: { name: 'Tamarac', mark: 'T' },
@@ -21,7 +21,7 @@ const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string 
   data: { name: 'Insights Engine', mark: 'IE' },
   managed: { name: 'PMC', mark: 'P' },
   uma: { name: 'UMA', mark: 'U' },
-  strategy: { name: 'Vestmark', mark: 'V', standalone: 'pending close' },
+  strategy: { name: 'Vestmark', mark: 'V' },
 }
 
 // Bento spans on a 5-column grid: 3+2 on the first row, 2+3 on the second.
@@ -49,7 +49,7 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
     <section id="for-you" className="relative scroll-mt-20 px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="min-w-0 max-w-3xl">
-          <p data-swap key={resolved.eyebrow} className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
+          <p data-swap key={resolved.eyebrow} className="relative z-10 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
             {dial.client ? (
               resolved.eyebrow
             ) : (
@@ -203,7 +203,7 @@ export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = fa
         {label}
       </button>
       {open && (
-        <ul role="listbox" aria-label={ariaLabel} className={`absolute left-0 z-20 min-w-48 rounded-lg ${up ? 'bottom-full mb-2' : 'top-full mt-2'} border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl`}>
+        <ul role="listbox" aria-label={ariaLabel} className={`absolute left-0 z-20 w-max min-w-48 rounded-lg ${up ? 'bottom-full mb-2' : 'top-full mt-2'} border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl`}>
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
               <button

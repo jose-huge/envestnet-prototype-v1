@@ -34,7 +34,7 @@ export const NODES: PlatformNode[] = [
   { key: 'data', title: 'Data & AI insights', product: 'Data', job: 'Run the firm', line: 'Insights across held-away assets, planning and tax.', tour: 'data', tourTitle: 'Spot what needs attention', pos: [0.4, 2.3, -1.2] },
   { key: 'managed', title: 'Managed solutions', product: 'Models & managed accounts', job: 'Hand off', line: 'Hand off investment management.', tour: 'managed', tourTitle: 'Hand off to a managed solution', pos: [-1.8, -1.5, -0.4] },
   { key: 'uma', title: 'Models & UMA', product: 'Overlay & tax', job: 'Invest', line: '1,700+ third-party SMAs in one account, with tax overlay.', tour: 'strategy', tourTitle: 'One model, every account', pos: [0.6, -1.4, 0.9] },
-  { key: 'strategy', title: 'Strategy build', product: 'Vestmark · pending close', job: 'Build', line: 'Build a strategy once, run it at scale.', tour: 'strategy', tourTitle: 'One model, every account', pos: [2.0, -2.0, -1.6] },
+  { key: 'strategy', title: 'Strategy build', product: 'Vestmark', job: 'Build', line: 'Build a strategy once, run it at scale.', tour: 'strategy', tourTitle: 'One model, every account', pos: [2.0, -2.0, -1.6] },
 ]
 
 export const EDGES: [NodeKey, NodeKey][] = [
@@ -87,8 +87,7 @@ export const STOPS: StopVariant[] = [
     flow: ['strategy', 'uma', 'trading', 'reporting'],
     you: 'Design the models and own the investment view.',
     us: 'Roll them out across every account, with overlay and tax management.',
-    proof: 'Vestmark supports $2T+ in assets and 5M+ accounts; acquisition pending close (announced Sep 9, 2026).',
-    proofNote: 'Shows after the Vestmark close.',
+    proof: 'Vestmark, now part of Envestnet, supports $2T+ in assets and 5M+ accounts.',
     tour: 'strategy',
     tourCta: 'Watch: one model, every account',
   },
