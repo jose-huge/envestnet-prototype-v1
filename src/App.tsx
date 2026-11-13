@@ -5,7 +5,7 @@ import { SiteHeader } from '@/components/SiteHeader'
 import { Hero } from '@/components/Hero'
 import { ForYou } from '@/components/ForYou'
 import { PlatformMap } from '@/components/PlatformMap'
-import { DialDock } from '@/components/DialDock'
+import { AiDock } from '@/components/AiDock'
 import { TourDialog } from '@/components/tours/TourDialog'
 import { BookDialog } from '@/components/BookDialog'
 import { Explainer } from '@/components/Explainer'
@@ -93,7 +93,7 @@ export default function App() {
         <Faq reduced={reduced} />
       </main>
       <SiteFooter />
-      <DialDock visible={dockVisible} dial={dial} resolved={resolved} setDial={setDial} />
+      <AiDock visible={dockVisible} dial={dial} resolved={resolved} onTour={setTour} onBook={() => setBookOpen(true)} />
       <TourDialog tour={tour} onOpenChange={(o) => !o && setTour(null)} onBook={() => { setTour(null); setBookOpen(true) }} />
       <BookDialog open={bookOpen} onOpenChange={setBookOpen} dial={dial} resolved={resolved} onTour={setTour} />
     </div>
