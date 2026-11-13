@@ -22,13 +22,14 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
   const [thinking, setThinking] = useState(false)
   const [draft, setDraft] = useState('')
   const [inline, setInline] = useState(false) // desktop: first exchange shown inside the dock
+  const [minimized, setMinimized] = useState(false) // dock closed down to a chat bubble
   const inlineScroller = useRef<HTMLDivElement>(null)
 
   // Collapsed dock: slides up once the hero scrolls away, hides while the panel is open.
   useLayoutEffect(() => {
-    const show = (visible || inline) && !open
+    const show = (visible || inline) && !open && !minimized
     gsap.to(dock.current, { y: show ? 0 : 140, opacity: show ? 1 : 0, duration: reduced ? 0 : 0.45, ease: show ? 'power3.out' : 'power2.in' })
-  }, [visible, open, inline, reduced])
+  }, [visible, open, inline, minimized, reduced])
 
   // Desktop: the page makes room for the panel instead of being covered (see .chat-open in index.css).
   useEffect(() => {
@@ -73,7 +74,7 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
   const suggestions = suggestionsFor(dial)
   // "For Advisor · Run": both parts switch the Dial answer, and the suggested prompts follow.
   const contextControl = (prefix: string, up: boolean) => (
-    <span className="shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+    <span className="shrink-0 font-mono text-[10px] tracking-wide whitespace-nowrap text-muted-foreground uppercase">
       {prefix}{' '}
       <InlineMenu
         up={up}
@@ -159,11 +160,20 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
       {/* Collapsed dock */}
       <div
         ref={dock}
-        aria-hidden={!(visible || inline) || open}
-        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open) && 'pointer-events-none')}
+        aria-hidden={!(visible || inline) || open || minimized}
+        className={cn('dark fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 text-foreground sm:px-4', (!(visible || inline) || open || minimized) && 'pointer-events-none')}
         style={{ opacity: 0, transform: 'translateY(140px)' }}
       >
-        <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
+        <div className="group relative w-full max-w-2xl rounded-2xl border border-white/10 bg-card/95 shadow-2xl shadow-black/40 backdrop-blur-xl">
+          {/* Close on hover: minimizes the dock to a chat bubble */}
+          <button
+            type="button"
+            aria-label="Minimize assistant"
+            onClick={() => { setInline(false); setMinimized(true) }}
+            className="absolute -top-3 -right-3 z-10 grid size-9 place-items-center rounded-full border border-white/15 bg-card text-foreground opacity-0 shadow-lg transition-opacity group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <X className="size-4" />
+          </button>
           {inline ? (
             <div className="border-b">
               <div className="flex items-center gap-2 px-4 py-2.5">
@@ -189,6 +199,21 @@ export function AiDock({ visible, dial, setDial, onTour, onBook }: { visible: bo
           {composer(false)}
         </div>
       </div>
+
+      {/* Minimized: a standard chat bubble in the corner */}
+      <button
+        type="button"
+        aria-label={msgs.length ? 'Open the assistant, conversation in progress' : 'Ask Envestnet'}
+        onClick={() => setMinimized(false)}
+        className={cn(
+          'dark fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-full border border-white/15 bg-card text-accent shadow-2xl shadow-black/40',
+          !reduced && 'transition-[transform,opacity] duration-300',
+          minimized && !open ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0',
+        )}
+      >
+        <Sparkles className="size-6" />
+        {msgs.length > 0 && <span className="absolute top-1 right-1 size-3 rounded-full border-2 border-card bg-accent" />}
+      </button>
 
       {/* Conversation: right-hand panel on desktop, bottom sheet on phones */}
       <aside
