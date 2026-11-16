@@ -331,9 +331,8 @@ export function buildBrief(answers: string[], research: Answer[]): Brief {
 
 /* Prompts follow the section in view, so the assistant is always about what's on screen. */
 export const SECTION_PROMPTS: Record<string, { topic: string; ids: string[] }> = {
-  latest: { topic: 'the latest research', ids: ['research', 'fit', 'brief'] },
   explainer: { topic: 'what Envestnet does', ids: ['what', 'crm', 'brief'] },
-  platform: { topic: 'the platform', ids: ['planning', 'reporting', 'handoff', 'models'] },
+  'for-you': { topic: 'the platform', ids: ['fit', 'brief', 'reporting', 'handoff'] },
   'ninety-days': { topic: 'switching', ids: ['switch', 'crm', 'brief'] },
   stories: { topic: 'client stories', ids: ['stories', 'fit', 'brief'] },
   next: { topic: 'the demo', ids: ['agenda', 'pricing', 'brief'] },

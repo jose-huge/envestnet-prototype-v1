@@ -66,7 +66,7 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
         </nav>
         <div className="ml-auto flex items-center gap-2">
           {/* Stored answer: the role chip mirrors the Dial; clicking it opens the Dial below the nav */}
-          <div ref={dialRef} className="relative hidden md:block">
+          <div ref={dialRef} data-dial-chip className="relative hidden md:block">
             <button
               type="button"
               aria-expanded={dialOpen}

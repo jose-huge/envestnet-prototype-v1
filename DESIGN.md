@@ -6,8 +6,8 @@ A portable spec of the look and feel of the Huge Envestnet homepage prototype, s
 
 ## 1. Principles
 
-1. **Navy and one teal.** Dark sections use Envestnet's own product navy (from the Everest platform). A single teal accent does all the work: buttons, links, active states, data highlights. No other bright colors in the UI.
-2. **Light page, dark bands.** The page is light by default. Hero, platform, demo and footer are full-bleed dark navy bands, so the page reads as alternating light and dark chapters.
+1. **Navy and one teal.** Dark sections use a deep navy. A single teal accent does all the work: buttons, links, active states, data highlights. No other bright colors in the UI. These are neutral placeholders, not Envestnet brand colors.
+2. **Light page, dark bands.** The page is light by default. Hero, next step (demo) and footer are full-bleed dark navy bands, so the page reads as alternating light and dark chapters.
 3. **Texture, not flatness.** Every dark band and colored surface carries a subtle film grain and a soft radial glow. Nothing is a flat fill.
 4. **Calm and minimal.** One idea per section, generous space, short copy. Prefer fewer, bigger elements over dense grids.
 5. **Real or labeled.** Real names, numbers and sources wherever possible; anything illustrative is marked (orange FPO / Sample badges).
@@ -38,9 +38,9 @@ All values are CSS variables. Light is the default; add the `dark` class to a se
 
 | Token | Value | Use |
 |---|---|---|
-| `--background` | `#020f1c` | Everest page navy |
-| `--card` | `#0a1e2d` | Everest card / sidebar navy |
-| `--surface` | `#001524` | Everest top-bar navy |
+| `--background` | `#020f1c` | Page navy |
+| `--card` | `#0a1e2d` | Card / panel navy |
+| `--surface` | `#001524` | Bar navy |
 | `--secondary` / `--muted` | `#0b2635` | Raised fills |
 | `--foreground` | `#eef4fa` | Text |
 | `--muted-foreground` | `#8ea5b9` | Secondary text |
@@ -88,6 +88,7 @@ Load: `https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Je
 - **Radius:** base `0.75rem`. Buttons/inputs `rounded-md`; cards `rounded-2xl`; feature cards and image panels `rounded-3xl`; pills and chips `rounded-full`.
 - **Grids:** 2-column split for copy + graphic (`lg:grid-cols-[1fr_1.1fr]`, gap 80px); bento grids on a 5-column track (spans 3+2 / 2+3); carousels for repeating items.
 - **Breakpoints:** Tailwind defaults; designs must work at 375px (single column, carousels show ~85% card width so the next card peeks).
+- **First screen:** the hero is 90% of the viewport height so the next section (the tailored bento) peeks above the fold. Moving the Dial should visibly change something on screen.
 
 ---
 
@@ -98,7 +99,7 @@ A tiled SVG noise overlay applied via a `.grain` class plus one variation:
 
 | Class | Opacity | Blend | Use |
 |---|---|---|---|
-| `grain grain-dark` | 0.08 | normal | Navy bands: hero, platform, demo, footer |
+| `grain grain-dark` | 0.08 | normal | Navy bands: hero, next step, footer |
 | `grain grain-color` | 0.32 | normal | Saturated/gradient art (story cards) |
 | `grain grain-light` | 0.26 | multiply, **behind** content | Light mint cards and panels (keeps white cards on top clean) |
 
@@ -141,7 +142,7 @@ A faint 44–64px line grid (`white` at ~7% on dark, `accent` at ~10% on light),
 ## 7. Components
 
 ### Buttons
-- **Primary:** teal fill (`bg-accent text-accent-foreground`), `h-11 px-6` (lg) / `h-8 px-3` (sm), `rounded-md`, subtle `shadow-xs`, hover `accent/90`. No glow, no gradient.
+- **Primary:** teal fill (`bg-accent text-accent-foreground`), `h-11 px-6` (lg) / `h-8 px-3` (sm), `rounded-md`, subtle `shadow-xs`, hover `accent/90`. No glow, no gradient, no icon on "Schedule a demo".
 - **Outline:** border, `bg-background/40`, backdrop blur.
 - **Ghost / link:** text-only, teal for links.
 - Main CTA label: **"Schedule a demo"**.
@@ -153,28 +154,33 @@ A faint 44–64px line grid (`white` at ~7% on dark, `accent` at ~10% on light),
 - **Prompt chips:** `rounded-full border px-3 py-1.5 text-xs`, hover border and text to teal.
 
 ### Cards
-- **Feature/bento card (light):** mint gradient + `grain grain-light`, `rounded-3xl`, product lockup + title/continuation + arrow circle (`size-10 rounded-full border-accent/40`, fills navy on hover), product mockup bleeding off the bottom with a fade mask.
+- **Feature/bento card (light):** mint gradient + `grain grain-light`, `rounded-3xl`. Top row: product lockup pill + step label + "Tour →" pill (fills navy on hover). Then title/continuation, then a product mockup bleeding off the card with a fade mask. The card ends with a **Go deeper strip** (below). Phones: 20px padding, step label moves above the title, title runs full width.
+- **Go deeper strip:** the secondary action at the bottom of a feature card. `border-t`, `bg-white/55`, 48px thumbnail (or a book icon tile), mono eyebrow `Go deeper · Article · Oct 14, 2026`, one-line title, `↗` icon. Links to one related article, the same one the card's tour ends on. The rest of the card opens the tour.
 - **Dark card:** `bg-card/40–60` on navy, `border-white/10`; selected state `border-accent/45 bg-accent/[0.07]`.
-- **Horizontal content card (thought leadership):** image left (40%), text right: mono eyebrow (type · date), display title, author headshot + name. No body, no CTA text; the whole card links.
-- **Story card:** 4:5 art panel (gradient + grain + grid), firm name large, one verifiable fact on the art; below: one outcome sentence + "Read the story" link.
+- **Story card:** art panel (gradient + grain + grid; 4:5 on phones, 4:3 two-up on desktop), firm name large, one verifiable fact on the art; below: one outcome sentence + "Read the story" link.
 
 ### Carousels and galleries
 - Snap-scroll tracks, no visible scrollbar, square arrow buttons (`size-9–11 rounded-lg border bg-card`) top-right, disabled at the ends.
-- Accordion gallery (insights): one open card + narrow slivers; open card grows with `flex-grow` transition (700ms, `cubic-bezier(0.65,0,0.2,1)`).
+- Accordion gallery (insights, desktop): one open card + narrow slivers; open card grows with `flex-grow` transition (700ms, `cubic-bezier(0.65,0,0.2,1)`). Phones get a standard swipe slider instead: 85%-wide cards (image, type · date, title, read link) with dots below.
 
 ### Inline controls
 - **Dotted-underline menus** turn copy into controls: `underline decoration-dotted underline-offset-[5px]`, opening a small popover list (`rounded-lg border bg-popover p-1 shadow-xl`).
+- **Headline dropdowns:** the same idea at headline size, for the tailored section title: *"For [advisors ▾] who [run the portfolios ▾]"*. Phrases are teal with a 2px dotted underline and a small chevron; long phrases wrap with the sentence. No end punctuation. The body under it (24px, muted) changes with the answer.
 - **Segmented toggle:** track `bg-foreground/10 border-foreground/15`, selected item filled navy, items `h-8` (`h-7` when compact).
 - **Slider:** track `bg-foreground/20`, solid teal range, white thumb with teal ring.
 
 ### AI assistant
 - **Dock:** dark card floating bottom-center (`max-w-2xl rounded-2xl bg-card/95 backdrop-blur-xl`), question field with sparkle icon and teal send button, a row of prompt chips, and a dotted-underline "For Advisor · Run" context control. Prompts change with the section in view.
 - **Hover close:** 24×24 solid navy circle with white X, floating just above the dock's top-right corner; minimizes to a 56px round chat bubble bottom-right.
-- **Conversation:** first answer inline in the dock (capped ~45vh); the next question moves it to a 400px right side panel (page shifts left, it doesn't overlay); phones use a bottom sheet. User bubbles teal, right-aligned; assistant text plain, with action buttons (tour, Schedule a demo) and a muted source link.
+- **Conversation:** the first question (typed or a prompt) opens a 400px right side panel (page shifts left, it doesn't overlay); phones use a bottom sheet. User bubbles teal, right-aligned; assistant text plain, with action buttons (tour, Schedule a demo) and a muted source link. Prompts only, no extra controls in the dock.
 - **Flows:** multi-choice questions as chips; outcome steps as check-list rows (`+` → teal check) and a stacked set of share actions (primary teal + outline).
+- **Business case canvas:** when the visitor builds a business case, the chat interviews and the main area becomes the document. Desktop: a light canvas fills the page area left of the panel; phones: a `Chat | Business case` tab switch in the sheet (dot on the tab when a section fills). The document is web-formatted (white `rounded-2xl` sheet, `max-w-3xl`, numbered sections). Unanswered sections show a dashed placeholder naming the question they wait on; answered ones fade in. A top bar lists output options (Secure link, PDF, Word, Slides) as choices only: the final files would be reformatted from this page.
 
 ### Navigation
 - Fixed header, transparent-dark over dark bands and light over light bands (blur behind). Flat links, no dropdowns. Right side: Dial chip (opens a compact 320px popover), "Log in", primary "Schedule a demo". Phones: hamburger with a simple list.
+
+### Next step / demo
+- One action for everyone: "Schedule a demo". Headline + three-line agenda + one primary button. Who the demo is for is an optional dropdown inside the form, preselected from the Dial.
 
 ---
 
@@ -192,7 +198,7 @@ A faint 44–64px line grid (`white` at ~7% on dark, `accent` at ~10% on light),
 ## 9. Voice
 
 - Direct, specific, numeric, no hype. Short sentences.
-- Product names as Envestnet writes them: "Envestnet | Tamarac", "MoneyGuide", "Envestnet PMC", "Insights Engine".
+- Product names as Envestnet writes them: "Envestnet | Tamarac", "Envestnet | MoneyGuide", "Envestnet | Vestmark", "Envestnet PMC", "Insights Engine".
 - Every number has a date and a source; illustrative content is labeled.
 - CTAs: "Schedule a demo", "Read the story", "Watch: …", "Build a business case".
 

@@ -6,7 +6,7 @@
 /*
   Pre-brand, neutral shadcn theme. Light by default.
   Add class="dark" to any section (hero, platform map, next step, footer) to scope the dark tokens to it.
-  Darks follow the Everest product navy (#020f1c page, #0a1e2d cards, #001524 bars); the accent is the original teal. Placeholder until the new brand lands in January.
+  Darks are deep navies (#020f1c page, #0a1e2d cards, #001524 bars); the one accent is teal. Neutral placeholders, not Envestnet brand colors, until the new brand lands in January.
 */
 :root {
   --radius: 0.75rem;
@@ -34,9 +34,9 @@
 }
 
 .dark {
-  --background: #020f1c; /* Everest page navy */
+  --background: #020f1c; /* page navy */
   --foreground: #eef4fa;
-  --card: #0a1e2d; /* Everest card / sidebar navy */
+  --card: #0a1e2d; /* card navy */
   --card-foreground: #eef4fa;
   --popover: #0a1e2d;
   --popover-foreground: #eef4fa;
@@ -53,7 +53,7 @@
   --input: rgb(140 185 225 / 18%);
   --ring: oklch(0.78 0.11 185);
   --warn: oklch(0.8 0.13 75);
-  --surface: #001524; /* Everest top bar navy */
+  --surface: #001524; /* bar navy */
   color-scheme: dark;
 }
 
@@ -126,7 +126,7 @@ header.fixed { transition-property: right, background-color, border-color; trans
 /* With the panel open, narrower desktops drop the nav links and Dial chip so the header doesn't wrap. */
 @media (min-width: 1024px) and (max-width: 1439px) {
   html.chat-open header nav[aria-label='Main'],
-  html.chat-open header a[href='#dial'] { display: none; }
+  html.chat-open header [data-dial-chip] { display: none; }
 }
 
 @keyframes grow { from { width: 0 } to { width: 100% } }
