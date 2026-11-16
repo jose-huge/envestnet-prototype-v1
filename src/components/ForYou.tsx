@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
@@ -37,13 +37,8 @@ function spanFor(i: number, count: number) {
 // The "page that rebuilds": text and cards here are tagged data-swap, so a Dial change fades them in place.
 // They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
 export function ForYou({ dial, resolved, setDial, onTour }: Props) {
-  // Every application as a checkbox; the Dial answer checks its four. Checking more (or fewer) changes the bento below.
-  const flowKey = resolved.flow.join(',')
-  const [picked, setPicked] = useState<NodeKey[]>(resolved.flow)
-  useEffect(() => setPicked(resolved.flow), [flowKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  const toggle = (k: NodeKey) => setPicked((p) => (p.includes(k) ? (p.length > 1 ? p.filter((x) => x !== k) : p) : [...p, k]))
-  const order = [...resolved.flow, ...NODES.map((n) => n.key).filter((k) => !resolved.flow.includes(k))]
-  const activeNodes = order.filter((k) => picked.includes(k)).map((k) => NODES.find((n) => n.key === k)!)
+  // The four steps this Dial answer runs through, numbered 1–4 on the cards.
+  const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
 
   return (
     <section id="for-you" className="relative scroll-mt-20 px-4 py-24 sm:px-6">
@@ -82,52 +77,7 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
         </div>
 
         {/* The flow this answer runs through, in order, one card per step. */}
-        {/* All applications; the checked ones are shown below */}
-        <div className="mt-14" role="group" aria-label="Applications to show">
-          {/* One row; scrolls sideways (swipe, trackpad or drag) when it runs past the edge */}
-          <div
-            className="-mx-4 flex cursor-grab gap-2 overflow-x-auto px-4 pb-1 select-none active:cursor-grabbing [scrollbar-width:none] sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden"
-            onPointerDown={(e) => {
-              if (e.pointerType !== 'mouse') return
-              const el = e.currentTarget
-              const startX = e.clientX
-              const startLeft = el.scrollLeft
-              let moved = false
-              const move = (ev: PointerEvent) => {
-                const dx = ev.clientX - startX
-                if (Math.abs(dx) > 4) moved = true
-                el.scrollLeft = startLeft - dx
-              }
-              const up = () => {
-                window.removeEventListener('pointermove', move)
-                window.removeEventListener('pointerup', up)
-                // A drag shouldn't also toggle the checkbox it ended on.
-                if (moved) el.addEventListener('click', (ce) => { ce.stopPropagation(); ce.preventDefault() }, { capture: true, once: true })
-              }
-              window.addEventListener('pointermove', move)
-              window.addEventListener('pointerup', up)
-            }}
-          >
-            {NODES.map((n) => {
-              const on = picked.includes(n.key)
-              return (
-                <button
-                  key={n.key}
-                  type="button"
-                  role="checkbox"
-                  aria-checked={on}
-                  onClick={() => toggle(n.key)}
-                  className={cn('inline-flex shrink-0 items-center gap-2 rounded-full border py-1.5 pr-3.5 pl-2 text-sm whitespace-nowrap transition-colors', on ? 'border-accent/50 bg-accent/10 text-foreground' : 'bg-card text-muted-foreground hover:text-foreground')}
-                >
-                  <span className={cn('grid size-4 shrink-0 place-items-center rounded-[5px] border transition-colors', on ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/25')}>{on && <Check className="size-3" strokeWidth={3} />}</span>
-                  {n.title}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        <ol className="mt-6 grid gap-4 lg:grid-cols-5">
+        <ol className="mt-14 grid gap-4 lg:grid-cols-5">
           {activeNodes.map((n, i) => (
             <li key={`${resolved.url}-${n.key}`} data-swap className={cn('min-w-0', spanFor(i, activeNodes.length).cls)}>
               <button

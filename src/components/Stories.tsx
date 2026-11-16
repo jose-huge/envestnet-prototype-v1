@@ -1,12 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
-import { STORIES, type Segment } from '@/data/content'
-import { STOPS, type DialState } from '@/data/dial'
+import { STORIES } from '@/data/content'
+import type { DialState } from '@/data/dial'
 import { useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-
-type Filter = 'All' | Segment
-const FILTERS: Filter[] = ['All', 'RIAs', 'Enterprise']
 
 // Placeholder art: one calm gradient per card with a faint grid. Swap for real photography or client brand art later.
 const ART = [
@@ -16,21 +13,14 @@ const ART = [
   'from-[oklch(0.3_0.07_235)] via-[oklch(0.22_0.05_250)] to-[oklch(0.15_0.02_265)]',
 ]
 
-// Firms like yours: a quiet card slider. Shows every story, with the ones matching the Dial first; resets when the Dial changes.
-export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }) {
+// Firms like yours: RIAs only, LibertyFi first (a simple, small-firm story). Enterprise stories stay in content.ts for later.
+const stories = STORIES.filter((s) => s.segment === 'RIAs')
+
+export function Stories({ reduced }: { dial: DialState; reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
   const track = useRef<HTMLDivElement>(null)
-  const [filter, setFilter] = useState<Filter>('All')
   const [edge, setEdge] = useState({ start: true, end: false })
   useReveal(root, reduced)
-
-  const stopKey = STOPS[dial.stop].key
-  useEffect(() => setFilter('All'), [stopKey, dial.role])
-
-  const stories = useMemo(() => {
-    const matches = (s: (typeof STORIES)[number]) => s.stops.includes(stopKey) || (dial.role === 'leader' && s.segment === 'Enterprise')
-    return STORIES.filter((s) => filter === 'All' || s.segment === filter).sort((a, b) => Number(matches(b)) - Number(matches(a)))
-  }, [filter, stopKey, dial.role])
 
   const measure = useCallback(() => {
     const el = track.current
@@ -38,11 +28,7 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
     setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
   }, [])
 
-  // A new filter or Dial answer starts the slider from the first story.
-  useEffect(() => {
-    track.current?.scrollTo({ left: 0, behavior: 'instant' as ScrollBehavior })
-    measure()
-  }, [stories, measure])
+  useEffect(() => measure(), [measure])
 
   useEffect(() => {
     window.addEventListener('resize', measure)
@@ -65,24 +51,8 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div data-reveal>
             <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">Firms like yours</h2>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Filter stories">
-              {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={filter === f}
-                  onClick={() => setFilter(f)}
-                  className={cn(
-                    'border-b-2 pb-1 text-sm transition-colors',
-                    filter === f ? 'border-accent text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
           </div>
-          <div data-reveal className="flex gap-2" role="group" aria-label="Scroll stories">
+          <div data-reveal className="flex gap-2 sm:hidden" role="group" aria-label="Scroll stories">
             <button type="button" aria-label="Previous stories" disabled={edge.start} onClick={() => page(-1)} className={arrow}>
               <ArrowLeft className="size-4" />
             </button>
@@ -102,8 +72,8 @@ export function Stories({ dial, reduced }: { dial: DialState; reduced: boolean }
           className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-scrollbar]:hidden"
         >
           {stories.map((s, i) => (
-            <figure key={s.firm} className="group w-[84%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]">
-              <div className={cn('grain grain-color relative aspect-[4/5] overflow-hidden rounded-2xl bg-gradient-to-br', ART[i % ART.length])}>
+            <figure key={s.firm} className="group w-[84%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)]">
+              <div className={cn('grain grain-color relative aspect-[4/5] sm:aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br', ART[i % ART.length])}>
                 <div
                   aria-hidden
                   className="absolute inset-0 opacity-[0.09] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)]"
