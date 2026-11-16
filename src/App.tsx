@@ -81,8 +81,8 @@ export default function App() {
       <SiteHeader dial={dial} resolved={resolved} setDial={setDial} onBook={() => setBookOpen(true)} />
       <main>
         <Hero dial={dial} resolved={resolved} setDial={setDial} reduced={reduced} onPanelVisible={(v) => setDockVisible(!v)} />
-        <Latest dial={dial} reduced={reduced} />
         <ForYou dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
+        <Latest dial={dial} reduced={reduced} />
         <Explainer reduced={reduced} />
         <NinetyDays reduced={reduced} />
         <Stories dial={dial} reduced={reduced} />

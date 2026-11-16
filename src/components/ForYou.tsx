@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ChevronDown } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
@@ -41,37 +41,32 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
   const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
 
   return (
-    <section id="for-you" className="relative scroll-mt-20 px-4 py-24 sm:px-6">
+    <section id="for-you" className="relative scroll-mt-20 px-4 pt-10 pb-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        <div className="min-w-0 max-w-3xl">
-          <p data-swap key={resolved.eyebrow} className="relative z-10 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">
-            {dial.client ? (
-              resolved.eyebrow
-            ) : (
-              <>
-                For{' '}
-                <InlineMenu
-                  label={dial.role === 'leader' ? 'firm leaders' : 'advisors'}
-                  ariaLabel="Change who this page is for"
-                  value={dial.role}
-                  options={[{ value: 'advisor', label: 'Advisors' }, { value: 'leader', label: 'Firm leaders' }]}
-                  onSelect={(v) => setDial({ role: v as Role })}
-                />
-                {dial.role === 'leader' ? ' · ' : ' who '}
-                <InlineMenu
-                  label={dial.role === 'leader' ? STOPS[dial.stop].tick.toLowerCase() : stopPhrase(dial.stop)}
-                  ariaLabel="Change how much you want to run yourself"
-                  value={String(dial.stop)}
-                  options={STOPS.map((st, i) => ({ value: String(i), label: dial.role === 'leader' ? st.tick : sentenceCase(stopPhrase(i)) }))}
-                  onSelect={(v) => setDial({ stop: Number(v) })}
-                />
-              </>
-            )}
-          </p>
-          <h2 data-swap key={resolved.headline} className="mt-4 text-[clamp(2rem,4.4vw,3.6rem)] leading-[1.02] font-semibold">
-            {resolved.headline}
+        <div className="min-w-0 max-w-5xl">
+          {/* One headline: the Dial answer as a sentence, with big dropdowns to change it. The body below changes with it. */}
+          {dial.client && <p className="mb-4 font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">{resolved.eyebrow}</p>}
+          <h2 className="relative z-10 text-[clamp(1.9rem,3.8vw,3.2rem)] leading-[1.08] font-semibold text-balance">
+            For{' '}
+            <InlineMenu
+              size="lg"
+              label={dial.role === 'leader' ? 'firm leaders' : 'advisors'}
+              ariaLabel="Change who this page is for"
+              value={dial.role}
+              options={[{ value: 'advisor', label: 'Advisors' }, { value: 'leader', label: 'Firm leaders' }]}
+              onSelect={(v) => setDial({ role: v as Role })}
+            />
+            {dial.role === 'leader' ? ' whose advisors ' : ' who '}
+            <InlineMenu
+              size="lg"
+              label={stopPhrase(dial.stop)}
+              ariaLabel="Change how much you want to run yourself"
+              value={String(dial.stop)}
+              options={STOPS.map((_, i) => ({ value: String(i), label: sentenceCase(stopPhrase(i)) }))}
+              onSelect={(v) => setDial({ stop: Number(v) })}
+            />
           </h2>
-          <p data-swap key={resolved.sub} className="mt-5 max-w-xl text-lg text-muted-foreground">
+          <p data-swap key={resolved.sub} className="mt-5 max-w-3xl text-2xl leading-snug text-muted-foreground">
             {resolved.sub}
           </p>
         </div>
@@ -128,7 +123,7 @@ const stopPhrase = (i: number) => STOPS[i].eyebrow.replace(/^For advisors who /,
 const sentenceCase = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
 // A dotted-underlined phrase that opens a small menu, so the eyebrow doubles as a quick way to change the answer.
-export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = false }: { label: string; ariaLabel: string; value: string; options: { value: string; label: string }[]; onSelect: (v: string) => void; up?: boolean }) {
+export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = false, size = 'sm', suffix }: { label: string; ariaLabel: string; value: string; options: { value: string; label: string }[]; onSelect: (v: string) => void; up?: boolean; size?: 'sm' | 'lg'; suffix?: string }) {
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLSpanElement>(null)
   useEffect(() => {
@@ -141,19 +136,41 @@ export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = fa
   }, [open])
 
   return (
-    <span ref={root} className="relative inline-block">
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={`${ariaLabel}: ${label}`}
-        onClick={() => setOpen((o) => !o)}
-        className="cursor-pointer rounded-sm text-foreground underline decoration-dotted decoration-from-font underline-offset-[5px] transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        {label}
-      </button>
+    <span ref={root} className={size === 'lg' ? 'relative' : 'relative inline-block'}>
+      {size === 'lg' ? (
+        // Headline size: teal, with a chevron. A span (not a button) so a long phrase wraps with the sentence.
+        <span
+          role="button"
+          tabIndex={0}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={`${ariaLabel}: ${label}`}
+          onClick={() => setOpen((o) => !o)}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((o) => !o) } }}
+          className="cursor-pointer rounded-sm text-accent underline decoration-accent/40 decoration-dotted decoration-2 underline-offset-[0.14em] transition-colors hover:decoration-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          {/* Last word, chevron and any trailing punctuation stay on one line */}
+          {label.split(' ').slice(0, -1).join(' ')}{label.includes(' ') ? ' ' : ''}
+          <span className="whitespace-nowrap">
+            {label.split(' ').pop()}
+            <ChevronDown aria-hidden className="ml-1 inline size-[0.55em] align-middle" strokeWidth={2.5} />
+            {suffix && <span className="text-foreground">{suffix}</span>}
+          </span>
+        </span>
+      ) : (
+        <button
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-label={`${ariaLabel}: ${label}`}
+          onClick={() => setOpen((o) => !o)}
+          className="cursor-pointer rounded-sm text-foreground underline decoration-dotted decoration-from-font underline-offset-[5px] transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          {label}
+        </button>
+      )}
       {open && (
-        <ul role="listbox" aria-label={ariaLabel} className={`absolute left-0 z-20 w-max min-w-48 rounded-lg ${up ? 'bottom-full mb-2' : 'top-full mt-2'} border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl`}>
+        <ul role="listbox" aria-label={ariaLabel} className={`absolute left-0 z-20 w-max max-w-[calc(100vw-2rem)] min-w-48 font-normal rounded-lg ${up ? 'bottom-full mb-2' : 'top-full mt-2'} border bg-popover p-1 font-sans text-sm tracking-normal text-popover-foreground normal-case shadow-xl`}>
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
               <button

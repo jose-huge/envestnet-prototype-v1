@@ -86,6 +86,15 @@ function InsightsGallery({ dial }: { dial: DialState }) {
   useEffect(() => setActive(0), [items])
   const item = items[active] ?? items[0]
   const go = (d: number) => setActive((a) => (a + d + items.length) % items.length)
+  // Phone slider: which card is in view drives the dots; a new Dial answer starts from the first card.
+  const track = useRef<HTMLDivElement>(null)
+  const [slide, setSlide] = useState(0)
+  const onTrackScroll = () => {
+    const el = track.current
+    const card = el?.firstElementChild as HTMLElement | null
+    if (el && card) setSlide(Math.round(el.scrollLeft / (card.offsetWidth + 16)))
+  }
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); setSlide(0) }, [items])
   const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent'
 
   return (
@@ -94,13 +103,41 @@ function InsightsGallery({ dial }: { dial: DialState }) {
         <div data-reveal>
           <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">The latest from Envestnet</h2>
         </div>
-        <div data-reveal className="flex gap-2" role="group" aria-label="Browse insights">
+        <div data-reveal className="hidden gap-2 md:flex" role="group" aria-label="Browse insights">
           <button type="button" aria-label="Previous insight" onClick={() => go(-1)} className={arrow}><ArrowLeft className="size-4" /></button>
           <button type="button" aria-label="Next insight" onClick={() => go(1)} className={arrow}><ArrowRight className="size-4" /></button>
         </div>
       </div>
 
-      <div data-reveal className="mt-8 flex h-[22rem] gap-3 [--sliver:2.5rem] sm:h-[30rem] sm:[--sliver:4rem]">
+      {/* Phones: a standard swipe slider. The accordion below needs width to work. */}
+      <div data-reveal className="md:hidden">
+        <div
+          ref={track}
+          onScroll={onTrackScroll}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="The latest from Envestnet"
+          className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {items.map((x) => (
+            <a key={x.title} href={x.url} target="_blank" rel="noopener noreferrer" className="group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-card">
+              <img src={x.img} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+              <span className="flex flex-1 flex-col p-5">
+                <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">{[x.type, x.date].filter(Boolean).join(' · ')}</span>
+                <span className="mt-2 font-display text-xl leading-snug font-semibold text-balance">{x.title}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-accent">{CTA[x.type]} <ChevronRight className="size-4" /></span>
+              </span>
+            </a>
+          ))}
+        </div>
+        <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
+          {items.map((x, i) => (
+            <span key={x.title} className={cn('h-1.5 rounded-full transition-all duration-300', i === slide ? 'w-5 bg-accent' : 'w-1.5 bg-foreground/20')} />
+          ))}
+        </div>
+      </div>
+
+      <div data-reveal className="mt-8 hidden h-[30rem] gap-3 [--sliver:4rem] md:flex">
         {items.map((x, i) => {
           const on = i === active
           return (
@@ -133,7 +170,7 @@ function InsightsGallery({ dial }: { dial: DialState }) {
         })}
       </div>
 
-      <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between" aria-live="polite">
+      <div className="mt-6 hidden gap-5 md:flex md:items-start md:justify-between" aria-live="polite">
         <p className="max-w-3xl text-lg leading-snug" key={item.title}>
           <span className="font-medium text-foreground">{item.lead}</span> <span className="text-muted-foreground">{item.desc}</span>
           <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{[item.date, item.read, item.author].filter(Boolean).join(' · ')}</span>

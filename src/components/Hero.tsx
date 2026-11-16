@@ -45,7 +45,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
   }, [onPanelVisible])
 
   return (
-    <section ref={root} id="top" className="dark grain grain-dark relative isolate flex min-h-svh flex-col overflow-hidden pt-16">
+    <section ref={root} id="top" className="dark grain grain-dark relative isolate flex min-h-[90svh] flex-col overflow-hidden pt-16">
       {/* Atmosphere under the canvas: layered colour fields, a faint fading grid, with the shared film grain on top, so black never reads flat. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06182a,#020f1c_55%,#020f1c)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.46_0.18_268/0.28),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
