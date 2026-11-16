@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ArrowUp, ArrowUpRight, Check, Copy, Lock, Play, Plus, Sparkles, X } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Check, Copy, Lock, PanelLeftClose, PanelLeftOpen, Play, Plus, Sparkles, X } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
+import { BriefCanvas } from '@/components/BriefCanvas'
 import type { DialState, Resolved, TourKey } from '@/data/dial'
 import { SECTION_PROMPTS, BRIEF_ADDONS, BRIEF_PROMPT, BRIEF_STEPS, answerFor, matchQuestion, promptLabel, suggestionsFor, type Answer } from '@/data/assistant'
 import { gsap, usePrefersReducedMotion } from '@/lib/motion'
@@ -9,10 +10,10 @@ import { cn } from '@/lib/utils'
 type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer } | { role: 'choices'; step: number } | { role: 'build'; answers: string[] } | { role: 'share'; answers: string[] }
 
 // Once the hero Dial scrolls away, the dock becomes an AI question field with prompts tailored to the Dial answer.
-// Desktop: the first answer appears right in the dock; asking again moves the conversation into a side panel
-// (the page shifts over to make room). Phones: the conversation opens as a bottom sheet.
+// Desktop: the first question opens a side panel (the page shifts over to make room). Phones: a bottom sheet.
+// "Build a business case" also opens a canvas where the document fills in as the questions are answered.
 // Answers are scripted and sourced (prototype only).
-export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; setDial: (n: Partial<DialState>) => void; onTour: (t: TourKey) => void; onBook: () => void }) {
+export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; setDial: (n: Partial<DialState>) => void; onTour: (t: TourKey) => void; onBook: () => void }) {
   const dock = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const reduced = usePrefersReducedMotion()
@@ -26,7 +27,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   // closing it minimizes to the bubble, and the bubble reopens the panel (the dock doesn't come back).
   const [panelMode, setPanelMode] = useState(false)
   useEffect(() => { if (open) setPanelMode(true) }, [open])
-  const closePanel = () => { setOpen(false); setMinimized(true) }
+  const closePanel = () => { setOpen(false); setMinimized(true); setCanvas(false) }
   const inlineScroller = useRef<HTMLDivElement>(null)
   // The section in the middle of the screen: suggested prompts and the placeholder follow it.
   const [section, setSection] = useState('top')
@@ -40,8 +41,12 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
     return () => io.disconnect()
   }, [])
 
-  // Business case: answers to the three questions.
+  // Business case: answers to the three questions, add-ons picked, and the canvas that shows the document filling in.
   const [briefAnswers, setBriefAnswers] = useState<string[]>([])
+  const [addons, setAddons] = useState<string[]>([])
+  const [canvas, setCanvas] = useState(false) // desktop: document over the page area, left of the panel
+  const [view, setView] = useState<'chat' | 'brief'>('chat') // phones: the sheet switches between chat and the document
+  const [briefFresh, setBriefFresh] = useState(false) // phones: dot on the Brief tab when a section fills in
 
   // Collapsed dock: slides up once the hero scrolls away, hides while the panel is open.
   useLayoutEffect(() => {
@@ -66,7 +71,6 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
     return () => document.removeEventListener('keydown', esc)
   }, [open, inline])
 
-  const desktop = () => window.matchMedia('(min-width: 1024px)').matches
   const asked = msgs.filter((m) => m.role === 'user').length
   const reply = (msg: Msg, toPanel = false) => {
     setThinking(true)
@@ -77,11 +81,14 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
     }, reduced ? 0 : 850)
   }
   const ask = (id: string, typed?: string) => {
-    // First question on desktop stays in the dock; the next one opens the side panel.
-    if (desktop() && asked === 0) setInline(true)
-    else { setInline(false); setOpen(true) }
+    // Any question (typed or a prompt) opens the side panel right away.
+    setInline(false)
+    setOpen(true)
     if (id === 'brief') {
       setBriefAnswers([])
+      setAddons([])
+      setCanvas(true)
+      setView('chat')
       setMsgs((m) => [...m, { role: 'user', text: typed ?? BRIEF_PROMPT }])
       reply({ role: 'choices', step: 0 })
       return
@@ -94,6 +101,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   const choose = (step: number, option: string) => {
     const answers = [...briefAnswers.slice(0, step), option]
     setBriefAnswers(answers)
+    if (view === 'chat') setBriefFresh(true)
     setMsgs((m) => [...m, { role: 'user', text: option }])
     if (step < BRIEF_STEPS.length - 1) reply({ role: 'choices', step: step + 1 })
     else reply({ role: 'build', answers }, true)
@@ -117,6 +125,8 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
   const last = msgs[msgs.length - 1]
   // From the second answer on, "Build a business case" leads the Ask next prompts, so the case is three steps away.
   const briefStarted = msgs.some((m) => m.role === 'choices')
+  // The canvas shows from the moment the case is asked for, before the first question lands.
+  const briefOn = briefStarted || canvas
   const nextFor = (a: Answer) => (asked >= 2 && !briefStarted ? ['brief', ...(a.next ?? []).filter((x) => x !== 'brief')].slice(0, 2) : a.next ?? [])
   const followUps = thinking || !last ? [] : last.role === 'ai' ? nextFor(last.answer) : last.role === 'share' ? ['switch', 'pricing'] : []
 
@@ -156,7 +166,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
           </div>
         ) : (
           m.role === 'build' ? (
-            <BuildStep key={i} answers={m.answers} active={i === msgs.length - 1 && !thinking} onConfirm={(added) => confirmBuild(m.answers, added)} />
+            <BuildStep key={i} answers={m.answers} active={i === msgs.length - 1 && !thinking} added={addons} onToggle={(o) => { setAddons((a) => (a.includes(o) ? a.filter((x) => x !== o) : [...a, o])); if (view === 'chat') setBriefFresh(true) }} onConfirm={(added) => confirmBuild(m.answers, added)} />
           ) : (
             <ShareStep key={i} answers={m.answers} onBook={onBook} />
           )
@@ -179,7 +189,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
           id={inPanel ? 'ai-q-panel' : 'ai-q'}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          onFocus={() => !inPanel && msgs.length > 0 && !inline && (desktop() ? setInline(true) : setOpen(true))}
+          onFocus={() => !inPanel && msgs.length > 0 && setOpen(true)}
           placeholder={inPanel ? 'Ask a follow-up' : here ? `Ask about ${here.topic}` : 'Ask how Envestnet fits your firm'}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
@@ -234,7 +244,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
             <div className="border-b">
               <div className="flex items-center gap-2 px-4 py-2.5">
                 <Sparkles className="size-4 text-accent" />
-                <p className="text-sm font-medium">Envestnet assistant</p>
+                <p className="text-sm font-medium whitespace-nowrap">Envestnet assistant</p>
                 <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
                 <span className="ml-auto flex items-center gap-1">
                   <button type="button" onClick={() => { setInline(false); setOpen(true) }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Open in panel</button>
@@ -247,7 +257,7 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
             </div>
           ) : (
             msgs.length > 0 && (
-              <button type="button" onClick={() => (desktop() ? setInline(true) : setOpen(true))} className="flex w-full items-center gap-2 border-b px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={() => setOpen(true)} className="flex w-full items-center gap-2 border-b px-4 py-2 text-left text-xs text-muted-foreground hover:text-foreground">
                 <Sparkles className="size-3.5 text-accent" /> Continue your conversation · {asked} {asked === 1 ? 'question' : 'questions'}
               </button>
             )
@@ -271,6 +281,18 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
         {msgs.length > 0 && <span className="absolute top-1 right-1 size-3 rounded-full border-2 border-card bg-accent" />}
       </button>
 
+      {/* Desktop: the business case document takes over the page area while the chat builds it */}
+      <div
+        aria-hidden={!(canvas && open)}
+        className={cn(
+          'fixed inset-y-0 left-0 right-[var(--chat-w)] z-[44] hidden lg:block',
+          !reduced && 'transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.65,0,0.2,1)]',
+          canvas && open ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
+        )}
+      >
+        {briefOn && <BriefCanvas answers={briefAnswers} added={addons} dial={dial} resolved={resolved} onClose={() => setCanvas(false)} />}
+      </div>
+
       {/* Conversation: right-hand panel on desktop, bottom sheet on phones */}
       <aside
         aria-label="Envestnet assistant"
@@ -286,18 +308,44 @@ export function AiDock({ visible, dial, onTour, onBook }: { visible: boolean; di
         <button type="button" aria-label="Close assistant" onClick={closePanel} className="mx-auto mt-2 h-1.5 w-12 shrink-0 rounded-full bg-foreground/20 lg:hidden" />
         <div className="flex shrink-0 items-center gap-2 border-b px-4 py-3">
           <Sparkles className="size-4 text-accent" />
-          <p className="text-sm font-medium">Envestnet assistant</p>
+          <p className="text-sm font-medium whitespace-nowrap">Envestnet assistant</p>
           <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
           <span className="ml-auto flex items-center gap-1">
-            <button type="button" onClick={() => { setMsgs([]); setInline(false) }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
+            {briefOn && (
+              <button type="button" onClick={() => setCanvas((c) => !c)} aria-label={canvas ? 'Hide business case' : 'Show business case'} title={canvas ? 'Hide business case' : 'Show business case'} className={cn('hidden size-7 place-items-center rounded-md hover:text-foreground lg:grid', canvas ? 'text-accent' : 'text-muted-foreground')}>{canvas ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}</button>
+            )}
+            <button type="button" onClick={() => { setMsgs([]); setInline(false); setBriefAnswers([]); setAddons([]); setCanvas(false); setView('chat') }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
             <button type="button" aria-label="Close assistant" onClick={closePanel} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
           </span>
         </div>
-        <div ref={scroller} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" aria-live="polite">
+        {/* Phones: once a business case starts, the sheet switches between the chat and the document */}
+        {briefOn && (
+          <div className="flex shrink-0 gap-1 border-b p-2 lg:hidden" role="tablist" aria-label="Assistant view">
+            {(['chat', 'brief'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => { setView(v); if (v === 'brief') setBriefFresh(false) }}
+                className={cn('relative flex-1 rounded-md py-1.5 text-sm transition-colors', view === v ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
+              >
+                {v === 'chat' ? 'Chat' : 'Business case'}
+                {v === 'brief' && briefFresh && view === 'chat' && <span className="absolute top-1.5 right-3 size-2 rounded-full bg-accent" aria-label="Updated" />}
+              </button>
+            ))}
+          </div>
+        )}
+        {briefOn && view === 'brief' && (
+          <div className="flex min-h-0 flex-1 flex-col lg:hidden">
+            <BriefCanvas answers={briefAnswers} added={addons} dial={dial} resolved={resolved} embedded />
+          </div>
+        )}
+        <div ref={scroller} className={cn('flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4', briefOn && view === 'brief' && 'max-lg:hidden')} aria-live="polite">
           {msgs.length === 0 && <p className="text-sm text-muted-foreground">Ask how Envestnet fits your firm, or pick a question below.</p>}
           {open && thread}
         </div>
-        <div className="shrink-0 border-t">{composer(true)}</div>
+        <div className={cn('shrink-0 border-t', briefOn && view === 'brief' && 'max-lg:hidden')}>{composer(true)}</div>
       </aside>
     </>
   )
@@ -343,10 +391,9 @@ function AiMessage({ answer, animate, onTour, onBook }: { answer: Answer; animat
 }
 
 // Step 1 after the questions: the brief is put together behind the scenes; the visitor picks what to add.
-function BuildStep({ answers, active, onConfirm }: { answers: string[]; active: boolean; onConfirm: (added: string[]) => void }) {
+function BuildStep({ answers, active, added, onToggle, onConfirm }: { answers: string[]; active: boolean; added: string[]; onToggle: (o: string) => void; onConfirm: (added: string[]) => void }) {
   const options = BRIEF_ADDONS
-  const [added, setAdded] = useState<string[]>([])
-  const toggle = (o: string) => setAdded((a) => (a.includes(o) ? a.filter((x) => x !== o) : [...a, o]))
+  const toggle = onToggle
   return (
     <div className="flex max-w-[94%] shrink-0 flex-col gap-3 self-start">
       <p className="text-sm leading-relaxed">

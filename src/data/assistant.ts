@@ -255,19 +255,19 @@ export interface Brief {
   sources: { label: string; url: string }[]
 }
 
-const FIRM_FIT: Record<string, string> = {
+export const FIRM_FIT: Record<string, string> = {
   'RIA under $1B': 'Tamarac is built for RIAs, including emerging firms that want to scale without adding operational complexity.',
   'RIA $1B+': 'Nearly 40% of $1B+ RIAs work with Envestnet (as of Dec 31, 2024), and Tamarac supports institutional-grade investment processes.',
   'Broker-dealer or enterprise': 'Envestnet serves more than a third of all advisors and $8 trillion in platform assets, including enterprise firms such as Osaic.',
 }
 
-const STACK_FIT: Record<string, string> = {
+export const STACK_FIT: Record<string, string> = {
   'A mix of vendors': 'Keep the tools that work: keep your CRM, connect custodians and partners, and add Envestnet pieces one at a time.',
   'One platform we want to replace': 'Envestnet’s stated approach is no forced migration, so a switch can be phased rather than all at once.',
   'Mostly spreadsheets and custodian tools': 'The biggest gains are usually in rebalancing at scale and client reporting, where manual work is heaviest.',
 }
 
-const PRIORITY_FIT: Record<string, { need: string; how: string }[]> = {
+export const PRIORITY_FIT: Record<string, { need: string; how: string }[]> = {
   'Give advisors time back': [
     { need: 'Faster client reporting', how: 'Tamarac Report Studio: drag-and-drop reports, delivered as interactive or PDF; AI-drafted client briefs in beta.' },
     { need: 'No re-keying', how: 'MoneyGuide plan data (goals, risk, net worth, held-away) flows into Tamarac proposals and IPS documentation.' },
@@ -340,3 +340,6 @@ export const SECTION_PROMPTS: Record<string, { topic: string; ids: string[] }> =
   insights: { topic: 'the latest research', ids: ['research', 'brief', 'fit'] },
   faq: { topic: 'common questions', ids: ['pricing', 'crm', 'switch'] },
 }
+
+// Parts of the brief that don't depend on the answers (switching plan, stakeholder points, sources, demo questions).
+export const BRIEF_BASE = buildBrief([BRIEF_STEPS[0].options[0], BRIEF_STEPS[1].options[0], BRIEF_STEPS[2].options[0]], [])
