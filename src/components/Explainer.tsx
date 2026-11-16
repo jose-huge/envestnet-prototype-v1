@@ -101,10 +101,10 @@ export function Explainer({ reduced }: { reduced: boolean }) {
               />
             ))}
           </svg>
-          <Card box="left-[5%] top-[5%] w-[56%]" kicker="Plan · MoneyGuide" title="Plan on track" meta="87% probability of success" ring />
-          <Card box="left-[39%] top-[27%] w-[56%]" kicker="Invest · Tamarac" title="Model rebalanced in one pass" meta="Losses harvested · ready to trade" />
-          <Card box="left-[5%] top-[49%] w-[56%]" kicker="Report · Portal" title="Q3 report shared" meta="Interactive report in the client portal" />
-          <Card box="left-[39%] top-[72%] w-[56%]" kicker="Hand off · Run the firm" title="Managed, with one view" meta="CRM and custodian connected" />
+          <Card box="left-[4%] top-[5%] w-[78%] sm:left-[5%] sm:w-[56%]" kicker="Plan · MoneyGuide" title="Plan on track" meta="87% probability of success" ring />
+          <Card box="left-[18%] top-[27%] w-[78%] sm:left-[39%] sm:w-[56%]" kicker="Invest · Tamarac" title="Model rebalanced in one pass" meta="Losses harvested · ready to trade" />
+          <Card box="left-[4%] top-[49%] w-[78%] sm:left-[5%] sm:w-[56%]" kicker="Report · Portal" title="Q3 report shared" meta="Interactive report in the client portal" />
+          <Card box="left-[18%] top-[72%] w-[78%] sm:left-[39%] sm:w-[56%]" kicker="Hand off · Run the firm" title="Managed, with one view" meta="CRM and custodian connected" />
         </div>
       </div>
     </section>

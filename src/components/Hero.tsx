@@ -75,23 +75,23 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
       <div id="dial" className="relative mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-10 sm:px-6">
         <div
           ref={panel}
-          className="grid gap-6 rounded-2xl border border-border bg-card/80 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
+          className="grid gap-4 rounded-2xl border border-border bg-card/80 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
         >
           <div className="min-w-0">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">How much do you want to run yourself?</p>
-            <p className="mt-2 font-display text-2xl font-semibold" data-swap key={stop.key}>
+            <p className="hidden font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:block">How much do you want to run yourself?</p>
+            <p className="font-display text-xl font-semibold sm:mt-2 sm:text-2xl" data-swap key={stop.key}>
               {stop.label}
             </p>
           </div>
           <div className="min-w-0">
             <StopSlider dial={dial} setDial={setDial} />
-            <div className="mt-2 flex justify-between font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
+            <div className="mt-2 hidden justify-between font-mono text-[10px] tracking-wide text-muted-foreground uppercase sm:flex">
               <span>I do it all</span>
               <span>Handle it for me</span>
             </div>
           </div>
           <div className="min-w-0">
-            <RoleToggle dial={dial} setDial={setDial} />
+            <RoleToggle dial={dial} setDial={setDial} className="max-sm:[&_button]:h-8 max-sm:[&_button]:text-sm" />
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
+import { INSIGHTS, TOUR_READS } from '@/data/content'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
 
@@ -75,14 +76,16 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
         <ol className="mt-14 grid gap-4 lg:grid-cols-5">
           {activeNodes.map((n, i) => (
             <li key={`${resolved.url}-${n.key}`} data-swap className={cn('min-w-0', spanFor(i, activeNodes.length).cls)}>
+              {/* Card = tour (primary, most of the card) + one related read along the bottom (secondary). */}
+              <div className="grain grain-light relative flex h-full flex-col overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] transition-all hover:border-accent/50 hover:shadow-lg">
               <button
                 type="button"
                 onClick={() => onTour(n.tour)}
                 aria-label={`${n.title}: ${n.tourTitle}. Watch the tour.`}
-                className="group grain grain-light relative block h-auto w-full lg:h-[26rem] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] p-7 text-left transition-all hover:border-accent/50 hover:shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                className="group relative block h-auto w-full overflow-hidden p-5 text-left sm:p-7 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none focus-visible:ring-inset lg:h-[26rem]"
               >
                 <span className="relative block lg:h-full">
-                <span className="flex items-start justify-between gap-4">
+                <span className="flex items-center justify-between gap-4">
                   <span className="block min-w-0">
                     {/* Product lockup: makes it obvious which Envestnet product each step is */}
                     <span className="flex flex-wrap items-center gap-2.5">
@@ -95,26 +98,58 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
                           )}
                         </span>
                       </span>
-                      <span className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">Step {String(i + 1).padStart(2, '0')}</span>
+                      <span className="hidden font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:inline">Step {String(i + 1).padStart(2, '0')}</span>
                       {resolved.inUse.includes(n.key) && <span className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">In use at your firm</span>}
                     </span>
-                    <span className="mt-3 block max-w-md font-display text-2xl leading-snug">
-                      <span className="font-semibold text-foreground">{n.title}</span>{' '}
-                      <span className="text-muted-foreground">{n.line}</span>
-                    </span>
                   </span>
-                  <span className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-accent/40 px-4 text-sm font-medium text-accent transition-colors group-hover:bg-foreground group-hover:text-background">
+                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-accent/40 px-3.5 text-sm sm:h-10 sm:px-4 font-medium text-accent transition-colors group-hover:bg-foreground group-hover:text-background">
                     Tour <ArrowRight className="size-4" />
                   </span>
+                </span>
+                {/* Phones: the step number moves here so the lockup + Tour row stays on one line */}
+                <span className="mt-4 block font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:hidden">Step {String(i + 1).padStart(2, '0')}</span>
+                {/* Title sits under the lockup + Tour row, so it can use the full card width */}
+                <span className="mt-1 block font-display text-2xl leading-snug sm:mt-3 lg:max-w-md">
+                  <span className="font-semibold text-foreground">{n.title}</span>{' '}
+                  <span className="text-muted-foreground">{n.line}</span>
                 </span>
                 <NodeVisual node={n.key} wide={spanFor(i, activeNodes.length).wide} />
                 </span>
               </button>
+              <GoDeeper node={n.key} tour={n.tour} />
+              </div>
             </li>
           ))}
         </ol>
       </div>
     </section>
+  )
+}
+
+// The same read the tour ends on ("Go deeper"), so the card and the tour point to one article.
+// Strategy build shares its tour with Models & UMA, so it gets its own read to avoid a duplicate in the Build flow.
+const STANDARDIZE = INSIGHTS.find((x) => x.title.startsWith('What firms should standardize'))!
+function GoDeeper({ node, tour }: { node: NodeKey; tour: TourKey }) {
+  const read = node === 'strategy' ? { type: STANDARDIZE.type, title: STANDARDIZE.title, url: STANDARDIZE.url } : TOUR_READS[tour]
+  const insight = INSIGHTS.find((x) => x.url === read.url)
+  return (
+    <a
+      href={read.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group/read relative z-[1] mt-auto flex items-center gap-3 border-t border-accent/15 bg-white/55 px-5 py-4 sm:gap-4 sm:px-7 transition-colors hover:bg-white/85"
+    >
+      {insight ? (
+        <img src={insight.img} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />
+      ) : (
+        <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent"><BookOpen className="size-5" /></span>
+      )}
+      <span className="min-w-0 flex-1">
+        <span className="block font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">Go deeper · {read.type}{insight?.date && <span className="hidden sm:inline"> · {insight.date}</span>}</span>
+        <span className="mt-0.5 block text-[15px] leading-snug font-medium text-foreground group-hover/read:text-accent">{read.title}</span>
+      </span>
+      <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover/read:text-accent" />
+    </a>
   )
 }
 

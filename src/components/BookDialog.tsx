@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CalendarCheck2, CalendarClock, Check, MessageSquare, Play, Send } from 'lucide-react'
+import { CalendarCheck2, CalendarClock, Check, ChevronDown, MessageSquare, Play, Send } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import type { DialState, Resolved, TourKey } from '@/data/dial'
 import { cn } from '@/lib/utils'
 
+const DEMO_FOR = ['RIA advisor', 'Firm leader', 'Broker-dealer home office', 'Asset manager', 'Bank or trust']
 const SLOTS = ['Thu 10:00', 'Thu 10:30', 'Thu 2:15', 'Fri 9:00', 'Fri 11:45', 'Mon 1:30']
 type Mode = 'book' | 'chat'
 
@@ -103,11 +104,21 @@ export function BookDialog({ open, onOpenChange, dial, resolved, onTour }: Props
                     ))}
                   </div>
                 </div>
-                <form className="grid gap-3 sm:grid-cols-3" onSubmit={(e) => { e.preventDefault(); if (slot) setSent(true) }}>
+                <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); if (slot) setSent(true) }}>
                   <div className="grid gap-1.5"><Label htmlFor="bk-name">Name</Label><Input id="bk-name" autoComplete="name" required /></div>
                   <div className="grid gap-1.5"><Label htmlFor="bk-email">Work email</Label><Input id="bk-email" type="email" autoComplete="email" required /></div>
                   <div className="grid gap-1.5"><Label htmlFor="bk-firm">Firm</Label><Input id="bk-firm" autoComplete="organization" required /></div>
-                  <Button type="submit" variant="accent" size="lg" className="sm:col-span-3" disabled={!slot}>
+                  {/* Optional: tailors who joins the demo. Preselected from the Dial. */}
+                  <div className="grid gap-1.5">
+                    <Label htmlFor="bk-for">Demo for <span className="font-normal text-muted-foreground">(optional)</span></Label>
+                    <div className="relative">
+                      <select id="bk-for" key={String(open)} defaultValue={dial.role === 'leader' ? 'Firm leader' : 'RIA advisor'} className="h-9 w-full appearance-none rounded-md border border-input bg-transparent pr-9 pl-3 text-sm">
+                        {DEMO_FOR.map((x) => <option key={x} value={x} className="bg-card">{x}</option>)}
+                      </select>
+                      <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    </div>
+                  </div>
+                  <Button type="submit" variant="accent" size="lg" className="sm:col-span-2" disabled={!slot}>
                     {slot ? `Confirm ${slot}` : 'Pick a time to confirm'}
                   </Button>
                 </form>

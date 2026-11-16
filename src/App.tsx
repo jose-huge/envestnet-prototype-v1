@@ -8,7 +8,6 @@ import { AiDock } from '@/components/AiDock'
 import { TourDialog } from '@/components/tours/TourDialog'
 import { BookDialog } from '@/components/BookDialog'
 import { Explainer } from '@/components/Explainer'
-import { Latest } from '@/components/Latest'
 import { NinetyDays } from '@/components/NinetyDays'
 import { Stories } from '@/components/Stories'
 import { NextStep } from '@/components/NextStep'
@@ -82,7 +81,6 @@ export default function App() {
       <main>
         <Hero dial={dial} resolved={resolved} setDial={setDial} reduced={reduced} onPanelVisible={(v) => setDockVisible(!v)} />
         <ForYou dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
-        <Latest dial={dial} reduced={reduced} />
         <Explainer reduced={reduced} />
         <NinetyDays reduced={reduced} />
         <Stories dial={dial} reduced={reduced} />

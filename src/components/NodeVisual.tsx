@@ -231,7 +231,7 @@ export function NodeVisual({ node, wide = false }: { node: NodeKey; wide?: boole
   const V = VISUALS[node]
   const S = SECONDARY[node]
   return (
-    <div aria-hidden className="pointer-events-none relative -mx-7 mt-6 -mb-7 flex h-64 items-start justify-center gap-5 overflow-hidden px-6 pt-6 [mask-image:linear-gradient(to_bottom,black_60%,transparent)] lg:absolute lg:inset-x-0 lg:top-36 lg:-bottom-7 lg:mt-0 lg:mb-0 lg:h-auto">
+    <div aria-hidden className="pointer-events-none relative -mx-5 mt-6 -mb-5 flex sm:-mx-7 sm:-mb-7 h-64 items-start justify-center gap-5 overflow-hidden px-6 pt-6 [mask-image:linear-gradient(to_bottom,black_60%,transparent)] lg:absolute lg:inset-x-0 lg:top-36 lg:-bottom-7 lg:mt-0 lg:mb-0 lg:h-auto">
       <V />
       {wide && (
         <div className="mt-10 hidden lg:block">
