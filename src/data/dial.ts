@@ -61,6 +61,7 @@ export interface StopVariant {
   source: 'envestnet' | 'hypothesis'
   slug: string
   eyebrow: string
+  hero: string // the page H1; repeats the stop's own word so the headline answers the Dial
   headline: string
   sub: string
   active: NodeKey[]
@@ -81,6 +82,7 @@ export const STOPS: StopVariant[] = [
     source: 'hypothesis',
     slug: 'strategists',
     eyebrow: 'For advisors who build investment strategies',
+    hero: 'Everything your practice builds on, connected.',
     headline: 'Build it once. Run it across every account.',
     sub: 'Model management, UMA and tax overlay at scale, connected to trading and reporting.',
     active: ['strategy', 'uma', 'trading', 'reporting'],
@@ -98,6 +100,7 @@ export const STOPS: StopVariant[] = [
     source: 'envestnet',
     slug: 'portfolio-managers',
     eyebrow: 'For advisors who run the portfolios',
+    hero: 'Everything your practice runs on, connected.',
     headline: 'Rebalance every account before lunch.',
     sub: 'Trading, rebalancing and reporting in one place, connected to the plan.',
     active: ['trading', 'reporting', 'planning', 'integrations'],
@@ -115,6 +118,7 @@ export const STOPS: StopVariant[] = [
     source: 'hypothesis',
     slug: 'hybrid-practices',
     eyebrow: 'For advisors who run some accounts and hand off others',
+    hero: 'Mix self-managed and managed, connected.',
     headline: 'Run what you want. Hand off the rest.',
     sub: 'Self-managed and managed accounts on one connected platform, with one view of every client.',
     active: ['trading', 'uma', 'managed', 'reporting'],
@@ -132,6 +136,7 @@ export const STOPS: StopVariant[] = [
     source: 'hypothesis',
     slug: 'hand-it-off',
     eyebrow: 'For advisors who want the investing handled',
+    hero: 'Hand off the investing, stay connected.',
     headline: 'Hand off the investing. Keep the relationship.',
     sub: 'Managed solutions and models, connected to your plans and reports, so your time goes to clients.',
     active: ['managed', 'uma', 'planning', 'reporting'],

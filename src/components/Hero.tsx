@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
-
-// three.js is ~1MB; load it after the first paint so the headline and Dial show immediately.
-const Constellation = lazy(() => import('@/components/Constellation').then((m) => ({ default: m.Constellation })))
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { RoleToggle, StopSlider } from '@/components/DialControls'
+import { HeroGraphic, HeroGraphicMini } from '@/components/HeroGraphic'
+import { IS_SHOWCASE } from '@/lib/showcase'
 import { STOPS, type DialState, type Resolved } from '@/data/dial'
 import { gsap } from '@/lib/motion'
 
@@ -17,13 +16,6 @@ interface Props {
 export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props) {
   const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const [showConstellation, setShowConstellation] = useState(() => typeof window === 'undefined' || window.matchMedia('(min-width: 768px)').matches)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)')
-    const on = () => setShowConstellation(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
   const stop = STOPS[dial.stop]
 
   // Entrance: headline lines rise in, then the Dial bar.
@@ -49,25 +41,28 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
       {/* Atmosphere under the canvas: layered colour fields, a faint fading grid, with the shared film grain on top, so black never reads flat. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06182a,#020f1c_55%,#020f1c)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.46_0.18_268/0.28),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
-      {/* The 3D constellation is desktop and tablet only; phones get the atmosphere without it (and skip loading three.js). */}
-      {showConstellation && (
-        <Suspense fallback={null}>
-          <Constellation resolved={resolved} reduced={reduced} />
-        </Suspense>
-      )}
-      {/* Legibility wash over the canvas, heavier on the text side */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 bg-[radial-gradient(110%_90%_at_0%_45%,color-mix(in_oklab,var(--background)_78%,transparent)_20%,transparent_65%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] max-sm:hidden [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pt-10 pb-8 sm:px-6">
+        {/* Wide desktop only: the platform as tiles, lit by the Dial. Smaller screens get the atmosphere alone. */}
+        <div data-hero-in className="absolute top-1/2 -right-8 z-10 hidden w-[clamp(26rem,46vw,46rem)] -translate-y-1/2 xl:block">
+          <HeroGraphic resolved={resolved} />
+        </div>
         <div className="max-w-2xl">
           <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold">
-            Everything your practice runs on, connected.
+            <span data-swap key={stop.key}>{stop.hero}</span>
           </h1>
-          <p data-hero-in className="mt-6 max-w-xl text-lg text-muted-foreground sm:text-xl">
+          <p data-hero-in className={`mt-6 max-w-xl text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>
             Planning, trading, reporting and managed solutions on one platform. Data moves from the plan to the portfolio to the client report without re-keying. Use all of it or just the piece you need.
           </p>
+          {/* Below wide desktop: just the pieces in use, in two quiet rows. */}
+          {/* In the Mobile presentation these live outside the phone, on the stage. */}
+          {!IS_SHOWCASE && (
+            <div data-hero-in className="mt-6 max-w-lg sm:mt-8 xl:hidden">
+              <HeroGraphicMini resolved={resolved} />
+            </div>
+          )}
         </div>
       </div>
 

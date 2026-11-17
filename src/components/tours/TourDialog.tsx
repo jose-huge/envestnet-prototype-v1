@@ -101,10 +101,7 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
 
             {/* Go deeper: appears when the tour finishes, one real read on the same topic */}
             {done && tour && (
-              <a
-                href={TOUR_READS[tour].url}
-                target="_blank"
-                rel="noopener noreferrer"
+              <div
                 className="group flex shrink-0 items-center gap-4 border-t bg-accent/[0.06] px-6 py-4 transition-colors hover:bg-accent/10 animate-in fade-in-0 slide-in-from-bottom-1 duration-500"
               >
                 <BookOpen className="size-5 shrink-0 text-accent" />
@@ -113,7 +110,7 @@ export function TourDialog({ tour, onOpenChange, onBook }: { tour: TourKey | nul
                   <span className="mt-0.5 block font-medium leading-snug group-hover:text-accent">{TOUR_READS[tour].title}</span>
                 </span>
                 <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-accent" />
-              </a>
+              </div>
             )}
           </>
         )}

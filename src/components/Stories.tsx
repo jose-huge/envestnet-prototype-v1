@@ -85,9 +85,9 @@ export function Stories({ reduced }: { dial: DialState; reduced: boolean }) {
                 <p className="absolute right-6 bottom-5 left-6 text-sm font-medium text-white/85">{s.fact}</p>
               </div>
               <p className="mt-5 font-display text-xl leading-snug font-medium text-balance">{s.outcome}</p>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1 font-medium text-accent underline-offset-4 hover:underline">
+              <span className="mt-4 inline-flex items-center gap-1 font-medium text-accent underline-offset-4 hover:underline">
                 Read {s.firm.endsWith('s') ? `${s.firm}’` : `${s.firm}’s`} story <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </a>
+              </span>
             </figure>
           ))}
         </div>

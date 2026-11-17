@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
 import { INSIGHTS, TOUR_READS } from '@/data/content'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
+import { IS_SHOWCASE } from '@/lib/showcase'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 }
 
 // Product names as Envestnet styles them ("Envestnet | Tamarac"). Vestmark is styled the same way, as part of Envestnet.
-const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string }> = {
+export const BRANDS: Record<NodeKey, { name: string; mark: string; standalone?: string }> = {
   planning: { name: 'MoneyGuide', mark: 'M' },
   trading: { name: 'Tamarac', mark: 'T' },
   reporting: { name: 'Tamarac', mark: 'T' },
@@ -39,7 +40,9 @@ function spanFor(i: number, count: number) {
 // They are not Flip-morphed: resized cards mid-morph overlapped and were unreadable.
 export function ForYou({ dial, resolved, setDial, onTour }: Props) {
   // The four steps this Dial answer runs through, numbered 1–4 on the cards.
-  const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
+  const flowNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
+  // In the Mobile presentation the phone shows only the first card; the rest fan out beside the phone.
+  const activeNodes = IS_SHOWCASE ? flowNodes.slice(0, 1) : flowNodes
 
   return (
     <section id="for-you" className="relative scroll-mt-20 px-4 pt-10 pb-24 sm:px-6">
@@ -133,10 +136,7 @@ function GoDeeper({ node, tour }: { node: NodeKey; tour: TourKey }) {
   const read = node === 'strategy' ? { type: STANDARDIZE.type, title: STANDARDIZE.title, url: STANDARDIZE.url } : TOUR_READS[tour]
   const insight = INSIGHTS.find((x) => x.url === read.url)
   return (
-    <a
-      href={read.url}
-      target="_blank"
-      rel="noopener noreferrer"
+    <div
       className="group/read relative z-[1] mt-auto flex items-center gap-3 border-t border-accent/15 bg-white/55 px-5 py-4 sm:gap-4 sm:px-7 transition-colors hover:bg-white/85"
     >
       {insight ? (
@@ -149,7 +149,7 @@ function GoDeeper({ node, tour }: { node: NodeKey; tour: TourKey }) {
         <span className="mt-0.5 block text-[15px] leading-snug font-medium text-foreground group-hover/read:text-accent">{read.title}</span>
       </span>
       <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover/read:text-accent" />
-    </a>
+    </div>
   )
 }
 

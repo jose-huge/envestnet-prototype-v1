@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { ChevronDown, Monitor, Smartphone, TriangleAlert } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { MobileShowcase } from '@/showcase/MobileShowcase'
 
 type View = 'desktop' | 'mobile'
 
-// Presentation shell. The prototype runs inside an iframe (src "?embed=1") so Desktop and Mobile are
-// real viewport widths: media queries, the phone menu and the 3D scene all respond as they would on a device.
+// Presentation shell. The prototype runs inside an iframe (src "?embed=1") so it gets real viewport widths: media queries,
+// the phone menu and the 3D scene all respond as they would on a device. Desktop shows it full size; Mobile is a staged
+// presentation (src/showcase) with the live phone pinned and cards fanning out of it as you scroll.
 // Open the prototype directly with ?embed=1 (or ?toolbar=0) to skip this shell.
 export function PrototypeFrame() {
   const [view, setView] = useState<View>('desktop')
@@ -56,13 +58,11 @@ export function PrototypeFrame() {
         </button>
       )}
 
-      <div className={cn('min-h-0 flex-1', view === 'mobile' && 'grid place-items-center overflow-auto bg-[radial-gradient(60%_80%_at_50%_0%,oklch(0.3_0.06_240/0.4),transparent_70%)] p-4')}>
+      <div className="min-h-0 flex-1">
         {view === 'desktop' ? (
           <iframe title="Envestnet homepage prototype" src={src} className="size-full border-0 bg-background" />
         ) : (
-          <div className="h-full max-h-[844px] w-[390px] max-w-full overflow-hidden rounded-[2rem] border-[6px] border-[#1c3347] bg-background shadow-2xl shadow-black/50">
-            <iframe title="Envestnet homepage prototype, mobile" src={src} className="size-full border-0 bg-background" />
-          </div>
+          <MobileShowcase src={`${src}&showcase=1`} />
         )}
       </div>
     </div>

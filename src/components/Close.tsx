@@ -89,19 +89,47 @@ function InsightsGallery({ dial }: { dial: DialState }) {
   // Phone slider: which card is in view drives the dots; a new Dial answer starts from the first card.
   const track = useRef<HTMLDivElement>(null)
   const [slide, setSlide] = useState(0)
+  const [edge, setEdge] = useState({ start: true, end: false })
+  const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + 16
   const onTrackScroll = () => {
     const el = track.current
-    const card = el?.firstElementChild as HTMLElement | null
-    if (el && card) setSlide(Math.round(el.scrollLeft / (card.offsetWidth + 16)))
+    if (!el || !step()) return
+    setSlide(Math.min(items.length - 1, Math.round(el.scrollLeft / step())))
+    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
   }
-  useEffect(() => { track.current?.scrollTo({ left: 0 }); setSlide(0) }, [items])
-  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent'
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); setSlide(0); setEdge({ start: true, end: false }) }, [items])
+  const slideTo = (i: number) => track.current?.scrollTo({ left: Math.max(0, i) * step(), behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
+  // Touch swipes natively. A mouse can't scroll a horizontal strip, so let it drag (the Mobile presentation is used with one).
+  const drag = useRef<{ x: number; left: number } | null>(null)
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = track.current
+    if (e.pointerType !== 'mouse' || !el) return
+    drag.current = { x: e.clientX, left: el.scrollLeft }
+    el.setPointerCapture(e.pointerId)
+    el.style.scrollSnapType = 'none'
+  }
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (d && track.current) track.current.scrollLeft = d.left - (e.clientX - d.x)
+  }
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = track.current
+    if (!drag.current || !el) return
+    drag.current = null
+    el.releasePointerCapture?.(e.pointerId)
+    el.style.scrollSnapType = '' // snaps back to the nearest card
+  }
+  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:pointer-events-none disabled:opacity-40'
 
   return (
     <div className="mt-20">
       <div className="flex items-end justify-between gap-4">
         <div data-reveal>
           <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">The latest from Envestnet</h2>
+        </div>
+        <div data-reveal className="flex gap-2 md:hidden" role="group" aria-label="Scroll insights">
+          <button type="button" aria-label="Previous insights" disabled={edge.start} onClick={() => slideTo(slide - 1)} className={arrow}><ArrowLeft className="size-4" /></button>
+          <button type="button" aria-label="Next insights" disabled={edge.end} onClick={() => slideTo(slide + 1)} className={arrow}><ArrowRight className="size-4" /></button>
         </div>
         <div data-reveal className="hidden gap-2 md:flex" role="group" aria-label="Browse insights">
           <button type="button" aria-label="Previous insight" onClick={() => go(-1)} className={arrow}><ArrowLeft className="size-4" /></button>
@@ -114,25 +142,32 @@ function InsightsGallery({ dial }: { dial: DialState }) {
         <div
           ref={track}
           onScroll={onTrackScroll}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
           role="region"
           aria-roledescription="carousel"
           aria-label="The latest from Envestnet"
-          className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-6 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 select-none active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((x) => (
-            <a key={x.title} href={x.url} target="_blank" rel="noopener noreferrer" className="group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-card">
-              <img src={x.img} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+            // Not a link: the prototype never sends the visitor to the real articles.
+            <div key={x.title} className="group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-card">
+              <img src={x.img} alt="" loading="lazy" draggable={false} className="aspect-[4/3] w-full object-cover" />
               <span className="flex flex-1 flex-col p-5">
                 <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">{[x.type, x.date].filter(Boolean).join(' · ')}</span>
                 <span className="mt-2 font-display text-xl leading-snug font-semibold text-balance">{x.title}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-accent">{CTA[x.type]} <ChevronRight className="size-4" /></span>
               </span>
-            </a>
+            </div>
           ))}
         </div>
-        <div className="mt-4 flex justify-center gap-1.5" aria-hidden>
+        <div className="mt-3 flex justify-center">
           {items.map((x, i) => (
-            <span key={x.title} className={cn('h-1.5 rounded-full transition-all duration-300', i === slide ? 'w-5 bg-accent' : 'w-1.5 bg-foreground/20')} />
+            <button key={x.title} type="button" aria-label={`Show: ${x.title}`} aria-current={i === slide} onClick={() => slideTo(i)} className="grid h-6 w-5 place-items-center">
+              <span className={cn('h-1.5 rounded-full transition-all duration-300', i === slide ? 'w-5 bg-accent' : 'w-1.5 bg-foreground/20')} />
+            </button>
           ))}
         </div>
       </div>
@@ -175,8 +210,9 @@ function InsightsGallery({ dial }: { dial: DialState }) {
           <span className="font-medium text-foreground">{item.lead}</span> <span className="text-muted-foreground">{item.desc}</span>
           <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{[item.date, item.read, item.author].filter(Boolean).join(' · ')}</span>
         </p>
-        <Button variant="outline" size="lg" className="shrink-0" asChild>
-          <a href={item.url} target="_blank" rel="noopener noreferrer">{CTA[item.type]} <ChevronRight /></a>
+        {/* Not a link: the prototype never sends the visitor to the real articles. */}
+        <Button variant="outline" size="lg" className="shrink-0 cursor-default" aria-disabled="true" onClick={(e) => e.preventDefault()}>
+          {CTA[item.type]} <ChevronRight />
         </Button>
       </div>
     </div>

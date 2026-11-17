@@ -150,7 +150,7 @@ export function BriefCanvas({ answers, added, dial, resolved, onClose, embedded 
                 <p className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">{STORY.firm} · {STORY.place}</p>
                 <p className="mt-2 font-display text-lg leading-snug font-medium">{STORY.outcome}</p>
                 <p className="mt-2 text-sm text-muted-foreground">{STORY.fact}</p>
-                <a href={STORY.url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">Read the story <ArrowUpRight className="size-3.5" /></a>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">Read the story <ArrowUpRight className="size-3.5" /></span>
               </div>
             </Section>
           )}
@@ -185,7 +185,7 @@ export function BriefCanvas({ answers, added, dial, resolved, onClose, embedded 
           <footer className="mt-8 border-t pt-4 text-xs text-muted-foreground">
             Sources:{' '}
             {BRIEF_BASE.sources.map((s, i) => (
-              <span key={s.url}>{i > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-accent">{s.label}</a></span>
+              <span key={s.url}>{i > 0 && ' · '}<span className="underline underline-offset-2 hover:text-accent">{s.label}</span></span>
             ))}
           </footer>
         </article>

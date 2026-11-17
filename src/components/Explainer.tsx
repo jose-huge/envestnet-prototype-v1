@@ -58,7 +58,7 @@ export function Explainer({ reduced }: { reduced: boolean }) {
                 <dt className="order-2 text-sm leading-snug">{s.label}</dt>
                 <p className="order-3 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
                   {s.url ? (
-                    <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent">{s.meta}</a>
+                    <span className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent">{s.meta}</span>
                   ) : (
                     s.meta
                   )}

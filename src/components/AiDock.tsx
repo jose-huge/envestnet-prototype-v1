@@ -382,9 +382,9 @@ function AiMessage({ answer, animate, onTour, onBook }: { answer: Answer; animat
 
       </div>
       {answer.source && done && (
-        <a href={answer.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
+        <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground underline-offset-4 hover:text-accent hover:underline">
           Source: {answer.source.label} <ArrowUpRight className="size-3 shrink-0" />
-        </a>
+        </span>
       )}
     </div>
   )

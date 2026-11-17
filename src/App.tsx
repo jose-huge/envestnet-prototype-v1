@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { resolve, type DialState, type TourKey } from '@/data/dial'
 import { Flip, gsap, usePrefersReducedMotion } from '@/lib/motion'
 import { SiteHeader } from '@/components/SiteHeader'
@@ -74,6 +74,28 @@ export default function App() {
       { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: 'power3.out', stagger: 0.04, clearProps: 'filter' },
     )
   }, [dial])
+
+  // Mobile presentation (?showcase=1): this page runs live inside a phone on the parent's stage and scrolls and
+  // clicks as normal. The stage mirrors the Dial and can drive it (and open tours) through this small bridge.
+  const showcase = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('showcase')
+  useEffect(() => {
+    if (!showcase) return
+    // A phone has no visible scrollbar; hiding it keeps the page the same width as a real device.
+    const style = document.createElement('style')
+    style.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'
+    document.head.appendChild(style)
+    return () => style.remove()
+  }, [showcase])
+  useEffect(() => {
+    if (!showcase) return
+    ;(window as unknown as { __showcase: unknown }).__showcase = {
+      setDial,
+      openTour: setTour,
+      openBook: () => setBookOpen(true),
+      getDial: () => dialRef.current,
+    }
+    if (window.parent !== window) window.parent.postMessage({ type: 'showcase:dial', dial }, window.location.origin)
+  }, [showcase, dial, setDial])
 
   return (
     <div className="relative min-h-svh overflow-x-clip">
