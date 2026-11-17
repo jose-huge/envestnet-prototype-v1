@@ -94,8 +94,7 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
             Log in
           </Button>
           <Button variant="accent" size="sm" onClick={onBook} aria-label={`Schedule a demo (${resolved.tick})`}>
-            <span className="hidden sm:inline">Schedule a demo</span>
-            <span className="sm:hidden">Demo</span>
+            Schedule a demo
           </Button>
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)}>
             {menuOpen ? <X /> : <Menu />}

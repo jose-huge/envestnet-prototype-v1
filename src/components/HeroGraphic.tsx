@@ -120,8 +120,8 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
   )
 }
 
-// Phones and tablets: every piece of the platform as a tile. The ones this Dial answer uses sit on top, lit, in two rows; the rest
-// wait underneath, faded back. Move the Dial and the tiles reorganise, gliding into their new places (GSAP Flip), so the pieces
+// Phones and tablets: every piece of the platform as a tile, always a 2×4 grid of equal tiles. The ones this Dial answer uses sit
+// first, lit; the rest follow, faded back. Move the Dial and the tiles reorganise, gliding into their new places (GSAP Flip), so the pieces
 // you now need rise to the top. `compact` tightens them to fit the phone's hero in the Mobile presentation.
 export function HeroGraphicMini({ resolved, className, compact = false }: { resolved: Resolved; className?: string; compact?: boolean }) {
   const inUse = new Set<NodeKey>(resolved.inUse)
@@ -142,37 +142,25 @@ export function HeroGraphicMini({ resolved, className, compact = false }: { reso
     Flip.from(st, { duration: 0.65, ease: 'power2.inOut' })
   }, [sig])
 
-  // Rows always fill. Lit: 4 → 2+2, 5 → 3+2, 6 → 3+3 (three-across tiles stack the icon over the name). Faded: two across, or three
-  // when there are three, or one full row.
-  const span = (k: NodeKey) => {
-    const i = on.indexOf(k)
-    if (i >= 0) return on.length === 6 || (on.length === 5 && i < 3) ? 'col-span-2' : 'col-span-3'
-    return off.length === 3 ? 'col-span-2' : off.length === 1 ? 'col-span-6' : 'col-span-3'
-  }
-
   return (
-    <ol ref={list} className={cn('grid grid-cols-6', compact ? 'gap-1.5' : 'gap-2', className)} aria-label="The platform, with the pieces this answer uses first">
+    <ol ref={list} className={cn('grid grid-cols-2', compact ? 'gap-1.5' : 'gap-2', className)} aria-label="The platform, with the pieces this answer uses first">
       {[...on, ...off].map((key) => {
         const n = NODES.find((x) => x.key === key)!
         const Icon = ICONS[key]
         const lit = on.includes(key)
-        const stacked = span(key) === 'col-span-2'
         return (
           <li
             key={key}
             data-tile={key}
             aria-label={`${n.title}${lit ? ', used in this answer' : ''}`}
             className={cn(
-              'relative flex rounded-xl border transition-[background-color,border-color,color,opacity,box-shadow] duration-500',
-              span(key),
-              lit
-                ? cn('border-white/60 bg-white/[0.12] text-white shadow-[0_0_0_2px_rgba(255,255,255,0.08)]', compact ? 'min-h-[3rem]' : 'min-h-[3.75rem]')
-                : cn('border-white/[0.08] bg-white/[0.03] text-white/45', compact ? 'min-h-[2.25rem]' : 'min-h-[2.75rem]'),
-              stacked ? 'flex-col items-center justify-center gap-1 px-2 py-2 text-center' : cn('items-center gap-2.5 px-3', lit ? (compact ? 'py-2' : 'py-2.5') : 'py-1.5'),
+              'relative col-span-1 flex items-center gap-2.5 rounded-xl border px-3 transition-[background-color,border-color,color,opacity,box-shadow] duration-500',
+              compact ? 'h-11 py-1.5' : 'h-[3.25rem] py-2', // fixed height: a two-line name never grows its row
+              lit ? 'border-white/60 bg-white/[0.12] text-white shadow-[0_0_0_2px_rgba(255,255,255,0.08)]' : 'border-white/[0.08] bg-white/[0.03] text-white/45',
             )}
           >
-            <Icon className={cn('shrink-0', lit ? 'text-[oklch(0.88_0.015_250)]' : 'text-white/35', compact || !lit ? 'size-4' : 'size-5')} strokeWidth={1.5} />
-            <span className={cn('leading-tight font-medium text-balance', lit && !stacked && !compact ? 'text-sm' : 'text-xs')}>{n.title}</span>
+            <Icon className={cn('shrink-0 transition-colors duration-500', lit ? 'text-[oklch(0.88_0.015_250)]' : 'text-white/35', compact ? 'size-4' : 'size-5')} strokeWidth={1.5} />
+            <span className={cn('leading-tight font-medium text-balance', compact ? 'text-xs' : 'text-sm')}>{n.title}</span>
             {inUse.has(key) && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
           </li>
         )
