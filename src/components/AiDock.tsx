@@ -211,7 +211,7 @@ export function AiDock({ visible, autoMinimize = false, dial, resolved, onTour, 
       </form>
       <div className={cn('mt-2.5 flex gap-2', inPanel ? 'flex-col' : 'items-center')}>
         {inPanel && (
-          <span className="shrink-0 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{followUps.length ? 'Ask next' : 'Suggested'}</span>
+          <span className="shrink-0 font-mono text-sm tracking-wide text-muted-foreground uppercase">{followUps.length ? 'Ask next' : 'Suggested'}</span>
         )}
         <div className={cn('flex min-w-0 gap-2', inPanel ? 'flex-wrap' : 'overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden')}>
           {((inPanel || inline) && followUps.length ? followUps : suggestions).map((id) => (

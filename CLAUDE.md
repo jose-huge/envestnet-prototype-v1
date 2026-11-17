@@ -9,7 +9,7 @@ Vite + React 19 + TypeScript, Tailwind v4, shadcn/ui (hand-written in `src/compo
 Headline: "Everything your practice runs on, connected." The Dial (control slider: Build / Run / Mix / Hand off, plus advisor/firm-leader toggle) rebuilds the page live. Personalization is self-declared only (no CRM data in MVP). Existing-client mode (`dial.client`: products in use, cross-sell copy) has no on-page control: in production it switches on when the visitor is logged in. In the prototype, preview it with `window.__PREVIEW = { client: true }`.
 
 ## Page order (src/App.tsx)
-Hero + Dial (dark, a 2D tile graphic that lights with the Dial: full grid on wide desktop, two rows on phones and tablets) → ForYou ("For [advisors ▾] who [run the portfolios ▾]" + four numbered product cards, each with a tour and a "Go deeper" read) → Explainer (what Envestnet is + stats) → First 90 days → Firms like yours (RIA stories) → Next step (dark, one Schedule a demo action) → Close (promo, insights gallery, subscribe) → FAQ → Footer (dark). The AI assistant (AiDock) floats on top; building a business case opens BriefCanvas beside the chat.
+Hero + Dial (dark, a 2D tile graphic that lights with the Dial: full grid on wide desktop, two rows on phones and tablets) → ForYou ("For [advisors ▾] who [run the portfolios ▾]" + four numbered product cards, each with a tour and an "Insights for your practice" read) → Explainer (what Envestnet is + stats) → First 90 days → Firms like yours (RIA stories) → Next step (dark, one Schedule a demo action) → Close (promo, insights gallery, subscribe) → FAQ → Footer (dark). The AI assistant (AiDock) floats on top; building a business case opens BriefCanvas beside the chat.
 
 ## Where things live
 - All Dial copy, nodes, edges: `src/data/dial.ts`

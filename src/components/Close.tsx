@@ -107,7 +107,7 @@ function InsightsGallery({ dial }: { dial: DialState }) {
             <div key={x.title} className="group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border bg-card">
               <img src={x.img} alt="" loading="lazy" draggable={false} className="aspect-[4/3] w-full object-cover" />
               <span className="flex flex-1 flex-col p-5">
-                <span className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">{[x.type, x.date].filter(Boolean).join(' · ')}</span>
+                <span className="font-mono text-sm tracking-[0.06em] text-muted-foreground uppercase">{[x.type, x.date].filter(Boolean).join(' · ')}</span>
                 <span className="mt-2 font-display text-xl leading-snug font-semibold text-balance">{x.title}</span>
                 <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-medium text-accent">{CTA[x.type]} <ChevronRight className="size-4" /></span>
               </span>
@@ -159,7 +159,7 @@ function InsightsGallery({ dial }: { dial: DialState }) {
       <div className="mt-6 hidden gap-5 md:flex md:items-start md:justify-between" aria-live="polite">
         <p className="max-w-3xl text-lg leading-snug" key={item.title}>
           <span className="font-medium text-foreground">{item.lead}</span> <span className="text-muted-foreground">{item.desc}</span>
-          <span className="mt-3 block font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{[item.date, item.read, item.author].filter(Boolean).join(' · ')}</span>
+          <span className="mt-3 block font-mono text-sm tracking-wide text-muted-foreground uppercase">{[item.date, item.read, item.author].filter(Boolean).join(' · ')}</span>
         </p>
         {/* Not a link: the prototype never sends the visitor to the real articles. */}
         <Button variant="outline" size="lg" className="shrink-0 cursor-default" aria-disabled="true" onClick={(e) => e.preventDefault()}>

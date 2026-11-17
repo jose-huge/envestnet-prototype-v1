@@ -104,7 +104,7 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
                     c === 3 ? 'right-0' : c === 1 ? 'left-0' : 'left-1/2 -translate-x-1/2',
                   )}
                 >
-                  <p className="font-mono text-[10px] tracking-[0.08em] text-white/55 uppercase">
+                  <p className="font-mono text-sm tracking-[0.06em] text-white/55 uppercase">
                     {n.product}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-white">{n.title}</p>

@@ -191,7 +191,7 @@ export const RESEARCH_INDEX = {
   ],
 }
 
-/* Go deeper: one real Envestnet read at the end of each product tour (checked Nov 12, 2026). */
+/* Insights for your practice (thought leadership): one real Envestnet read at the end of each product tour (checked Nov 12, 2026). */
 export const TOUR_READS: Record<TourKey, { type: string; title: string; url: string }> = {
   rebalance: { type: 'Article', title: 'The future of tax management is year-round, not year end', url: 'https://www.envestnet.com/tax-management/future-tax-management-year-round' },
   planning: { type: 'Research', title: 'Retainer fees and the move to planning-led advice', url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice' },

@@ -56,7 +56,7 @@ export function NinetyDays({ reduced }: { reduced: boolean }) {
     <section ref={root} id="ninety-days" className="scroll-mt-20 border-t px-4 py-24 sm:px-6">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]">
         <div data-reveal>
-          <p className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Switching</p>
+          <p className="font-mono text-sm tracking-[0.08em] text-muted-foreground uppercase">Switching</p>
           <h2 className="mt-4 text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">The first 90 days</h2>
           <p className="mt-3 text-muted-foreground">What happens when, and what keeps running. No forced migrations.</p>
           <Button

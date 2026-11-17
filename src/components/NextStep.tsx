@@ -21,7 +21,7 @@ export function NextStep({ reduced, onBook }: Props) {
     <section ref={root} id="next" className="dark grain grain-dark scroll-mt-20 bg-[radial-gradient(70%_70%_at_82%_100%,color-mix(in_oklch,var(--accent)_17%,transparent),transparent_75%)] px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
-          <p data-reveal className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Next step</p>
+          <p data-reveal className="font-mono text-sm tracking-[0.08em] text-muted-foreground uppercase">Next step</p>
           <h2 data-reveal className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Let’s talk through your tech stack in a 15-minute demo.</h2>
           <ol data-reveal className="mt-8 space-y-3">
             {['5 min: how your firm runs today', '5 min: the parts of Envestnet that fit', '5 min: next steps, only if it makes sense'].map((x) => (

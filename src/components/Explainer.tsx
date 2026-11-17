@@ -100,7 +100,7 @@ function Card({ box, kicker, title, meta, ring }: { box: string; kicker: string;
       data-box
       className={`absolute ${box} rounded-2xl border border-white/70 bg-white p-4 shadow-[0_10px_30px_-12px_rgba(20,30,40,0.3)] ring-4 ring-white/40`}
     >
-      <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{kicker}</p>
+      <p className="font-mono text-sm tracking-wide text-muted-foreground uppercase">{kicker}</p>
       <div className="mt-2 flex items-center gap-3">
         {ring && (
           <span className="grid size-9 shrink-0 place-items-center rounded-full" style={{ background: 'conic-gradient(var(--accent) 0 87%, color-mix(in oklch, var(--accent) 15%, transparent) 87% 100%)' }}>

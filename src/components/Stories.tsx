@@ -78,7 +78,7 @@ export function Stories({ reduced }: { dial: DialState; reduced: boolean }) {
                   aria-hidden
                   className="absolute inset-0 opacity-[0.09] [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(80%_70%_at_50%_45%,black,transparent)]"
                 />
-                {s.place && <p className="absolute top-5 left-6 font-mono text-[11px] tracking-wide text-white/70 uppercase">{s.place}</p>}
+                {s.place && <p className="absolute top-5 left-6 font-mono text-sm tracking-wide text-white/70 uppercase">{s.place}</p>}
                 <div className="absolute inset-0 grid place-items-center px-6 text-center">
                   <p className="font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] font-semibold tracking-tight text-balance text-white">{s.firm}</p>
                 </div>

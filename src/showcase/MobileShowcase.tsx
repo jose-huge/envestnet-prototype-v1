@@ -59,6 +59,9 @@ export function MobileShowcase({ src }: { src: string }) {
     return () => window.clearTimeout(chatExit.current)
   }, [chatOn, reduced])
   const [size, setSize] = useState({ w: 0, h: 0 })
+  // Which fan cards are fully out: their data animates in then, and resets once they tuck back.
+  const [outs, setOuts] = useState<boolean[]>(() => FOR_YOU_CARDS.map(() => false))
+  const outsRef = useRef(outs)
   const [dial, setDialState] = useState<DialState>({ stop: 1, role: 'advisor', client: false })
 
   const bridge = () => (frame.current?.contentWindow as PhoneWindow | null)?.__showcase
@@ -122,10 +125,11 @@ export function MobileShowcase({ src }: { src: string }) {
       let p = 0
       let o = 0
       if (first && section) {
-        // In: as step 1 rises into the phone. Out: the fan tucks back behind the phone as the end of the section comes up, finishing
-        // (section bottom at 65% of the screen) before the side chat arrives (explainer top at 50%), so the two never overlap.
-        p = ease(clamp01((vh * 0.78 - first.top) / (vh * 0.4)))
-        o = ease(clamp01((vh * 0.95 - section.bottom) / (vh * 0.3)))
+        // In: once the step carousel is near the top of the phone (its top at 40% of the screen, fully out at 15%). Out: the fan
+        // tucks back behind the phone as the end of the section comes up, finishing (section bottom at 55% of the screen) before the
+        // side chat arrives (explainer top at 50%), so the two never overlap.
+        p = ease(clamp01((vh * 0.4 - first.top) / (vh * 0.25)))
+        o = ease(clamp01((vh * 0.8 - section.bottom) / (vh * 0.25)))
       }
 
       // The hero's selections sit beside the phone at the top and lift away as it scrolls on.
@@ -160,6 +164,11 @@ export function MobileShowcase({ src }: { src: string }) {
         el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${c.rot * e}deg) scale(${lerp(0.7, 1, e) * L.s})`
         el.style.opacity = String(Math.min(1, e * 2.2))
         el.style.pointerEvents = e > 0.7 ? 'auto' : 'none'
+        const out = e > 0.9 || (outsRef.current[i] && e > 0.4)
+        if (out !== outsRef.current[i]) {
+          outsRef.current = outsRef.current.map((v, k) => (k === i ? out : v))
+          setOuts(outsRef.current)
+        }
       })
     }
     raf = requestAnimationFrame(tick)
@@ -226,7 +235,7 @@ export function MobileShowcase({ src }: { src: string }) {
             className="absolute top-1/2 left-1/2 will-change-transform"
             style={{ width: CARD_BASE, opacity: 0, pointerEvents: 'none', zIndex: c.z ?? i + 1 }}
           >
-            {c.render(ctx)}
+            {c.render(ctx, outs[i])}
           </div>
         ))}
       </div>
