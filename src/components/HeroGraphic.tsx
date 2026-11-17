@@ -143,7 +143,16 @@ export function HeroGraphicMini({ resolved, className, compact = false }: { reso
   }, [sig])
 
   return (
-    <ol ref={list} className={cn('grid grid-cols-2', compact ? 'gap-1.5' : 'gap-2', className)} aria-label="The platform, with the pieces this answer uses first">
+    <ol
+      ref={list}
+      // The faded rows sink into the background: a soft fade from where the lit rows end down to the bottom edge.
+      style={(() => {
+        const row = compact ? 44 + 6 : 52 + 8
+        const start = Math.ceil(on.length / 2) * row + 4 // + the 4px padding that keeps the lit tiles' glow inside the mask
+        const m = `linear-gradient(to bottom, #000 ${start}px, rgb(0 0 0 / 0.35) 100%)`
+        return off.length ? { maskImage: m, WebkitMaskImage: m } : undefined
+      })()}
+      className={cn('-m-1 grid grid-cols-2 p-1', compact ? 'gap-1.5' : 'gap-2', className)} aria-label="The platform, with the pieces this answer uses first">
       {[...on, ...off].map((key) => {
         const n = NODES.find((x) => x.key === key)!
         const Icon = ICONS[key]

@@ -52,7 +52,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
           <HeroGraphic resolved={resolved} />
         </div>
         <div className="max-w-2xl">
-          <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold lg:text-[clamp(2.08rem,4.96vw,4rem)]">
+          <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] max-sm:text-[min(9.3vw,2.3rem)] font-semibold lg:text-[clamp(2.08rem,4.96vw,4rem)]">
             {/* Every stop's headline is laid in the same cell, invisibly, so the box always fits the longest one and nothing below
                 moves when the Dial changes. Only the current one shows. */}
             <span className="grid">

@@ -118,7 +118,7 @@ export const STOPS: StopVariant[] = [
     source: 'hypothesis',
     slug: 'hybrid-practices',
     eyebrow: 'For advisors who run some accounts and hand off others',
-    hero: 'Run some accounts yourself and hand off the rest.',
+    hero: 'Run some accounts and hand off the rest.',
     headline: 'Run the accounts you want to run and hand off the rest.',
     sub: 'Keep the accounts you manage yourself and the ones you hand off on one platform, with one view of each client.',
     active: ['trading', 'uma', 'managed', 'reporting'],
