@@ -1,13 +1,14 @@
-import { useState, type ComponentType } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { ArrowLeftRight, Compass, FileText, Handshake, Hammer, Layers, Plug, Sparkles } from 'lucide-react'
 import { NODES, type NodeKey, type Resolved } from '@/data/dial'
+import { Flip } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 // The desktop hero graphic: the platform as a calm grid of product tiles around a neutral hub. The tiles this Dial answer
 // uses are lit; the rest stay dim.
 // Hover (or focus) a tile for what it does. Replaces the 3D constellation.
 
-const ICONS: Record<NodeKey, ComponentType<{ className?: string; strokeWidth?: number }>> = {
+export const ICONS: Record<NodeKey, ComponentType<{ className?: string; strokeWidth?: number }>> = {
   planning: Compass,
   trading: ArrowLeftRight,
   reporting: FileText,
@@ -119,31 +120,59 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
   )
 }
 
-// Phones and tablets: just the pieces this Dial answer uses, big and bold, in two rows.
-// No detail: the point is the impression. They drop in again each time the Dial changes.
-export function HeroGraphicMini({ resolved, className }: { resolved: Resolved; className?: string }) {
+// Phones and tablets: every piece of the platform as a tile. The ones this Dial answer uses sit on top, lit, in two rows; the rest
+// wait underneath, faded back. Move the Dial and the tiles reorganise, gliding into their new places (GSAP Flip), so the pieces
+// you now need rise to the top. `compact` tightens them to fit the phone's hero in the Mobile presentation.
+export function HeroGraphicMini({ resolved, className, compact = false }: { resolved: Resolved; className?: string; compact?: boolean }) {
   const inUse = new Set<NodeKey>(resolved.inUse)
-  const keys: NodeKey[] = [...resolved.flow, ...resolved.active.filter((k) => !resolved.flow.includes(k))]
-  const answer = resolved.flow.join('>') + resolved.active.join('>')
+  const on: NodeKey[] = [...resolved.flow, ...resolved.active.filter((k) => !resolved.flow.includes(k))]
+  const off: NodeKey[] = NODES.map((n) => n.key).filter((k) => !on.includes(k))
+  const sig = on.join('>')
+
+  // Record where every tile is just before a new answer is drawn, then glide them from there.
+  const list = useRef<HTMLOListElement>(null)
+  const flip = useRef<{ sig: string; state: ReturnType<typeof Flip.getState> | null }>({ sig, state: null })
+  if (flip.current.sig !== sig) {
+    flip.current = { sig, state: list.current ? Flip.getState(list.current.children) : null }
+  }
+  useLayoutEffect(() => {
+    const st = flip.current.state
+    flip.current.state = null
+    if (!st || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    Flip.from(st, { duration: 0.65, ease: 'power2.inOut' })
+  }, [sig])
+
+  // Rows always fill. Lit: 4 → 2+2, 5 → 3+2, 6 → 3+3 (three-across tiles stack the icon over the name). Faded: two across, or three
+  // when there are three, or one full row.
+  const span = (k: NodeKey) => {
+    const i = on.indexOf(k)
+    if (i >= 0) return on.length === 6 || (on.length === 5 && i < 3) ? 'col-span-2' : 'col-span-3'
+    return off.length === 3 ? 'col-span-2' : off.length === 1 ? 'col-span-6' : 'col-span-3'
+  }
 
   return (
-    <ol key={answer} className={cn('grid grid-cols-6 gap-2', className)} aria-label="What this answer uses">
-      {keys.map((key, i) => {
+    <ol ref={list} className={cn('grid grid-cols-6', compact ? 'gap-1.5' : 'gap-2', className)} aria-label="The platform, with the pieces this answer uses first">
+      {[...on, ...off].map((key) => {
         const n = NODES.find((x) => x.key === key)!
         const Icon = ICONS[key]
-        // Rows always fill: 4 → 2+2, 5 → 3+2, 6 → 3+3. Three-across tiles stack the icon over the name.
-        const three = keys.length === 6 || (keys.length === 5 && i < 3)
+        const lit = on.includes(key)
+        const stacked = span(key) === 'col-span-2'
         return (
           <li
             key={key}
-            style={{ animationDelay: `${i * 70}ms` }}
+            data-tile={key}
+            aria-label={`${n.title}${lit ? ', used in this answer' : ''}`}
             className={cn(
-              'animate-in fade-in zoom-in-95 slide-in-from-bottom-2 relative flex min-h-[3.75rem] rounded-xl border border-white/60 bg-white/[0.12] text-white shadow-[0_0_0_2px_rgba(255,255,255,0.08)] duration-500 fill-mode-both motion-reduce:animate-none',
-              three ? 'col-span-2 flex-col items-center justify-center gap-1 px-2 py-2.5 text-center' : 'col-span-3 items-center gap-2.5 px-3 py-2.5',
+              'relative flex rounded-xl border transition-[background-color,border-color,color,opacity,box-shadow] duration-500',
+              span(key),
+              lit
+                ? cn('border-white/60 bg-white/[0.12] text-white shadow-[0_0_0_2px_rgba(255,255,255,0.08)]', compact ? 'min-h-[3rem]' : 'min-h-[3.75rem]')
+                : cn('border-white/[0.08] bg-white/[0.03] text-white/45', compact ? 'min-h-[2.25rem]' : 'min-h-[2.75rem]'),
+              stacked ? 'flex-col items-center justify-center gap-1 px-2 py-2 text-center' : cn('items-center gap-2.5 px-3', lit ? (compact ? 'py-2' : 'py-2.5') : 'py-1.5'),
             )}
           >
-            <Icon className={cn('shrink-0 text-[oklch(0.88_0.015_250)]', three ? 'size-5' : 'size-5')} strokeWidth={1.5} />
-            <span className={cn('leading-tight font-medium text-balance', three ? 'text-xs' : 'text-sm')}>{n.title}</span>
+            <Icon className={cn('shrink-0', lit ? 'text-[oklch(0.88_0.015_250)]' : 'text-white/35', compact || !lit ? 'size-4' : 'size-5')} strokeWidth={1.5} />
+            <span className={cn('leading-tight font-medium text-balance', lit && !stacked && !compact ? 'text-sm' : 'text-xs')}>{n.title}</span>
             {inUse.has(key) && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
           </li>
         )

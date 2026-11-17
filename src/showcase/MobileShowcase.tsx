@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { HeroGraphic } from '@/components/HeroGraphic'
 import { resolve, type DialState, type TourKey } from '@/data/dial'
 import { usePrefersReducedMotion } from '@/lib/motion'
 import { ChatDemo } from './ChatDemo'
+import { HeroTiles } from './HeroTiles'
 import { FOR_YOU_CARDS, type Calls } from './forYouFan'
 
 // Mobile view = the real prototype, live in a phone, on a full-width stage. The phone scrolls and clicks exactly
 // like the prototype does (it is the prototype, in an iframe, so it gets true phone breakpoints). The one staged
-// staged moments, both read from the phone's scroll position (they never drive it): at the top, the desktop tile graphic
-// floats to the right of the phone and follows the Dial; while "For [advisors] who…" is in the phone, steps 2–4 fan out of it;
+// staged moments, both read from the phone's scroll position (they never drive it): at the top, the platform's pieces
+// sit beside the phone, lit to match the Dial (inside the phone the same tiles reorganise, the ones in use rising to the top); while "For [advisors] who…" is in the phone, steps 2–4 fan out of it;
 // while the explainer is crossing the middle of the phone, the assistant plays a short conversation to its right.
 
 const PHONE_W = 390
@@ -33,7 +33,6 @@ export function MobileShowcase({ src }: { src: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const cardEls = useRef<(HTMLDivElement | null)[]>([])
   const heroLayer = useRef<HTMLDivElement>(null)
-  const heroGfx = useRef<HTMLDivElement>(null)
   const reduced = usePrefersReducedMotion()
   const [chatOn, setChatOn] = useState(false)
   const chatRef = useRef(false)
@@ -138,8 +137,6 @@ export function MobileShowcase({ src }: { src: string }) {
         const hp = ease(clamp01(win.scrollY / (vh * 0.5)))
         hl.style.opacity = String(1 - hp)
         hl.style.transform = `translateY(${-hp * 24}px)`
-        // Hover works only while it is visible, so a faded graphic never pops a tooltip.
-        if (heroGfx.current) heroGfx.current.inert = hp >= 0.5
       }
 
       // The assistant is here while the explainer crosses the middle of the phone: it arrives when the section's top is half way
@@ -189,10 +186,7 @@ export function MobileShowcase({ src }: { src: string }) {
   }
 
   const ctx = { dial, resolved, calls }
-  // The desktop graphic fills the free space right of the phone. Its faint outer ring tucks behind the phone and runs off the edge,
-  // so the tiles themselves (the middle 60%) get as large as the room allows.
   const free = (layout.w - layout.phoneW) / 2
-  const gfxW = Math.max(300, Math.min(680, free * 1.2))
   const chatW = Math.max(240, Math.min(440, free - 40))
 
   return (
@@ -201,15 +195,9 @@ export function MobileShowcase({ src }: { src: string }) {
       onWheel={onWheel}
       className="relative isolate size-full overflow-hidden bg-[radial-gradient(60%_70%_at_50%_30%,oklch(0.42_0.02_250/0.5),transparent_70%),radial-gradient(45%_55%_at_90%_95%,oklch(0.5_0.03_255/0.18),transparent_70%),linear-gradient(180deg,#1b2127,#12161a)]"
     >
-      {/* The hero graphic, outside the phone: the desktop tile grid, floating to the right. */}
+      {/* The whole platform beside the phone, with the pieces this Dial answer uses lit. */}
       <div ref={heroLayer} className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0 }}>
-        <div
-          ref={heroGfx}
-          className="absolute top-1/2 -translate-y-1/2"
-          style={{ width: gfxW, left: `calc(50% + ${layout.phoneW / 2 - 40}px)` }}
-        >
-          <HeroGraphic resolved={resolved} />
-        </div>
+        <HeroTiles active={resolved.active} layout={layout} />
       </div>
 
       {/* The assistant, playing a conversation to the right of the phone. */}

@@ -56,13 +56,10 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
           <p data-hero-in className={`mt-6 max-w-xl text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>
             Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed. Use all of it, or just the piece you need.
           </p>
-          {/* Below wide desktop: just the pieces in use, in two quiet rows. */}
-          {/* In the Mobile presentation these live outside the phone, on the stage. */}
-          {!IS_SHOWCASE && (
-            <div data-hero-in className="mt-6 max-w-lg sm:mt-8 xl:hidden">
-              <HeroGraphicMini resolved={resolved} />
-            </div>
-          )}
+          {/* Below wide desktop: every piece as a tile, the ones in use on top and the rest faded below. They reorganise as the Dial moves. */}
+          <div data-hero-in className={`max-w-lg xl:hidden ${IS_SHOWCASE ? 'mt-5' : 'mt-6 sm:mt-8'}`}>
+            <HeroGraphicMini resolved={resolved} compact={IS_SHOWCASE} />
+          </div>
         </div>
       </div>
 
@@ -70,11 +67,12 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
       <div id="dial" className="relative mx-auto w-full max-w-7xl scroll-mt-24 px-4 pb-10 sm:px-6">
         <div
           ref={panel}
-          className="grid gap-4 rounded-2xl border border-border bg-card/80 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
+          className="grid gap-3 rounded-2xl border border-border bg-card/80 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
         >
           <div className="min-w-0">
-            <p className="font-mono text-sm tracking-[0.06em] text-muted-foreground uppercase">How much do you want to run yourself?</p>
-            <p className="mt-1.5 font-display text-xl font-semibold sm:mt-2 sm:text-2xl" data-swap key={stop.key}>
+            <p className="font-mono text-sm tracking-normal text-muted-foreground uppercase sm:tracking-[0.06em]">How much do you want to run yourself?</p>
+            {/* Phones skip the answer line: the lit tick under the slider already says it. */}
+            <p className="mt-2 hidden font-display text-2xl font-semibold sm:block" data-swap key={stop.key}>
               {stop.label}
             </p>
           </div>
