@@ -18,13 +18,13 @@ function Slider({ className, defaultValue, value, min = 0, max = 100, ...props }
       {...props}
     >
       <SliderPrimitive.Track data-slot="slider-track" className="bg-foreground/20 relative grow overflow-hidden rounded-full h-1.5 w-full">
-        <SliderPrimitive.Range data-slot="slider-range" className="bg-accent absolute h-full" />
+        <SliderPrimitive.Range data-slot="slider-range" className="bg-cta absolute h-full" />
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="border-accent bg-background ring-ring/40 block size-5 shrink-0 rounded-full border-2 shadow-[0_0_0_6px_color-mix(in_oklch,var(--accent)_18%,transparent)] transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden cursor-grab active:cursor-grabbing"
+          className="border-cta bg-background ring-ring/40 block size-5 shrink-0 rounded-full border-2 shadow-[0_0_0_6px_color-mix(in_oklch,var(--cta)_18%,transparent)] transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden cursor-grab active:cursor-grabbing"
         />
       ))}
     </SliderPrimitive.Root>

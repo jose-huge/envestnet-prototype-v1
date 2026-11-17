@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils'
 
 // Placeholder art: one calm gradient per card with a faint grid. Swap for real photography or client brand art later.
 const ART = [
-  'from-[oklch(0.32_0.08_200)] via-[oklch(0.24_0.06_215)] to-[oklch(0.16_0.03_250)]',
-  'from-[oklch(0.34_0.12_275)] via-[oklch(0.25_0.09_270)] to-[oklch(0.16_0.04_255)]',
-  'from-[oklch(0.36_0.09_165)] via-[oklch(0.26_0.06_190)] to-[oklch(0.16_0.03_240)]',
-  'from-[oklch(0.3_0.07_235)] via-[oklch(0.22_0.05_250)] to-[oklch(0.15_0.02_265)]',
+  'from-[oklch(0.42_0.018_250)] via-[oklch(0.32_0.015_250)] to-[oklch(0.21_0.01_255)]',
+  'from-[oklch(0.4_0.02_245)] via-[oklch(0.3_0.016_250)] to-[oklch(0.2_0.012_255)]',
+  'from-[oklch(0.44_0.015_255)] via-[oklch(0.33_0.014_250)] to-[oklch(0.22_0.01_245)]',
+  'from-[oklch(0.38_0.02_250)] via-[oklch(0.29_0.016_255)] to-[oklch(0.19_0.01_250)]',
 ]
 
 // Firms like yours: RIAs only, LibertyFi first (a simple, small-firm story). Enterprise stories stay in content.ts for later.
@@ -43,7 +43,7 @@ export function Stories({ reduced }: { dial: DialState; reduced: boolean }) {
     el.scrollBy({ left: dir * step, behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
   }
 
-  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:pointer-events-none disabled:opacity-40'
+  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-cta/50 hover:text-cta disabled:pointer-events-none disabled:opacity-40'
 
   return (
     <section ref={root} id="stories" className="scroll-mt-20 border-t bg-surface px-4 py-24 sm:px-6">
@@ -69,7 +69,7 @@ export function Stories({ reduced }: { dial: DialState; reduced: boolean }) {
           aria-roledescription="carousel"
           aria-label="Customer stories"
           tabIndex={0}
-          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent [&::-webkit-scrollbar]:hidden"
+          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cta [&::-webkit-scrollbar]:hidden"
         >
           {stories.map((s, i) => (
             <figure key={s.firm} className="group w-[84%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)]">

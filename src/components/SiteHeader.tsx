@@ -72,7 +72,7 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
               aria-expanded={dialOpen}
               aria-haspopup="dialog"
               onClick={() => setDialOpen((o) => !o)}
-              className={cn('flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground', dialOpen && 'border-accent/50 text-foreground')}
+              className={cn('flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground', dialOpen && 'border-cta/50 text-foreground')}
               title="Your Dial setting. Change it any time."
             >
               <span className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />

@@ -8,7 +8,7 @@ export type Status = 'sourced' | 'lock' | 'placeholder' | 'draft'
 /* Beat 3: Envestnet in 60 seconds */
 export const EXPLAINER = {
   headline: 'The technology behind a third of US advisors.',
-  body: 'Plan, invest, report and run your firm on one connected platform. Use all of it or just the piece you need. Run the investing yourself, hand it off, or anywhere in between.',
+  body: 'Advisors use Envestnet to plan, invest, report and run their firms on one connected platform. You can use all of it or start with one piece, and you can run the investing yourself, hand it off, or do some of each.',
   faq: [
     {
       q: 'What does Envestnet actually do?',
@@ -108,10 +108,10 @@ export const STORIES: Story[] = [
 ]
 
 export const NINETY_DAYS = [
-  { days: 'Day 0–15', title: 'Map', body: 'Accounts, custodians and data mapped. Integrations scoped.', owner: 'Implementation lead' },
-  { days: 'Day 15–45', title: 'Convert', body: 'Data converted and connections turned on. Your CRM stays.', owner: 'Data conversion team' },
-  { days: 'Day 45–75', title: 'Run in parallel', body: 'Old and new run side by side. Advisors trained by role.', owner: 'Client success lead' },
-  { days: 'Day 75–90', title: 'Go live', body: 'Switch over. Nothing goes dark for clients.', owner: 'Implementation lead' },
+  { days: 'Day 0–15', title: 'Map', body: 'We map your accounts, custodians and data, and scope the integrations.', owner: 'Implementation lead' },
+  { days: 'Day 15–45', title: 'Convert', body: 'We convert your data and turn on the connections. Your CRM stays where it is.', owner: 'Data conversion team' },
+  { days: 'Day 45–75', title: 'Run in parallel', body: 'The old and new systems run side by side while advisors train by role.', owner: 'Client success lead' },
+  { days: 'Day 75–90', title: 'Go live', body: 'You switch over, and clients keep their portal and reports the whole way.', owner: 'Implementation lead' },
 ]
 
 /* Beat 6: Next step by audience */
@@ -175,8 +175,8 @@ export const INSIGHTS: Insight[] = [
   { type: 'Research', date: 'Oct 7, 2026', read: '5 min', title: 'Retainer fees and the move to planning-led advice', lead: 'Planning retainer fees are up 52% since 2023.', desc: 'Findings from the 2026 State of Financial Planning Fees study with Datos Insights: more advisors charge retainers, and planning technology is how they show the value of advice.', author: 'Envestnet | MoneyGuide', byline: { name: 'Matt Wilson', photo: 'https://www.envestnet.com/sites/default/files/2024-06/matt-wilson-headshot.png' }, img: '/insights/insight-2.jpg', url: 'https://www.envestnet.com/financial-planning/retainer-fees-and-the-move-to-planning-led-advice', stops: ['handoff', 'mix'] },
   { type: 'Article', date: 'Oct 14, 2026', title: 'The future of tax management is year-round, not year end', lead: 'Tax management is moving from a December task to an everyday one.', desc: 'Why firms are building tax awareness into ongoing portfolio decisions instead of saving it for year end.', author: 'Envestnet', byline: { name: 'Erik Preus', photo: 'https://www.envestnet.com/sites/default/files/2023-09/Erik-Prues.jpg' }, img: '/insights/insight-4.jpg', url: 'https://www.envestnet.com/tax-management/future-tax-management-year-round', stops: ['build'] },
   { type: 'Article', date: 'Sep 23, 2026', title: 'Why client reporting becomes a growth bottleneck for RIAs', lead: 'Reporting can become the bottleneck as an RIA grows.', desc: 'How smarter reporting cuts the prep work, so advisors spend more time on the client conversations that matter.', author: 'Envestnet', byline: { name: 'Ryan Bamert', photo: 'https://www.envestnet.com/sites/default/files/2025-12/ryan-bamert.png' }, img: '/insights/insight-1.jpg', url: 'https://www.envestnet.com/rias/why-client-reporting-becomes-a-growth-bottleneck-for-RIAs', stops: ['run'] },
-  { type: 'Article', date: 'Oct 19, 2026', title: 'What firms should standardize before they scale', lead: 'Scale starts with a few shared standards.', desc: 'A look at the foundations growing firms put in place before they add advisors and clients.', author: 'Envestnet', img: '/insights/insight-5.jpg', url: 'https://www.envestnet.com/wealth-management/what-firms-should-standardize-before-they-scale', stops: ['mix'], leader: true },
-  { type: 'Whitepaper', date: '2026', title: '5 key trends defining the RIA industry in 2026', lead: 'AI moves from the back office to the client conversation.', desc: 'Envestnet’s outlook for RIAs this year, including how more advisors are adopting AI-powered tools to cut back-office work and anticipate client needs.', author: 'Envestnet', img: '/insights/insight-3.jpg', url: 'https://resources.envestnet.com/homepage-stream/5-key-trends-defining-the-ria-industry-in-2026', stops: ['run', 'build', 'mix', 'handoff'] },
+  { type: 'Article', date: 'Oct 19, 2026', title: 'What firms should standardize before they scale', lead: 'A few shared standards make growth easier.', desc: 'A look at the foundations growing firms put in place before they add advisors and clients.', author: 'Envestnet', img: '/insights/insight-5.jpg', url: 'https://www.envestnet.com/wealth-management/what-firms-should-standardize-before-they-scale', stops: ['mix'], leader: true },
+  { type: 'Whitepaper', date: '2026', title: '5 key trends defining the RIA industry in 2026', lead: 'More advisors are using AI-powered tools, and it is showing up in client conversations.', desc: 'Envestnet’s outlook for RIAs this year, including how more advisors are adopting AI-powered tools to cut back-office work and anticipate client needs.', author: 'Envestnet', img: '/insights/insight-3.jpg', url: 'https://resources.envestnet.com/homepage-stream/5-key-trends-defining-the-ria-industry-in-2026', stops: ['run', 'build', 'mix', 'handoff'] },
 ]
 
 /* Research Index: headline findings from Envestnet's own research, each sourced and linked. */

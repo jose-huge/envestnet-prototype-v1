@@ -89,7 +89,7 @@ export const ANSWERS: Record<string, Answer> = {
     id: 'scale',
     q: 'How do firms standardize as they grow?',
     text: [
-      'Tamarac is built to standardize where it counts and personalize where it matters: shared models, workflows and reporting across every advisor, with room for each advisor’s clients.',
+      'Tamarac gives every advisor the same models, workflows and reporting, and still leaves room for each advisor’s own clients.',
       'Data and AI insights flag what needs attention across the whole firm, from held-away assets to tax opportunities.',
     ],
     tours: [{ key: 'data', label: 'Spot what needs attention' }],
@@ -158,7 +158,7 @@ export function fitAnswer(dial: DialState): Answer {
     build: 'Firms that build their own strategies usually start with Tamarac model management and UMA, with a tax overlay, connected to trading and reporting.',
     run: 'Firms that run their own portfolios usually start with Tamarac trading and reporting, connected to MoneyGuide so proposals start from the plan.',
     mix: 'Firms that run some accounts and hand off others keep self-managed and managed accounts on one platform, with one view of every client.',
-    handoff: 'Firms that want the investing handled usually pair a MoneyGuide plan with managed solutions, so the time goes to clients.',
+    handoff: 'Firms that want the investing handled usually pair a MoneyGuide plan with managed solutions, which leaves more time for clients.',
   }
   const tourFor: Record<StopKey, { key: TourKey; label: string }> = {
     build: { key: 'strategy', label: 'One model, every account' },
@@ -170,10 +170,10 @@ export function fitAnswer(dial: DialState): Answer {
     id: 'fit',
     q: 'How would Envestnet fit a firm like mine?',
     text: [
-      `Going by your Dial answer, “${stop.label.toLowerCase()}”${leader ? ' as a firm leader' : ''}: ${byStop[stop.key]}`,
+      `You picked “${stop.label.toLowerCase()}”${leader ? ' as a firm leader' : ''}. ${byStop[stop.key]}`,
       leader
-        ? 'For the whole firm, the focus is shared standards across advisors and one view of every book.'
-        : 'Use all of it or just the piece you need, and connect the rest later.',
+        ? 'For the whole firm, that means shared standards across advisors and one view of every book.'
+        : 'You can use all of it or start with one piece and connect the rest later.',
     ],
     tours: [tourFor[stop.key]],
     book: true,

@@ -105,7 +105,7 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
                       {resolved.inUse.includes(n.key) && <span className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">In use at your firm</span>}
                     </span>
                   </span>
-                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-accent/40 px-3.5 text-sm sm:h-10 sm:px-4 font-medium text-accent transition-colors group-hover:bg-foreground group-hover:text-background">
+                  <span className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cta/40 px-3.5 text-sm sm:h-10 sm:px-4 font-medium text-cta transition-colors group-hover:bg-foreground group-hover:text-background">
                     Tour <ArrowRight className="size-4" />
                   </span>
                 </span>
@@ -182,7 +182,7 @@ export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = fa
           aria-label={`${ariaLabel}: ${label}`}
           onClick={() => setOpen((o) => !o)}
           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen((o) => !o) } }}
-          className="cursor-pointer rounded-sm text-accent underline decoration-accent/40 decoration-dotted decoration-2 underline-offset-[0.14em] transition-colors hover:decoration-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="cursor-pointer rounded-sm text-cta underline decoration-cta/40 decoration-dotted decoration-2 underline-offset-[0.14em] transition-colors hover:decoration-cta focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {/* Last word, chevron and any trailing punctuation stay on one line */}
           {label.split(' ').slice(0, -1).join(' ')}{label.includes(' ') ? ' ' : ''}
@@ -199,7 +199,7 @@ export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = fa
           aria-expanded={open}
           aria-label={`${ariaLabel}: ${label}`}
           onClick={() => setOpen((o) => !o)}
-          className="cursor-pointer rounded-sm text-foreground underline decoration-dotted decoration-from-font underline-offset-[5px] transition-colors hover:text-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+          className="cursor-pointer rounded-sm text-foreground underline decoration-dotted decoration-from-font underline-offset-[5px] transition-colors hover:text-cta focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
         >
           {label}
         </button>
@@ -211,7 +211,7 @@ export function InlineMenu({ label, ariaLabel, value, options, onSelect, up = fa
               <button
                 type="button"
                 onClick={() => { onSelect(o.value); setOpen(false) }}
-                className={`w-full rounded-md px-3 py-2 text-left transition-colors hover:bg-secondary ${o.value === value ? 'font-medium text-accent' : ''}`}
+                className={`w-full rounded-md px-3 py-2 text-left transition-colors hover:bg-secondary ${o.value === value ? 'font-medium text-cta' : ''}`}
               >
                 {o.label}
               </button>

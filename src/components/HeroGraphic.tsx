@@ -46,7 +46,7 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
   return (
     <div className={cn('relative aspect-square w-full', className)}>
       {/* soft light behind the grid */}
-      <div aria-hidden className="pointer-events-none absolute -inset-[12%] bg-[radial-gradient(45%_45%_at_50%_45%,oklch(0.55_0.1_200/0.28),transparent_70%),radial-gradient(40%_40%_at_60%_70%,oklch(0.5_0.17_268/0.25),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute -inset-[12%] bg-[radial-gradient(45%_45%_at_50%_45%,oklch(0.6_0.02_250/0.22),transparent_70%),radial-gradient(40%_40%_at_60%_70%,oklch(0.5_0.03_255/0.2),transparent_70%)]" />
 
       {/* atmosphere: faint empty tiles that fade away from the middle */}
       <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(60%_60%_at_50%_50%,black_35%,transparent_85%)]">
@@ -90,16 +90,16 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
                 hover && !isHover && on && 'opacity-60',
               )}
             >
-              <Icon className={cn('size-[clamp(1.1rem,2.1vw,1.7rem)] transition-colors duration-500', on ? 'text-[oklch(0.85_0.09_190)]' : 'text-white/30', isHover && 'text-white')} strokeWidth={1.6} />
+              <Icon className={cn('size-[clamp(1.1rem,2.1vw,1.7rem)] transition-colors duration-500', on ? 'text-[oklch(0.88_0.015_250)]' : 'text-white/30', isHover && 'text-white')} strokeWidth={1.6} />
               <span className="hidden text-[clamp(0.6rem,0.8vw,0.72rem)] leading-tight font-medium xl:block">{n.title}</span>
 
-              {inUse.has(n.key) && <span title="In use at your firm" className="absolute top-2 right-2 size-1.5 rounded-full bg-[oklch(0.85_0.12_165)] shadow-[0_0_8px_oklch(0.85_0.12_165)]" />}
+              {inUse.has(n.key) && <span title="In use at your firm" className="absolute top-2 right-2 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
 
               {isHover && (
                 <div
                   role="tooltip"
                   className={cn(
-                    'animate-in fade-in zoom-in-95 pointer-events-none absolute z-40 w-56 rounded-xl border border-white/15 bg-[#0a1e2d]/95 p-3.5 text-left shadow-2xl shadow-black/60 backdrop-blur-xl duration-200',
+                    'animate-in fade-in zoom-in-95 pointer-events-none absolute z-40 w-56 rounded-xl border border-white/15 bg-[#1d242b]/95 p-3.5 text-left shadow-2xl shadow-black/60 backdrop-blur-xl duration-200',
                     below ? 'top-full mt-3' : 'bottom-full mb-3',
                     c === 3 ? 'right-0' : c === 1 ? 'left-0' : 'left-1/2 -translate-x-1/2',
                   )}
@@ -142,9 +142,9 @@ export function HeroGraphicMini({ resolved, className }: { resolved: Resolved; c
               three ? 'col-span-2 flex-col items-center justify-center gap-1 px-2 py-2.5 text-center' : 'col-span-3 items-center gap-2.5 px-3 py-2.5',
             )}
           >
-            <Icon className={cn('shrink-0 text-[oklch(0.85_0.09_190)]', three ? 'size-5' : 'size-5')} strokeWidth={1.5} />
+            <Icon className={cn('shrink-0 text-[oklch(0.88_0.015_250)]', three ? 'size-5' : 'size-5')} strokeWidth={1.5} />
             <span className={cn('leading-tight font-medium text-balance', three ? 'text-xs' : 'text-sm')}>{n.title}</span>
-            {inUse.has(key) && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.85_0.12_165)] shadow-[0_0_8px_oklch(0.85_0.12_165)]" />}
+            {inUse.has(key) && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
           </li>
         )
       })}
@@ -166,9 +166,9 @@ export function HeroTile({ nodeKey, index, inUse }: { nodeKey: NodeKey; index: n
       style={{ animationDelay: `${index * 90}ms` }}
       className="animate-in fade-in zoom-in-95 slide-in-from-bottom-2 relative flex items-center gap-3 rounded-2xl border border-white/[0.16] bg-white/[0.09] px-4 py-3.5 text-white shadow-[0_12px_40px_-16px_rgba(0,0,0,0.7)] backdrop-blur-sm duration-500 fill-mode-both motion-reduce:animate-none"
     >
-      <Icon className="size-6 shrink-0 text-[oklch(0.85_0.09_190)]" strokeWidth={1.5} />
+      <Icon className="size-6 shrink-0 text-[oklch(0.88_0.015_250)]" strokeWidth={1.5} />
       <span className="text-[15px] leading-tight font-medium text-balance">{n.title}</span>
-      {inUse && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.85_0.12_165)] shadow-[0_0_8px_oklch(0.85_0.12_165)]" />}
+      {inUse && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
     </li>
   )
 }

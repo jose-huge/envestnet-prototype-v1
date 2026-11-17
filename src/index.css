@@ -4,56 +4,59 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Pre-brand, neutral shadcn theme. Light by default.
-  Add class="dark" to any section (hero, platform map, next step, footer) to scope the dark tokens to it.
-  Darks are deep navies (#020f1c page, #0a1e2d cards, #001524 bars); the one accent is teal. Neutral placeholders, not Envestnet brand colors, until the new brand lands in January.
+  Pre-brand wireframe theme: cool grays only, so nothing reads as a finished design. The one exception is the
+  call-to-action button, which keeps its teal (--cta). Light by default; add class="dark" to a section to scope the dark tokens.
 */
 :root {
   --radius: 0.75rem;
-  --background: #f7fafc;
-  --foreground: #0a1e2d;
+  --background: #f3f5f7;
+  --foreground: #1d242b;
   --card: #ffffff;
-  --card-foreground: #0a1e2d;
+  --card-foreground: #1d242b;
   --popover: #ffffff;
-  --popover-foreground: #0a1e2d;
-  --primary: #0a1e2d;
-  --primary-foreground: #f7fafc;
-  --secondary: #eef3f8;
-  --secondary-foreground: #0a1e2d;
-  --muted: #eef3f8;
-  --muted-foreground: #566b7d;
-  --accent: oklch(0.52 0.1 188); /* original teal, deeper on light for contrast */
+  --popover-foreground: #1d242b;
+  --primary: #2a333c;
+  --primary-foreground: #f3f5f7;
+  --secondary: #e7ebef;
+  --secondary-foreground: #1d242b;
+  --muted: #e7ebef;
+  --muted-foreground: #5d6975;
+  --accent: #4b5966; /* cool slate: links, icons and highlights are gray in the wireframe */
   --accent-foreground: #ffffff;
+  --cta: oklch(0.52 0.1 188); /* the button teal, unchanged */
+  --cta-foreground: #ffffff;
   --destructive: oklch(0.58 0.2 25);
-  --border: #dbe4ec;
-  --input: #cfdae4;
-  --ring: oklch(0.52 0.1 188);
+  --border: #d6dce2;
+  --input: #c8d0d8;
+  --ring: #6b7886;
   --warn: oklch(0.58 0.13 60);
-  --surface: #eef3f8; /* soft section band on light */
+  --surface: #e9edf1; /* soft section band on light */
   color-scheme: light;
 }
 
 .dark {
-  --background: #020f1c; /* page navy */
-  --foreground: #eef4fa;
-  --card: #0a1e2d; /* card navy */
-  --card-foreground: #eef4fa;
-  --popover: #0a1e2d;
-  --popover-foreground: #eef4fa;
-  --primary: #eef4fa;
-  --primary-foreground: #021324;
-  --secondary: #0b2635;
-  --secondary-foreground: #eef4fa;
-  --muted: #0b2635;
-  --muted-foreground: #8ea5b9;
-  --accent: oklch(0.78 0.11 185); /* original teal, brighter on dark */
-  --accent-foreground: oklch(0.18 0.03 185);
+  --background: #14181c; /* page */
+  --foreground: #e8ecf0;
+  --card: #1d2329; /* card */
+  --card-foreground: #e8ecf0;
+  --popover: #1d2329;
+  --popover-foreground: #e8ecf0;
+  --primary: #e8ecf0;
+  --primary-foreground: #14181c;
+  --secondary: #232a31;
+  --secondary-foreground: #e8ecf0;
+  --muted: #232a31;
+  --muted-foreground: #97a3af;
+  --accent: #aeb9c4;
+  --accent-foreground: #14181c;
+  --cta: oklch(0.78 0.11 185); /* the button teal, unchanged */
+  --cta-foreground: oklch(0.18 0.03 185);
   --destructive: oklch(0.65 0.2 25);
-  --border: rgb(140 185 225 / 14%);
-  --input: rgb(140 185 225 / 18%);
-  --ring: oklch(0.78 0.11 185);
+  --border: rgb(175 190 205 / 15%);
+  --input: rgb(175 190 205 / 19%);
+  --ring: #8f9ba8;
   --warn: oklch(0.8 0.13 75);
-  --surface: #001524; /* bar navy */
+  --surface: #101418; /* bar */
   color-scheme: dark;
 }
 
@@ -82,6 +85,8 @@ section.dark, footer.dark, .dark-band { background-color: var(--background); col
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);

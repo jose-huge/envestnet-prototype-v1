@@ -73,7 +73,7 @@ export function BriefCanvas({ answers, added, dial, resolved, onClose, embedded 
       )}
 
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-10">
-        <article className="mx-auto max-w-3xl rounded-2xl border bg-card p-6 shadow-[0_20px_60px_-30px_rgba(10,30,45,0.35)] sm:p-10">
+        <article className="mx-auto max-w-3xl rounded-2xl border bg-card p-6 shadow-[0_20px_60px_-30px_rgba(15,25,35,0.35)] sm:p-10">
           {/* Title block */}
           <header className="border-b pb-6">
             <p className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">Business case · {date}</p>

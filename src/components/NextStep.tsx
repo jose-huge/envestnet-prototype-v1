@@ -22,7 +22,7 @@ export function NextStep({ reduced, onBook }: Props) {
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p data-reveal className="font-mono text-xs tracking-[0.08em] text-muted-foreground uppercase">Next step</p>
-          <h2 data-reveal className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Schedule a 15-minute demo. Here’s the agenda.</h2>
+          <h2 data-reveal className="mt-4 text-[clamp(2rem,4vw,3.2rem)] leading-[1.04] font-semibold">Let’s talk through your tech stack in a 15-minute demo.</h2>
           <ol data-reveal className="mt-8 space-y-3">
             {['5 min: how your firm runs today', '5 min: the parts of Envestnet that fit', '5 min: next steps, only if it makes sense'].map((x) => (
               <li key={x} className="flex items-start gap-3 text-[15px]"><Check className="mt-0.5 size-4 shrink-0 text-accent" />{x}</li>
@@ -31,7 +31,7 @@ export function NextStep({ reduced, onBook }: Props) {
           <div data-reveal className="mt-8">
             <Button size="lg" variant="accent" onClick={onBook}>Schedule a demo</Button>
           </div>
-          <p data-reveal className="mt-4 text-sm text-muted-foreground">Three fields, no blank forms. Already a client? <a href="#" className="text-foreground underline underline-offset-4">Go to support</a>.</p>
+          <p data-reveal className="mt-4 text-sm text-muted-foreground">It takes three fields. Already a client? <a href="#" className="text-foreground underline underline-offset-4">Go to support</a>.</p>
         </div>
       </div>
     </section>

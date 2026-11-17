@@ -39,8 +39,8 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
   return (
     <section ref={root} id="top" className="dark grain grain-dark relative isolate flex min-h-[90svh] flex-col overflow-hidden pt-16">
       {/* Atmosphere under the canvas: layered colour fields, a faint fading grid, with the shared film grain on top, so black never reads flat. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#06182a,#020f1c_55%,#020f1c)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.55_0.1_185/0.28),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.46_0.18_268/0.28),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.5_0.09_200/0.14),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,#1b2127,#12161a_55%,#12161a)]" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(55%_60%_at_78%_32%,oklch(0.6_0.02_250/0.22),transparent_70%),radial-gradient(45%_55%_at_92%_85%,oklch(0.5_0.03_255/0.2),transparent_70%),radial-gradient(40%_50%_at_8%_95%,oklch(0.55_0.02_250/0.12),transparent_70%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-20 opacity-[0.07] max-sm:hidden [background-image:linear-gradient(to_right,white_1px,transparent_1px),linear-gradient(to_bottom,white_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_70%_40%,black,transparent_75%)]" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-background to-transparent" />
 
@@ -54,7 +54,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
             <span data-swap key={stop.key}>{stop.hero}</span>
           </h1>
           <p data-hero-in className={`mt-6 max-w-xl text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>
-            Planning, trading, reporting and managed solutions on one platform. Data moves from the plan to the portfolio to the client report without re-keying. Use all of it or just the piece you need.
+            Envestnet puts planning, trading, reporting and managed solutions on one platform. What you enter in the plan carries through to the portfolio and the client report, so nobody has to re-key it. Use all of it, or just the piece you need.
           </p>
           {/* Below wide desktop: just the pieces in use, in two quiet rows. */}
           {/* In the Mobile presentation these live outside the phone, on the stage. */}

@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { ChevronDown, Monitor, Smartphone, TriangleAlert } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { MobileShowcase } from '@/showcase/MobileShowcase'
 
@@ -23,7 +22,7 @@ export function PrototypeFrame() {
       onClick={() => setView(v)}
       className={cn(
         'inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors',
-        view === v ? 'bg-[#0a1e2d] text-white' : 'text-[#566b7d] hover:text-[#0a1e2d]',
+        view === v ? 'bg-[#1d242b] text-white' : 'text-[#5d6975] hover:text-[#1d242b]',
       )}
     >
       {icon}
@@ -32,18 +31,22 @@ export function PrototypeFrame() {
   )
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#020f1c]">
+    <div className="fixed inset-0 flex flex-col bg-[#12161a]">
       {!hidden && (
-        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#dbe4ec] bg-white px-4 py-1.5 text-[#0a1e2d]">
-          <Badge variant="warn" className="shrink-0 gap-1.5 px-2.5 font-mono text-[10px] tracking-wide uppercase"><TriangleAlert className="size-3" aria-hidden />High-fi wireframe</Badge>
-          <p className="min-w-0 flex-1 text-xs leading-snug text-[#3f566b]">
-            Shows structure, content and flow. This is not a design, and it does not recommend changes to Envestnet’s design.
-          </p>
-          <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-[#dbe4ec] bg-[#eef3f8] p-0.5">
+        <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#d6dce2] bg-white px-4 py-1.5 text-[#1d242b]">
+          {/* One alert: the label and the explanation together. */}
+          <div role="note" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-warn/30 bg-warn/12 px-3 py-1.5">
+            <TriangleAlert className="size-3.5 shrink-0 text-warn" aria-hidden />
+            <p className="min-w-0 text-xs leading-snug text-[#4d5a67]">
+              <span className="mr-1.5 font-mono text-[10px] font-semibold tracking-wide text-warn uppercase">High-fi wireframe</span>
+              Shows structure, content and flow. This is not a design, and it does not recommend changes to Envestnet’s design.
+            </p>
+          </div>
+          <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-[#d6dce2] bg-[#e7ebef] p-0.5">
             {seg('desktop', 'Desktop', <Monitor className="size-3.5" />)}
             {seg('mobile', 'Mobile', <Smartphone className="size-3.5" />)}
           </div>
-          <button type="button" onClick={() => setHidden(true)} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#566b7d] transition-colors hover:text-[#0a1e2d]" aria-label="Hide toolbar">
+          <button type="button" onClick={() => setHidden(true)} className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs text-[#5d6975] transition-colors hover:text-[#1d242b]" aria-label="Hide toolbar">
             Hide <ChevronDown className="size-3.5 rotate-180" />
           </button>
         </div>
@@ -52,7 +55,7 @@ export function PrototypeFrame() {
         <button
           type="button"
           onClick={() => setHidden(false)}
-          className="absolute top-2 right-2 z-10 inline-flex h-7 items-center gap-1 rounded-full border border-[#dbe4ec] bg-white px-3 text-[11px] text-[#566b7d] shadow-md transition-colors hover:text-[#0a1e2d]"
+          className="absolute top-2 right-2 z-10 inline-flex h-7 items-center gap-1 rounded-full border border-[#d6dce2] bg-white px-3 text-[11px] text-[#5d6975] shadow-md transition-colors hover:text-[#1d242b]"
         >
           Show toolbar <ChevronDown className="size-3.5" />
         </button>

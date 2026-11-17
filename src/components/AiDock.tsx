@@ -156,7 +156,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
                     type="button"
                     disabled={!active}
                     onClick={() => choose(m.step, o)}
-                    className={cn('rounded-full border px-3 py-1.5 text-xs transition-colors', chosen ? 'border-accent bg-accent/15 text-accent' : 'text-foreground/90 hover:border-accent/60 hover:text-accent', !active && !chosen && 'opacity-40')}
+                    className={cn('rounded-full border px-3 py-1.5 text-xs transition-colors', chosen ? 'border-cta bg-cta/15 text-cta' : 'text-foreground/90 hover:border-cta/60 hover:text-cta', !active && !chosen && 'opacity-40')}
                   >
                     {o}
                   </button>
@@ -182,7 +182,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
 
   const composer = (inPanel: boolean) => (
     <div className="px-3 pt-3 pb-3">
-      <form onSubmit={submit} className="flex items-center gap-2 rounded-xl border bg-background/60 py-1.5 pr-1.5 pl-3 focus-within:border-accent/50">
+      <form onSubmit={submit} className="flex items-center gap-2 rounded-xl border bg-background/60 py-1.5 pr-1.5 pl-3 focus-within:border-cta/50">
         <Sparkles className="size-4 shrink-0 text-accent" />
         <label htmlFor={inPanel ? 'ai-q-panel' : 'ai-q'} className="sr-only">Ask about Envestnet</label>
         <input
@@ -193,7 +193,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
           placeholder={inPanel ? 'Ask a follow-up' : here ? `Ask about ${here.topic}` : 'Ask how Envestnet fits your firm'}
           className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
         />
-        <button type="submit" aria-label="Ask" disabled={!draft.trim()} className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground transition-opacity disabled:opacity-40">
+        <button type="submit" aria-label="Ask" disabled={!draft.trim()} className="grid size-8 shrink-0 place-items-center rounded-lg bg-cta text-cta-foreground transition-opacity disabled:opacity-40">
           <ArrowUp className="size-4" />
         </button>
       </form>
@@ -208,7 +208,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
               type="button"
               onClick={() => ask(id)}
               disabled={thinking}
-              className="shrink-0 rounded-full border px-3 py-1.5 text-left text-xs text-foreground/90 transition-colors hover:border-accent/60 hover:text-accent disabled:opacity-50"
+              className="shrink-0 rounded-full border px-3 py-1.5 text-left text-xs text-foreground/90 transition-colors hover:border-cta/60 hover:text-cta disabled:opacity-50"
             >
               {promptLabel(id, dial)}
             </button>
@@ -235,7 +235,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
               type="button"
               aria-label="Minimize assistant"
               onClick={() => { setInline(false); setMinimized(true) }}
-              className="grid size-6 place-items-center rounded-full bg-[#0a1e2d] text-white shadow-md shadow-black/25 transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="grid size-6 place-items-center rounded-full bg-[#1d242b] text-white shadow-md shadow-black/25 transition-transform hover:scale-110 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <X className="size-3.5" strokeWidth={2.75} />
             </button>
@@ -272,13 +272,13 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
         aria-label={msgs.length ? 'Open the assistant, conversation in progress' : 'Ask Envestnet'}
         onClick={() => { setMinimized(false); if (panelMode) setOpen(true) }}
         className={cn(
-          'dark fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-full border border-white/15 bg-card text-accent shadow-2xl shadow-black/40',
+          'dark fixed right-5 bottom-5 z-40 grid size-14 place-items-center rounded-full border border-white/15 bg-card text-cta shadow-2xl shadow-black/40',
           !reduced && 'transition-[transform,opacity] duration-300',
           minimized && !open ? 'scale-100 opacity-100' : 'pointer-events-none scale-75 opacity-0',
         )}
       >
         <Sparkles className="size-6" />
-        {msgs.length > 0 && <span className="absolute top-1 right-1 size-3 rounded-full border-2 border-card bg-accent" />}
+        {msgs.length > 0 && <span className="absolute top-1 right-1 size-3 rounded-full border-2 border-card bg-cta" />}
       </button>
 
       {/* Desktop: the business case document takes over the page area while the chat builds it */}
@@ -312,7 +312,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
           <Badge variant="warn" className="ml-1 font-mono text-[10px] uppercase">Sample answers</Badge>
           <span className="ml-auto flex items-center gap-1">
             {briefOn && (
-              <button type="button" onClick={() => setCanvas((c) => !c)} aria-label={canvas ? 'Hide business case' : 'Show business case'} title={canvas ? 'Hide business case' : 'Show business case'} className={cn('hidden size-7 place-items-center rounded-md hover:text-foreground lg:grid', canvas ? 'text-accent' : 'text-muted-foreground')}>{canvas ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}</button>
+              <button type="button" onClick={() => setCanvas((c) => !c)} aria-label={canvas ? 'Hide business case' : 'Show business case'} title={canvas ? 'Hide business case' : 'Show business case'} className={cn('hidden size-7 place-items-center rounded-md hover:text-foreground lg:grid', canvas ? 'text-cta' : 'text-muted-foreground')}>{canvas ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}</button>
             )}
             <button type="button" onClick={() => { setMsgs([]); setInline(false); setBriefAnswers([]); setAddons([]); setCanvas(false); setView('chat') }} className="rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground">Clear</button>
             <button type="button" aria-label="Close assistant" onClick={closePanel} className="grid size-7 place-items-center rounded-md text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
@@ -331,7 +331,7 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
                 className={cn('relative flex-1 rounded-md py-1.5 text-sm transition-colors', view === v ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
               >
                 {v === 'chat' ? 'Chat' : 'Business case'}
-                {v === 'brief' && briefFresh && view === 'chat' && <span className="absolute top-1.5 right-3 size-2 rounded-full bg-accent" aria-label="Updated" />}
+                {v === 'brief' && briefFresh && view === 'chat' && <span className="absolute top-1.5 right-3 size-2 rounded-full bg-cta" aria-label="Updated" />}
               </button>
             ))}
           </div>
@@ -370,12 +370,12 @@ function AiMessage({ answer, animate, onTour, onBook }: { answer: Answer; animat
       </div>
       <div className={cn('flex flex-wrap items-center gap-2 transition-opacity duration-300', done ? 'opacity-100' : 'opacity-0')}>
         {answer.tours?.map((t) => (
-          <button key={t.key} type="button" onClick={() => onTour(t.key)} className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent/10 px-3 py-1.5 text-left text-xs font-medium text-accent hover:bg-accent/15">
+          <button key={t.key} type="button" onClick={() => onTour(t.key)} className="inline-flex items-center gap-1.5 rounded-lg border border-cta/40 bg-cta/10 px-3 py-1.5 text-left text-xs font-medium text-cta hover:bg-cta/15">
             <Play className="size-3 shrink-0 fill-current" /> Tour: {t.label}
           </button>
         ))}
         {answer.book && (
-          <button type="button" onClick={onBook} className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-medium text-accent-foreground hover:bg-accent/90">
+          <button type="button" onClick={onBook} className="inline-flex items-center gap-1.5 rounded-lg bg-cta px-3 py-1.5 text-xs font-medium text-cta-foreground hover:bg-cta/90">
             Schedule a demo
           </button>
         )}
@@ -405,7 +405,7 @@ function BuildStep({ answers, active, added, onToggle, onConfirm }: { answers: s
           return (
             <li key={o}>
               <button type="button" disabled={!active} onClick={() => toggle(o)} aria-pressed={on} className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-white/5 disabled:cursor-default disabled:hover:bg-transparent">
-                <span className={cn('grid size-6 shrink-0 place-items-center rounded-md border transition-colors', on ? 'border-accent bg-accent text-accent-foreground' : 'border-white/25')}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>
+                <span className={cn('grid size-6 shrink-0 place-items-center rounded-md border transition-colors', on ? 'border-cta bg-cta text-cta-foreground' : 'border-white/25')}>{on ? <Check className="size-3.5" /> : <Plus className="size-3.5" />}</span>
                 {`Add ${o.toLowerCase()}`}
               </button>
             </li>
@@ -435,11 +435,11 @@ function ShareStep({ answers, onBook }: { answers: string[]; onBook: () => void 
       <p className="font-medium">Ready to share your evaluation brief?</p>
       <p className="text-sm leading-relaxed text-muted-foreground">Publish a secure link for your leadership, download it as a PDF, or turn it into presentation-ready slides, so you’re ready for any conversation.</p>
       <div className={cn('flex flex-col items-start gap-2', published && 'opacity-40')}>
-        <button type="button" disabled={published} onClick={() => setPublished(true)} className={cn(btn, 'bg-accent text-accent-foreground')}>
+        <button type="button" disabled={published} onClick={() => setPublished(true)} className={cn(btn, 'bg-cta text-cta-foreground')}>
           Publish a secure link <Lock className="size-3.5" />
         </button>
-        <button type="button" disabled={published} onClick={() => setNote('Your PDF is being prepared (prototype).')} className={cn(btn, 'border border-accent/50 text-foreground')}>Download as PDF</button>
-        <button type="button" disabled={published} onClick={() => setNote('Your slides are being prepared (prototype).')} className={cn(btn, 'border border-accent/50 text-foreground')}>Convert to PPT slides</button>
+        <button type="button" disabled={published} onClick={() => setNote('Your PDF is being prepared (prototype).')} className={cn(btn, 'border border-cta/50 text-foreground')}>Download as PDF</button>
+        <button type="button" disabled={published} onClick={() => setNote('Your slides are being prepared (prototype).')} className={cn(btn, 'border border-cta/50 text-foreground')}>Convert to PPT slides</button>
       </div>
       {note && !published && <p className="text-xs text-accent" role="status">{note}</p>}
       {published && (
@@ -447,11 +447,11 @@ function ShareStep({ answers, onBook }: { answers: string[]; onBook: () => void 
           <p className="text-sm leading-relaxed text-muted-foreground">Your secure link is ready to share. Anyone with access can view it online or download it as a PDF or slides.</p>
           <div className="flex items-center gap-2">
             <span className="min-w-0 flex-1 truncate rounded-lg border px-3 py-2 font-mono text-xs text-accent">{link}</span>
-            <button type="button" aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText(link).catch(() => {}); setCopied(true) }} className="grid size-8 shrink-0 place-items-center rounded-lg border text-muted-foreground hover:text-accent">
+            <button type="button" aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText(link).catch(() => {}); setCopied(true) }} className="grid size-8 shrink-0 place-items-center rounded-lg border text-muted-foreground hover:text-cta">
               {copied ? <Check className="size-4 text-accent" /> : <Copy className="size-4" />}
             </button>
           </div>
-          <button type="button" onClick={onBook} className="mt-1 inline-flex items-center gap-1.5 self-start rounded-lg border px-3 py-1.5 text-xs hover:border-accent/60 hover:text-accent">
+          <button type="button" onClick={onBook} className="mt-1 inline-flex items-center gap-1.5 self-start rounded-lg border px-3 py-1.5 text-xs hover:border-cta/60 hover:text-cta">
             Schedule a demo with your team
           </button>
         </div>

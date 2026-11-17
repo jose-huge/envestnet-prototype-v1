@@ -9,11 +9,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
-        accent: 'bg-accent text-accent-foreground shadow-xs hover:bg-accent/90',
+        accent: 'bg-cta text-cta-foreground shadow-xs hover:bg-cta/90',
         outline: 'border bg-background/40 shadow-xs hover:bg-secondary backdrop-blur',
         secondary: 'bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80',
         ghost: 'hover:bg-secondary hover:text-foreground',
-        link: 'text-accent underline-offset-4 hover:underline',
+        link: 'text-cta underline-offset-4 hover:underline',
       },
       size: {
         default: 'h-9 px-4 py-2 has-[>svg]:px-3',

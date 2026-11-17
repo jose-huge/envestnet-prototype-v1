@@ -9,7 +9,7 @@ Vite + React 19 + TypeScript, Tailwind v4, shadcn/ui (hand-written in `src/compo
 Headline: "Everything your practice runs on, connected." The Dial (control slider: Build / Run / Mix / Hand off, plus advisor/firm-leader toggle) rebuilds the page live. Personalization is self-declared only (no CRM data in MVP). Existing-client mode (`dial.client`: products in use, cross-sell copy) has no on-page control: in production it switches on when the visitor is logged in. In the prototype, preview it with `window.__PREVIEW = { client: true }`.
 
 ## Page order (src/App.tsx)
-Hero + Dial (dark, 3D constellation on desktop, 90% viewport height) → ForYou ("For [advisors ▾] who [run the portfolios ▾]" + four numbered product cards, each with a tour and a "Go deeper" read) → Explainer (what Envestnet is + stats) → First 90 days → Firms like yours (RIA stories) → Next step (dark, one Schedule a demo action) → Close (promo, insights gallery, subscribe) → FAQ → Footer (dark). The AI assistant (AiDock) floats on top; building a business case opens BriefCanvas beside the chat.
+Hero + Dial (dark, a 2D tile graphic that lights with the Dial: full grid on wide desktop, two rows on phones and tablets) → ForYou ("For [advisors ▾] who [run the portfolios ▾]" + four numbered product cards, each with a tour and a "Go deeper" read) → Explainer (what Envestnet is + stats) → First 90 days → Firms like yours (RIA stories) → Next step (dark, one Schedule a demo action) → Close (promo, insights gallery, subscribe) → FAQ → Footer (dark). The AI assistant (AiDock) floats on top; building a business case opens BriefCanvas beside the chat.
 
 ## Where things live
 - All Dial copy, nodes, edges: `src/data/dial.ts`
@@ -24,4 +24,4 @@ Hero + Dial (dark, 3D constellation on desktop, 90% viewport height) → ForYou 
 - Never present placeholder numbers or quotes as real. Keep "Illustrative" / "Figure to lock" / "Sample data" labels until Envestnet supplies approved data.
 - Figures still to lock: platform assets ($6.2T / $6.5T / $7.4T / "nearly $8T"), RIA count (1,800 / 2,400 / 2,700).
 - Respect prefers-reduced-motion. Keep layouts working at phone width.
-- Copy voice: direct, specific, numeric, no hype.
+- Copy voice, matched to envestnet.com: plain, warm and professional. Talk to the advisor as "you" and use "we" for Envestnet. Lead with the advisor's work (time, clients, growth) and name the product second. Full sentences, commas not dashes, specific numbers and named products, and "can help" / "may" for claims that aren't proven. CTAs are plain ("Schedule a demo", "Learn more", "Let's talk about your tech stack"). Avoid what makes copy read as machine-written: paired fragments ("Build it once. Run it everywhere."), "X, not Y" contrasts, parallel slogans, triplets, and words like unlock, seamless, supercharge, harness, elevate and leverage.

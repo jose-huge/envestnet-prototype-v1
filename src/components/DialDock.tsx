@@ -27,7 +27,7 @@ export function DialDock({ visible, dial, resolved, setDial }: { visible: boolea
               type="button"
               onClick={() => setDial({ role: dial.role === 'leader' ? 'advisor' : 'leader' })}
               title={`Switch to ${dial.role === 'leader' ? 'advisor' : 'firm leader'}`}
-              className="cursor-pointer rounded-sm underline decoration-white/30 decoration-dotted underline-offset-4 transition-colors hover:text-accent hover:decoration-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="cursor-pointer rounded-sm underline decoration-white/30 decoration-dotted underline-offset-4 transition-colors hover:text-cta hover:decoration-cta focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               {dial.role === 'leader' ? 'Firm leader' : 'Advisor'}
             </button>

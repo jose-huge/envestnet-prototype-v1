@@ -66,7 +66,7 @@ function StepCard({ step, ctx }: { step: number; ctx: Ctx }) {
             type="button"
             onClick={() => ctx.calls.openTour(n.tour)}
             aria-label={`${n.title}: ${n.tourTitle}. Watch the tour.`}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-accent/40 px-3.5 text-sm font-medium text-accent transition-colors hover:bg-foreground hover:text-background"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cta/40 px-3.5 text-sm font-medium text-cta transition-colors hover:bg-foreground hover:text-background"
           >
             Tour <ArrowRight className="size-4" />
           </button>

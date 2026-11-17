@@ -149,7 +149,7 @@ export function MobileShowcase({ src }: { src: string }) {
     <div
       ref={stage}
       onWheel={onWheel}
-      className="relative isolate size-full overflow-hidden bg-[radial-gradient(60%_70%_at_50%_30%,oklch(0.32_0.07_235/0.55),transparent_70%),radial-gradient(45%_55%_at_90%_95%,oklch(0.46_0.18_268/0.22),transparent_70%),linear-gradient(180deg,#06182a,#020f1c)]"
+      className="relative isolate size-full overflow-hidden bg-[radial-gradient(60%_70%_at_50%_30%,oklch(0.42_0.02_250/0.5),transparent_70%),radial-gradient(45%_55%_at_90%_95%,oklch(0.5_0.03_255/0.18),transparent_70%),linear-gradient(180deg,#1b2127,#12161a)]"
     >
       {/* The hero's selections, outside the phone: alternate sides, the right column a little lower. */}
       <div ref={heroLayer} className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0 }}>
@@ -186,7 +186,7 @@ export function MobileShowcase({ src }: { src: string }) {
       </div>
 
       <div
-        className="absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[2.75rem] border-[#1c3347] bg-background shadow-[0_40px_120px_-20px_rgba(0,0,0,0.8)]"
+        className="absolute top-1/2 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[2.75rem] border-[#2f3a44] bg-background shadow-[0_40px_120px_-20px_rgba(0,0,0,0.8)]"
         style={{ width: layout.phoneW, height: layout.phoneH, borderWidth: BEZEL }}
       >
         <div style={{ width: PHONE_W, height: PHONE_H, transform: `scale(${layout.s})`, transformOrigin: 'top left' }}>

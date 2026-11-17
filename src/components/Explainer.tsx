@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { EXPLAINER } from '@/data/content'
-import { STATS } from '@/components/Proof'
 import { gsap, useReveal } from '@/lib/motion'
 
 // Beat 3: answer "what does Envestnet do?" before anyone has to ask sales.
@@ -47,25 +46,9 @@ export function Explainer({ reduced }: { reduced: boolean }) {
         <div className="min-w-0">
           <h2 data-reveal className="text-[clamp(2.2rem,4.8vw,4rem)] leading-[1] font-semibold text-balance">{EXPLAINER.headline}</h2>
           <p data-reveal className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">{EXPLAINER.body}</p>
-          <a data-reveal href="#" className="mt-8 inline-flex items-center gap-2 font-medium text-accent">
+          <a data-reveal href="#" className="mt-8 inline-flex items-center gap-2 font-medium text-cta">
             What is Envestnet <ArrowRight className="size-4" />
           </a>
-          {/* Proof: the four sourced stats, as a 2x2 grid under the copy */}
-          <dl data-reveal className="mt-12 grid max-w-lg grid-cols-2 gap-x-8 gap-y-8 border-t pt-8">
-            {STATS.map((s) => (
-              <div key={s.label} className="flex flex-col gap-1.5">
-                <dd className="order-1 font-display text-4xl font-semibold tracking-tight tabular-nums">{s.value}</dd>
-                <dt className="order-2 text-sm leading-snug">{s.label}</dt>
-                <p className="order-3 font-mono text-[10px] tracking-wide text-muted-foreground uppercase">
-                  {s.url ? (
-                    <span className="underline decoration-dotted underline-offset-4 transition-colors hover:text-accent">{s.meta}</span>
-                  ) : (
-                    s.meta
-                  )}
-                </p>
-              </div>
-            ))}
-          </dl>
         </div>
 
         {/* The jobs, connected: sample cards floating along one flowing line. */}
@@ -115,7 +98,7 @@ function Card({ box, kicker, title, meta, ring }: { box: string; kicker: string;
   return (
     <div
       data-box
-      className={`absolute ${box} rounded-2xl border border-white/70 bg-white p-4 shadow-[0_10px_30px_-12px_rgba(20,60,70,0.3)] ring-4 ring-white/40`}
+      className={`absolute ${box} rounded-2xl border border-white/70 bg-white p-4 shadow-[0_10px_30px_-12px_rgba(20,30,40,0.3)] ring-4 ring-white/40`}
     >
       <p className="font-mono text-[10px] tracking-wide text-muted-foreground uppercase">{kicker}</p>
       <div className="mt-2 flex items-center gap-3">

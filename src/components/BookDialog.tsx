@@ -59,7 +59,7 @@ export function BookDialog({ open, onOpenChange, dial, resolved, onTour }: Props
                   type="button"
                   aria-pressed={mode === o.k}
                   onClick={() => setMode(o.k)}
-                  className={cn('flex items-center gap-3 rounded-xl border p-3 text-left transition-colors [&_svg]:size-4', mode === o.k ? 'border-accent bg-accent/10 [&_svg]:text-accent' : 'hover:border-foreground/30 [&_svg]:text-muted-foreground')}
+                  className={cn('flex items-center gap-3 rounded-xl border p-3 text-left transition-colors [&_svg]:size-4', mode === o.k ? 'border-cta bg-cta/10 [&_svg]:text-cta' : 'hover:border-foreground/30 [&_svg]:text-muted-foreground')}
                 >
                   {o.icon}
                   <span><span className="block text-sm font-medium">{o.label}</span><span className="block text-xs text-muted-foreground">{o.sub}</span></span>
@@ -97,7 +97,7 @@ export function BookDialog({ open, onOpenChange, dial, resolved, onTour }: Props
                         key={s}
                         type="button"
                         onClick={() => setSlot(s)}
-                        className={cn('rounded-md border px-2 py-2 text-sm transition-colors hover:border-foreground/40', slot === s && 'border-accent bg-accent/15 text-accent')}
+                        className={cn('rounded-md border px-2 py-2 text-sm transition-colors hover:border-foreground/40', slot === s && 'border-cta bg-cta/15 text-cta')}
                       >
                         {s}
                       </button>

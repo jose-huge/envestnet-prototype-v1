@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '@/lib/motion'
-import { ArrowLeft, ArrowRight, ChevronDown, ChevronRight, Mail, Megaphone } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { INSIGHTS, PROMOS } from '@/data/content'
+import { INSIGHTS } from '@/data/content'
 import { STOPS, type DialState } from '@/data/dial'
 import { useReveal } from '@/lib/motion'
 import { cn } from '@/lib/utils'
@@ -12,60 +10,13 @@ import { cn } from '@/lib/utils'
 // Beat 7: catch the visitors who didn't book, serve the ones who came to log in.
 export function Close({ dial, reduced }: { dial: DialState; reduced: boolean }) {
   const root = useRef<HTMLElement>(null)
-  const [subscribed, setSubscribed] = useState(false)
   useReveal(root, reduced)
-  const who = dial.client ? 'client' : dial.role === 'leader' ? 'leader' : 'advisor'
-  const promo = PROMOS[who][STOPS[dial.stop].key]
 
   return (
     <section ref={root} id="insights" className="scroll-mt-20 border-t px-4 py-24 sm:px-6">
       <div className="mx-auto max-w-7xl">
-        {/* Promotion container: marketing edits it in the CMS; the Dial answer picks which version shows */}
-        <div data-reveal data-flip="promo" className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/15 via-card to-card p-6 sm:p-8">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <Megaphone className="size-4 text-accent" />
-                <span className="font-mono text-[11px] tracking-wide text-accent uppercase" data-swap key={promo.kicker}>{promo.kicker}</span>
-                <Badge variant="outline" className="font-mono text-[10px] uppercase">Promotion container · set by your Dial</Badge>
-              </div>
-              <p className="mt-3 font-display text-[clamp(1.4rem,2.6vw,2rem)] leading-tight font-semibold" data-swap key={promo.title}>{promo.title}</p>
-            </div>
-            <Button variant="accent" size="lg" className="shrink-0">
-              <span data-swap key={promo.cta}>{promo.cta}</span> <ArrowRight />
-            </Button>
-          </div>
-        </div>
-
         {/* Related, dated thought leadership: a Stripe-style gallery. One story open, the rest as slivers. */}
         <InsightsGallery dial={dial} />
-
-        {/* Subscribe: email + role, nothing else */}
-        <div data-reveal className="mt-20 grid gap-6 rounded-2xl border bg-card/50 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-          <div>
-            <p className="flex items-center gap-2 font-display text-2xl font-semibold"><Mail className="size-5 text-accent" />One email a quarter</p>
-            <p className="mt-2 text-muted-foreground">What shipped, the latest Envestnet research, and one client story.</p>
-          </div>
-          {subscribed ? (
-            <p className="text-accent" role="status">You’re in. First issue lands in early December.</p>
-          ) : (
-            <form className="flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); setSubscribed(true) }}>
-              <label className="sr-only" htmlFor="sub-email">Work email</label>
-              <Input id="sub-email" type="email" required placeholder="Work email" className="h-11" />
-              <label className="sr-only" htmlFor="sub-role">Role</label>
-              <div className="relative shrink-0 sm:w-44">
-                <select id="sub-role" className="h-11 w-full appearance-none rounded-md border border-input bg-transparent pr-9 pl-3 text-sm" defaultValue={dial.role === 'leader' ? 'leader' : 'advisor'}>
-                <option value="advisor" className="bg-card">Advisor</option>
-                <option value="leader" className="bg-card">Firm leader</option>
-                <option value="ops" className="bg-card">Operations</option>
-                <option value="enterprise" className="bg-card">Enterprise</option>
-              </select>
-                <ChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
-              </div>
-              <Button type="submit" size="lg" className="h-11">Subscribe</Button>
-            </form>
-          )}
-        </div>
       </div>
     </section>
   )
@@ -119,10 +70,10 @@ function InsightsGallery({ dial }: { dial: DialState }) {
     el.releasePointerCapture?.(e.pointerId)
     el.style.scrollSnapType = '' // snaps back to the nearest card
   }
-  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-accent/50 hover:text-accent disabled:pointer-events-none disabled:opacity-40'
+  const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-cta/50 hover:text-cta disabled:pointer-events-none disabled:opacity-40'
 
   return (
-    <div className="mt-20">
+    <div>
       <div className="flex items-end justify-between gap-4">
         <div data-reveal>
           <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] leading-[1.05] font-semibold">The latest from Envestnet</h2>
@@ -166,7 +117,7 @@ function InsightsGallery({ dial }: { dial: DialState }) {
         <div className="mt-3 flex justify-center">
           {items.map((x, i) => (
             <button key={x.title} type="button" aria-label={`Show: ${x.title}`} aria-current={i === slide} onClick={() => slideTo(i)} className="grid h-6 w-5 place-items-center">
-              <span className={cn('h-1.5 rounded-full transition-all duration-300', i === slide ? 'w-5 bg-accent' : 'w-1.5 bg-foreground/20')} />
+              <span className={cn('h-1.5 rounded-full transition-all duration-300', i === slide ? 'w-5 bg-cta' : 'w-1.5 bg-foreground/20')} />
             </button>
           ))}
         </div>
