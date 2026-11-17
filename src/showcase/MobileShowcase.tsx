@@ -37,6 +37,27 @@ export function MobileShowcase({ src }: { src: string }) {
   const reduced = usePrefersReducedMotion()
   const [chatOn, setChatOn] = useState(false)
   const chatRef = useRef(false)
+  // The chat stays mounted for a moment after it is no longer wanted, so it can slide back out to the right.
+  const [chatShown, setChatShown] = useState(false)
+  const [chatLeaving, setChatLeaving] = useState(false)
+  const chatExit = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    window.clearTimeout(chatExit.current)
+    if (chatOn) {
+      setChatShown(true)
+      setChatLeaving(false)
+      return
+    }
+    setChatLeaving(true)
+    chatExit.current = window.setTimeout(
+      () => {
+        setChatShown(false)
+        setChatLeaving(false)
+      },
+      reduced ? 0 : 500,
+    )
+    return () => window.clearTimeout(chatExit.current)
+  }, [chatOn, reduced])
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [dial, setDialState] = useState<DialState>({ stop: 1, role: 'advisor', client: false })
 
@@ -101,9 +122,10 @@ export function MobileShowcase({ src }: { src: string }) {
       let p = 0
       let o = 0
       if (first && section) {
-        // In: as step 1 rises into the phone. Out: as the section leaves the top.
+        // In: as step 1 rises into the phone. Out: the fan tucks back behind the phone as the end of the section comes up, finishing
+        // (section bottom at 65% of the screen) before the side chat arrives (explainer top at 50%), so the two never overlap.
         p = ease(clamp01((vh * 0.78 - first.top) / (vh * 0.4)))
-        o = ease(clamp01((vh * 0.55 - section.bottom) / (vh * 0.35)))
+        o = ease(clamp01((vh * 0.95 - section.bottom) / (vh * 0.3)))
       }
 
       // The hero's selections sit beside the phone at the top and lift away as it scrolls on.
@@ -113,7 +135,7 @@ export function MobileShowcase({ src }: { src: string }) {
         hl.style.opacity = String(1 - hp)
         hl.style.transform = `translateY(${-hp * 24}px)`
         // Hover works only while it is visible, so a faded graphic never pops a tooltip.
-        if (heroGfx.current) heroGfx.current.style.pointerEvents = hp < 0.5 ? 'auto' : 'none'
+        if (heroGfx.current) heroGfx.current.inert = hp >= 0.5
       }
 
       // The assistant is here while the explainer crosses the middle of the phone: it arrives when the section's top is half way
@@ -175,16 +197,18 @@ export function MobileShowcase({ src }: { src: string }) {
         <div
           ref={heroGfx}
           className="absolute top-1/2 -translate-y-1/2"
-          style={{ width: gfxW, left: `calc(50% + ${layout.phoneW / 2 - 40}px)`, pointerEvents: 'none' }}
+          style={{ width: gfxW, left: `calc(50% + ${layout.phoneW / 2 - 40}px)` }}
         >
           <HeroGraphic resolved={resolved} />
         </div>
       </div>
 
       {/* The assistant, playing a conversation to the right of the phone. */}
-      {chatOn && (
+      {chatShown && (
         <div
-          className="absolute top-1/2 z-20 -translate-y-1/2 animate-in fade-in slide-in-from-right-8 duration-700 motion-reduce:animate-none"
+          className={`absolute top-1/2 z-20 -translate-y-1/2 motion-reduce:animate-none ${
+            chatLeaving ? 'pointer-events-none animate-out fade-out slide-out-to-right-8 fill-mode-forwards duration-500' : 'animate-in fade-in slide-in-from-right-8 duration-700'
+          }`}
           style={{ left: `calc(50% + ${layout.phoneW / 2 + 28}px)`, width: chatW }}
         >
           <ChatDemo key={`${dial.stop}-${dial.role}`} dial={dial} reduced={reduced} onTour={calls.openTour} onBook={calls.openBook} style={{ maxHeight: layout.h - 48 }} />

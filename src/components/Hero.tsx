@@ -46,11 +46,11 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
 
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 pt-10 pb-8 sm:px-6">
         {/* Wide desktop only: the platform as tiles, lit by the Dial. Smaller screens get the atmosphere alone. */}
-        <div data-hero-in className="absolute top-1/2 -right-8 z-10 hidden w-[clamp(26rem,46vw,46rem)] -translate-y-1/2 xl:block">
+        <div data-hero-in className="pointer-events-none absolute top-1/2 -right-8 z-10 hidden w-[clamp(26rem,46vw,46rem)] -translate-y-1/2 xl:block">
           <HeroGraphic resolved={resolved} />
         </div>
         <div className="max-w-2xl">
-          <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold">
+          <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] font-semibold lg:text-[clamp(2.08rem,4.96vw,4rem)]">
             <span data-swap key={stop.key}>{stop.hero}</span>
           </h1>
           <p data-hero-in className={`mt-6 max-w-xl text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>

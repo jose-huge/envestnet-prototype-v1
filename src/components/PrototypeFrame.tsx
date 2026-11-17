@@ -10,7 +10,7 @@ type View = 'desktop' | 'mobile'
 // presentation (src/showcase) with the live phone pinned and cards fanning out of it as you scroll.
 // Open the prototype directly with ?embed=1 (or ?toolbar=0) to skip this shell.
 export function PrototypeFrame() {
-  const [view, setView] = useState<View>('desktop')
+  const [view, setView] = useState<View>('mobile')
   const [hidden, setHidden] = useState(false)
   const src = `${window.location.pathname}?embed=1`
 

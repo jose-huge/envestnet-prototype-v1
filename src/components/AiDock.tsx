@@ -13,7 +13,7 @@ type Msg = { role: 'user'; text: string } | { role: 'ai'; answer: Answer } | { r
 // Desktop: the first question opens a side panel (the page shifts over to make room). Phones: a bottom sheet.
 // "Build a business case" also opens a canvas where the document fills in as the questions are answered.
 // Answers are scripted and sourced (prototype only).
-export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: boolean; dial: DialState; resolved: Resolved; setDial: (n: Partial<DialState>) => void; onTour: (t: TourKey) => void; onBook: () => void }) {
+export function AiDock({ visible, autoMinimize = false, dial, resolved, onTour, onBook }: { visible: boolean; autoMinimize?: boolean; dial: DialState; resolved: Resolved; setDial: (n: Partial<DialState>) => void; onTour: (t: TourKey) => void; onBook: () => void }) {
   const dock = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const reduced = usePrefersReducedMotion()
@@ -28,6 +28,18 @@ export function AiDock({ visible, dial, resolved, onTour, onBook }: { visible: b
   const [panelMode, setPanelMode] = useState(false)
   useEffect(() => { if (open) setPanelMode(true) }, [open])
   const closePanel = () => { setOpen(false); setMinimized(true); setCanvas(false) }
+  // The page can fold the dock down to the bubble (and bring it back) as the visitor scrolls past where it was introduced.
+  const autoMinimized = useRef(false)
+  useEffect(() => {
+    if (autoMinimize) {
+      autoMinimized.current = true
+      setInline(false)
+      setMinimized(true)
+    } else if (autoMinimized.current) {
+      autoMinimized.current = false
+      setMinimized(false)
+    }
+  }, [autoMinimize])
   const inlineScroller = useRef<HTMLDivElement>(null)
   // The section in the middle of the screen: suggested prompts and the placeholder follow it.
   const [section, setSection] = useState('top')

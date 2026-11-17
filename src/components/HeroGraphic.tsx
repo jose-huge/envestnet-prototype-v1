@@ -44,7 +44,7 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
   const inUse = new Set<NodeKey>(resolved.inUse)
 
   return (
-    <div className={cn('relative aspect-square w-full', className)}>
+    <div className={cn('pointer-events-none relative aspect-square w-full', className)}>
       {/* soft light behind the grid */}
       <div aria-hidden className="pointer-events-none absolute -inset-[12%] bg-[radial-gradient(45%_45%_at_50%_45%,oklch(0.6_0.02_250/0.22),transparent_70%),radial-gradient(40%_40%_at_60%_70%,oklch(0.5_0.03_255/0.2),transparent_70%)]" />
 
@@ -72,7 +72,7 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
         const [r, c] = CELL[n.key]
         const below = r < 3 // tooltip drops under the tile, except on the bottom row
         return (
-          <div key={n.key} className="absolute" style={{ ...cellStyle(CELL[n.key]), zIndex: isHover ? 30 : 1 }}>
+          <div key={n.key} className="pointer-events-auto absolute" style={{ ...cellStyle(CELL[n.key]), zIndex: isHover ? 30 : 1 }}>
             <div
               tabIndex={0}
               aria-label={`${n.title}. ${n.line}`}

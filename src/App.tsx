@@ -38,6 +38,7 @@ export default function App() {
   // Phones: the chat bar waits until the section after "For advisors who…" (the explainer) is coming into view.
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches)
   const [pastForYou, setPastForYou] = useState(false)
+  const [pastExplainer, setPastExplainer] = useState(false)
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)')
     const on = () => setNarrow(mq.matches)
@@ -47,10 +48,13 @@ export default function App() {
   useEffect(() => {
     const el = document.getElementById('explainer')
     if (!el) return
-    // Phones: the bar is here once the explainer's top is half way up the screen. In the Mobile presentation it also leaves when
-    // the explainer's bottom is half way up (a zero-height band across the middle of the screen), together with the side chat
-    // (src/showcase). On a real phone it stays once reached, so the assistant is still there lower down.
-    const io = new IntersectionObserver(([e]) => setPastForYou(IS_SHOWCASE ? e.isIntersecting : e.isIntersecting || e.boundingClientRect.top < 0), {
+    // Phones: the bar is here once the explainer's top is half way up the screen. In the Mobile presentation it folds down to the
+    // chat bubble when the explainer's bottom is half way up (a zero-height band across the middle of the screen), as the side
+    // chat (src/showcase) slides away. On a real phone it stays once reached, so the assistant is still there lower down.
+    const io = new IntersectionObserver(([e]) => {
+      setPastForYou(IS_SHOWCASE ? e.isIntersecting : e.isIntersecting || e.boundingClientRect.top < 0)
+      setPastExplainer(!e.isIntersecting && e.boundingClientRect.bottom < window.innerHeight / 2)
+    }, {
       rootMargin: IS_SHOWCASE ? '-50% 0px -50% 0px' : '0px 0px -50% 0px',
     })
     io.observe(el)
@@ -133,7 +137,7 @@ export default function App() {
         <Faq reduced={reduced} />
       </main>
       <SiteFooter />
-      <AiDock visible={dockVisible && (!narrow || pastForYou)} dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
+      <AiDock visible={dockVisible && (!narrow || pastForYou)} autoMinimize={IS_SHOWCASE && pastExplainer} dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
       <TourDialog tour={tour} onOpenChange={(o) => !o && setTour(null)} onBook={() => { setTour(null); setBookOpen(true) }} />
       <BookDialog open={bookOpen} onOpenChange={setBookOpen} dial={dial} resolved={resolved} onTour={setTour} />
     </div>
