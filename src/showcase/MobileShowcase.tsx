@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { HeroTile, heroKeys } from '@/components/HeroGraphic'
+import { HeroGraphic } from '@/components/HeroGraphic'
 import { resolve, type DialState, type TourKey } from '@/data/dial'
+import { usePrefersReducedMotion } from '@/lib/motion'
+import { ChatDemo } from './ChatDemo'
 import { FOR_YOU_CARDS, type Calls } from './forYouFan'
 
 // Mobile view = the real prototype, live in a phone, on a full-width stage. The phone scrolls and clicks exactly
 // like the prototype does (it is the prototype, in an iframe, so it gets true phone breakpoints). The one staged
-// staged moments, both read from the phone's scroll position (they never drive it): at the top, the pieces this answer
-// uses sit on the stage either side of the phone; while "For [advisors] who…" is in the phone, steps 2–4 fan out of it.
+// staged moments, both read from the phone's scroll position (they never drive it): at the top, the desktop tile graphic
+// floats to the right of the phone and follows the Dial; while "For [advisors] who…" is in the phone, steps 2–4 fan out of it;
+// while the explainer is crossing the middle of the phone, the assistant plays a short conversation to its right.
 
 const PHONE_W = 390
 const PHONE_H = 844
@@ -30,6 +33,10 @@ export function MobileShowcase({ src }: { src: string }) {
   const frame = useRef<HTMLIFrameElement>(null)
   const cardEls = useRef<(HTMLDivElement | null)[]>([])
   const heroLayer = useRef<HTMLDivElement>(null)
+  const heroGfx = useRef<HTMLDivElement>(null)
+  const reduced = usePrefersReducedMotion()
+  const [chatOn, setChatOn] = useState(false)
+  const chatRef = useRef(false)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [dial, setDialState] = useState<DialState>({ stop: 1, role: 'advisor', client: false })
 
@@ -105,6 +112,17 @@ export function MobileShowcase({ src }: { src: string }) {
         const hp = ease(clamp01(win.scrollY / (vh * 0.5)))
         hl.style.opacity = String(1 - hp)
         hl.style.transform = `translateY(${-hp * 24}px)`
+        // Hover works only while it is visible, so a faded graphic never pops a tooltip.
+        if (heroGfx.current) heroGfx.current.style.pointerEvents = hp < 0.5 ? 'auto' : 'none'
+      }
+
+      // The assistant is here while the explainer crosses the middle of the phone: it arrives when the section's top is half way
+      // up, and leaves when its bottom is. Scrolling out either way resets it.
+      const ex = d.querySelector('#explainer')?.getBoundingClientRect()
+      const on = !!ex && ex.top < vh * 0.5 && ex.bottom > vh * 0.5
+      if (on !== chatRef.current) {
+        chatRef.current = on
+        setChatOn(on)
       }
 
       FOR_YOU_CARDS.forEach((c, i) => {
@@ -140,10 +158,11 @@ export function MobileShowcase({ src }: { src: string }) {
   }
 
   const ctx = { dial, resolved, calls }
-  const keys = heroKeys(resolved)
-  const answer = keys.join('>')
-  const tileW = Math.max(150, Math.min(250, (layout.w - layout.phoneW) / 2 - 56))
-  const sideX = layout.phoneW / 2 + 32
+  // The desktop graphic fills the free space right of the phone. Its faint outer ring tucks behind the phone and runs off the edge,
+  // so the tiles themselves (the middle 60%) get as large as the room allows.
+  const free = (layout.w - layout.phoneW) / 2
+  const gfxW = Math.max(300, Math.min(680, free * 1.2))
+  const chatW = Math.max(240, Math.min(440, free - 40))
 
   return (
     <div
@@ -151,23 +170,26 @@ export function MobileShowcase({ src }: { src: string }) {
       onWheel={onWheel}
       className="relative isolate size-full overflow-hidden bg-[radial-gradient(60%_70%_at_50%_30%,oklch(0.42_0.02_250/0.5),transparent_70%),radial-gradient(45%_55%_at_90%_95%,oklch(0.5_0.03_255/0.18),transparent_70%),linear-gradient(180deg,#1b2127,#12161a)]"
     >
-      {/* The hero's selections, outside the phone: alternate sides, the right column a little lower. */}
+      {/* The hero graphic, outside the phone: the desktop tile grid, floating to the right. */}
       <div ref={heroLayer} className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0 }}>
-        {([-1, 1] as const).map((side) => (
-          <ul
-            key={`${side}-${answer}`}
-            aria-label="What this answer uses"
-            className="absolute top-1/2 flex flex-col gap-3"
-            style={{
-              width: tileW,
-              ...(side < 0 ? { right: `calc(50% + ${sideX}px)` } : { left: `calc(50% + ${sideX}px)` }),
-              transform: `translateY(calc(-50% ${side < 0 ? '-' : '+'} 30px))`,
-            }}
-          >
-            {keys.map((k, i) => ((i % 2 === 0) === (side < 0) ? <HeroTile key={k} nodeKey={k} index={i} inUse={resolved.inUse.includes(k)} /> : null))}
-          </ul>
-        ))}
+        <div
+          ref={heroGfx}
+          className="absolute top-1/2 -translate-y-1/2"
+          style={{ width: gfxW, left: `calc(50% + ${layout.phoneW / 2 - 40}px)`, pointerEvents: 'none' }}
+        >
+          <HeroGraphic resolved={resolved} />
+        </div>
       </div>
+
+      {/* The assistant, playing a conversation to the right of the phone. */}
+      {chatOn && (
+        <div
+          className="absolute top-1/2 z-20 -translate-y-1/2 animate-in fade-in slide-in-from-right-8 duration-700 motion-reduce:animate-none"
+          style={{ left: `calc(50% + ${layout.phoneW / 2 + 28}px)`, width: chatW }}
+        >
+          <ChatDemo key={`${dial.stop}-${dial.role}`} dial={dial} reduced={reduced} onTour={calls.openTour} onBook={calls.openBook} style={{ maxHeight: layout.h - 48 }} />
+        </div>
+      )}
 
       {/* Fan cards sit behind the phone and slide out from its edges, so they never cover what you tap in it. */}
       <div className="pointer-events-none absolute inset-0 z-0">
@@ -178,7 +200,7 @@ export function MobileShowcase({ src }: { src: string }) {
               cardEls.current[i] = el
             }}
             className="absolute top-1/2 left-1/2 will-change-transform"
-            style={{ width: CARD_BASE, opacity: 0, pointerEvents: 'none', zIndex: i + 1 }}
+            style={{ width: CARD_BASE, opacity: 0, pointerEvents: 'none', zIndex: c.z ?? i + 1 }}
           >
             {c.render(ctx)}
           </div>

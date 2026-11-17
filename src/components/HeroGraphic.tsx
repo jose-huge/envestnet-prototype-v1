@@ -84,9 +84,9 @@ export function HeroGraphic({ resolved, className }: { resolved: Resolved; class
                 'group relative flex size-full cursor-default flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 text-center outline-none transition-all duration-500 ease-out',
                 'focus-visible:ring-2 focus-visible:ring-ring',
                 on
-                  ? 'border-white/20 bg-gradient-to-b from-white/[0.13] to-white/[0.04] text-white shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)]'
+                  ? 'border-white/65 bg-gradient-to-b from-white/[0.2] to-white/[0.07] text-white shadow-[0_0_0_3px_rgba(255,255,255,0.1),0_0_28px_-6px_rgba(255,255,255,0.28),0_8px_30px_-12px_rgba(0,0,0,0.6)]'
                   : 'border-white/[0.07] bg-white/[0.025] text-white/35',
-                isHover && 'z-10 -translate-y-1 scale-[1.06] border-white/40 from-white/[0.2] to-white/[0.07] text-white',
+                isHover && 'z-10 -translate-y-1 scale-[1.06] border-white from-white/[0.28] to-white/[0.1] text-white shadow-[0_0_0_4px_rgba(255,255,255,0.18),0_0_36px_-4px_rgba(255,255,255,0.4),0_12px_30px_-12px_rgba(0,0,0,0.6)]',
                 hover && !isHover && on && 'opacity-60',
               )}
             >
@@ -138,7 +138,7 @@ export function HeroGraphicMini({ resolved, className }: { resolved: Resolved; c
             key={key}
             style={{ animationDelay: `${i * 70}ms` }}
             className={cn(
-              'animate-in fade-in zoom-in-95 slide-in-from-bottom-2 relative flex min-h-[3.75rem] rounded-xl border border-white/[0.13] bg-white/[0.07] text-white duration-500 fill-mode-both motion-reduce:animate-none',
+              'animate-in fade-in zoom-in-95 slide-in-from-bottom-2 relative flex min-h-[3.75rem] rounded-xl border border-white/60 bg-white/[0.12] text-white shadow-[0_0_0_2px_rgba(255,255,255,0.08)] duration-500 fill-mode-both motion-reduce:animate-none',
               three ? 'col-span-2 flex-col items-center justify-center gap-1 px-2 py-2.5 text-center' : 'col-span-3 items-center gap-2.5 px-3 py-2.5',
             )}
           >
@@ -149,26 +149,5 @@ export function HeroGraphicMini({ resolved, className }: { resolved: Resolved; c
         )
       })}
     </ol>
-  )
-}
-
-// The pieces a Dial answer uses, in the order data moves, then any extras (firm leaders see a few more).
-export function heroKeys(resolved: Resolved): NodeKey[] {
-  return [...resolved.flow, ...resolved.active.filter((k) => !resolved.flow.includes(k))]
-}
-
-// One selection as a tile for the Mobile presentation's stage (outside the phone).
-export function HeroTile({ nodeKey, index, inUse }: { nodeKey: NodeKey; index: number; inUse?: boolean }) {
-  const n = NODES.find((x) => x.key === nodeKey)!
-  const Icon = ICONS[nodeKey]
-  return (
-    <li
-      style={{ animationDelay: `${index * 90}ms` }}
-      className="animate-in fade-in zoom-in-95 slide-in-from-bottom-2 relative flex items-center gap-3 rounded-2xl border border-white/[0.16] bg-white/[0.09] px-4 py-3.5 text-white shadow-[0_12px_40px_-16px_rgba(0,0,0,0.7)] backdrop-blur-sm duration-500 fill-mode-both motion-reduce:animate-none"
-    >
-      <Icon className="size-6 shrink-0 text-[oklch(0.88_0.015_250)]" strokeWidth={1.5} />
-      <span className="text-[15px] leading-tight font-medium text-balance">{n.title}</span>
-      {inUse && <span title="In use at your firm" className="absolute top-2.5 right-2.5 size-1.5 rounded-full bg-[oklch(0.92_0.01_250)] shadow-[0_0_8px_oklch(0.92_0.01_250)]" />}
-    </li>
   )
 }

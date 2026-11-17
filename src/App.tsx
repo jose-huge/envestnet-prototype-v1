@@ -15,6 +15,7 @@ import { Close } from '@/components/Close'
 import { Faq } from '@/components/Faq'
 import { SiteFooter } from '@/components/SiteFooter'
 import { ScrollTrigger } from '@/lib/motion'
+import { IS_SHOWCASE } from '@/lib/showcase'
 
 // Review hook: a page can set window.__PREVIEW to open a specific state (used for screenshots and pitch links).
 type Preview = Partial<DialState> & { scrollTo?: string; tour?: TourKey }
@@ -34,6 +35,27 @@ export default function App() {
   }, [])
   const [bookOpen, setBookOpen] = useState(false)
   const [dockVisible, setDockVisible] = useState(false)
+  // Phones: the chat bar waits until the section after "For advisors who…" (the explainer) is coming into view.
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches)
+  const [pastForYou, setPastForYou] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  useEffect(() => {
+    const el = document.getElementById('explainer')
+    if (!el) return
+    // Phones: the bar is here once the explainer's top is half way up the screen. In the Mobile presentation it also leaves when
+    // the explainer's bottom is half way up (a zero-height band across the middle of the screen), together with the side chat
+    // (src/showcase). On a real phone it stays once reached, so the assistant is still there lower down.
+    const io = new IntersectionObserver(([e]) => setPastForYou(IS_SHOWCASE ? e.isIntersecting : e.isIntersecting || e.boundingClientRect.top < 0), {
+      rootMargin: IS_SHOWCASE ? '-50% 0px -50% 0px' : '0px 0px -50% 0px',
+    })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   const reduced = usePrefersReducedMotion()
   const flipState = useRef<Flip.FlipState | null>(null)
   const resolved = useMemo(() => resolve(dial), [dial])
@@ -111,7 +133,7 @@ export default function App() {
         <Faq reduced={reduced} />
       </main>
       <SiteFooter />
-      <AiDock visible={dockVisible} dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
+      <AiDock visible={dockVisible && (!narrow || pastForYou)} dial={dial} resolved={resolved} setDial={setDial} onTour={setTour} onBook={() => setBookOpen(true)} />
       <TourDialog tour={tour} onOpenChange={(o) => !o && setTour(null)} onBook={() => { setTour(null); setBookOpen(true) }} />
       <BookDialog open={bookOpen} onOpenChange={setBookOpen} dial={dial} resolved={resolved} onTour={setTour} />
     </div>

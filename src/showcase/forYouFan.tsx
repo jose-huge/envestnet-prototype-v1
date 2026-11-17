@@ -26,6 +26,7 @@ export interface FanCard {
   y: number // vertical offset from the stage centre, as a fraction of the stage height
   rot: number // degrees at rest
   delay?: number // 0–1 stagger
+  z?: number // stacking order among the fan cards (higher is in front)
   render: (c: Ctx) => ReactNode
 }
 
@@ -82,8 +83,10 @@ function StepCard({ step, ctx }: { step: number; ctx: Ctx }) {
   )
 }
 
+// A fan, like a deck of cards spread from behind the phone. The left card sets the pose; the first right card mirrors it,
+// and the second right card sits behind that one, tilted further and partly off the screen.
 export const FOR_YOU_CARDS: FanCard[] = [
-  { key: 's2', side: 1, out: 0.0, y: -0.14, rot: 5, render: (c) => <StepCard step={1} ctx={c} /> },
-  { key: 's3', side: -1, out: 0.05, y: 0.04, rot: -6, delay: 0.15, render: (c) => <StepCard step={2} ctx={c} /> },
-  { key: 's4', side: 1, out: 0.14, y: 0.22, rot: 9, delay: 0.3, render: (c) => <StepCard step={3} ctx={c} /> },
+  { key: 's2', side: 1, out: 0.05, y: 0.04, rot: 6, z: 3, render: (c) => <StepCard step={1} ctx={c} /> },
+  { key: 's3', side: -1, out: 0.05, y: 0.04, rot: -6, delay: 0.15, z: 2, render: (c) => <StepCard step={2} ctx={c} /> },
+  { key: 's4', side: 1, out: 0.24, y: 0.16, rot: 13, delay: 0.3, z: 1, render: (c) => <StepCard step={3} ctx={c} /> },
 ]
