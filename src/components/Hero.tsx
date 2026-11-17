@@ -73,8 +73,8 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
           className="grid gap-4 rounded-2xl border border-border bg-card/80 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center lg:gap-10"
         >
           <div className="min-w-0">
-            <p className="hidden font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:block">How much do you want to run yourself?</p>
-            <p className="font-display text-xl font-semibold sm:mt-2 sm:text-2xl" data-swap key={stop.key}>
+            <p className="font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase sm:text-[11px]">How much do you want to run yourself?</p>
+            <p className="mt-1.5 font-display text-xl font-semibold sm:mt-2 sm:text-2xl" data-swap key={stop.key}>
               {stop.label}
             </p>
           </div>
