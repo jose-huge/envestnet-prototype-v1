@@ -59,9 +59,7 @@ function StepCard({ step, ctx }: { step: number; ctx: Ctx }) {
     <div className="grain grain-light relative flex flex-col overflow-hidden rounded-3xl border border-accent/15 bg-background bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] text-left shadow-2xl shadow-black/40">
       <div className="relative p-5">
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center rounded-full border border-foreground/10 bg-white/80 px-3 py-1 text-sm whitespace-nowrap">
-            <span className="text-muted-foreground">Envestnet |</span>&nbsp;<span className="font-semibold text-foreground">{brand.name}</span>
-          </span>
+          <span className="font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase">Step {step + 1} | <span className="text-foreground">{brand.name}</span></span>
           <button
             type="button"
             onClick={() => ctx.calls.openTour(n.tour)}
@@ -71,8 +69,7 @@ function StepCard({ step, ctx }: { step: number; ctx: Ctx }) {
             Tour <ArrowRight className="size-4" />
           </button>
         </div>
-        <p className="mt-4 font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">Step {String(step + 1).padStart(2, '0')}</p>
-        <p className="mt-1 font-display text-2xl leading-snug">
+        <p className="mt-4 font-display text-2xl leading-snug">
           <span className="font-semibold text-foreground">{n.title}</span> <span className="text-muted-foreground">{n.line}</span>
         </p>
         {/* NodeVisual switches to an absolute desktop layout at lg: and has an sm: margin; pin the phone's values. */}

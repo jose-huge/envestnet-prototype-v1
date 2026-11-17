@@ -54,7 +54,7 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
             <span data-swap key={stop.key}>{stop.hero}</span>
           </h1>
           <p data-hero-in className={`mt-6 max-w-xl text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>
-            Envestnet puts planning, trading, reporting and managed solutions on one platform. What you enter in the plan carries through to the portfolio and the client report, so nobody has to re-key it. Use all of it, or just the piece you need.
+            Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed. Use all of it, or just the piece you need.
           </p>
           {/* Below wide desktop: just the pieces in use, in two quiet rows. */}
           {/* In the Mobile presentation these live outside the phone, on the stage. */}

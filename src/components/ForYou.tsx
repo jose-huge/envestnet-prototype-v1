@@ -92,16 +92,7 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
                   <span className="block min-w-0">
                     {/* Product lockup: makes it obvious which Envestnet product each step is */}
                     <span className="flex flex-wrap items-center gap-2.5">
-                      <span className="inline-flex items-center rounded-full border border-foreground/10 bg-white/80 px-3 py-1">
-                        <span className="text-sm whitespace-nowrap">
-                          {BRANDS[n.key].standalone ? (
-                            <><span className="font-semibold text-foreground">{BRANDS[n.key].name}</span> <span className="text-muted-foreground">· {BRANDS[n.key].standalone}</span></>
-                          ) : (
-                            <><span className="text-muted-foreground">Envestnet |</span> <span className="font-semibold text-foreground">{BRANDS[n.key].name}</span></>
-                          )}
-                        </span>
-                      </span>
-                      <span className="hidden font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:inline">Step {String(i + 1).padStart(2, '0')}</span>
+                      <span className="font-mono text-[11px] tracking-[0.08em] whitespace-nowrap text-muted-foreground uppercase">Step {i + 1} | <span className="text-foreground">{BRANDS[n.key].name}</span></span>
                       {resolved.inUse.includes(n.key) && <span className="font-mono text-[11px] tracking-[0.08em] text-accent uppercase">In use at your firm</span>}
                     </span>
                   </span>
@@ -109,10 +100,8 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
                     Tour <ArrowRight className="size-4" />
                   </span>
                 </span>
-                {/* Phones: the step number moves here so the lockup + Tour row stays on one line */}
-                <span className="mt-4 block font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase sm:hidden">Step {String(i + 1).padStart(2, '0')}</span>
                 {/* Title sits under the lockup + Tour row, so it can use the full card width */}
-                <span className="mt-1 block font-display text-2xl leading-snug sm:mt-3 lg:max-w-md">
+                <span className="mt-4 block font-display text-2xl leading-snug sm:mt-3 lg:max-w-md">
                   <span className="font-semibold text-foreground">{n.title}</span>{' '}
                   <span className="text-muted-foreground">{n.line}</span>
                 </span>
@@ -137,7 +126,7 @@ function GoDeeper({ node, tour }: { node: NodeKey; tour: TourKey }) {
   const insight = INSIGHTS.find((x) => x.url === read.url)
   return (
     <div
-      className="group/read relative z-[1] mt-auto flex items-center gap-3 border-t border-accent/15 bg-white/55 px-5 py-4 sm:gap-4 sm:px-7 transition-colors hover:bg-white/85"
+      className="group/read relative z-[1] mt-auto flex items-center gap-3 border-t border-accent/15 bg-white/55 px-5 py-4 transition-colors hover:bg-white/85 sm:gap-4 sm:px-7 lg:min-h-[5.75rem]"
     >
       {insight ? (
         <img src={insight.img} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />
