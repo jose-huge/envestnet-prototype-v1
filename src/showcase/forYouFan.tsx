@@ -29,6 +29,7 @@ export interface FanCard {
   delay?: number // 0–1 stagger
   z?: number // stacking order among the fan cards (higher is in front)
   bleed?: boolean // may run past the edge of the screen instead of being kept inside it
+  size?: number // scale relative to the card in the phone (1 = same size)
   render: (c: Ctx, play: boolean) => ReactNode // play: the card has fanned out, so its data animates in
 }
 
@@ -85,12 +86,18 @@ function StepCard({ step, ctx, play }: { step: number; ctx: Ctx; play: boolean }
   )
 }
 
-// A fan, like a deck of cards spread from behind the phone, mirrored on both sides and in order across the stage: Steps 1 and 2
-// on the left (Step 2 in front, Step 1 behind it and further out), Steps 3 and 4 on the right (Step 3 in front, Step 4 behind it).
-// The outer cards run off the edge of the screen. All are one height.
+// A straight row across the stage, in order: Steps 1 and 2 left of the phone, Steps 3 and 4 right of it, all level and upright,
+// a little smaller than the card in the phone, with an even gap between the phone and each card. The outer two run off the edge
+// of the screen.
+const SIZE = 0.87 // card scale relative to the card in the phone
+const GAP = 0.08 // the gap between cards, in card widths
+// `out` measures from 0.3 card widths past the phone's edge (see MobileShowcase), so: inner card's inner edge one gap from the
+// phone, outer card's inner edge one gap past the inner card.
+const INNER_OUT = GAP + SIZE / 2 - 0.3
+const OUTER_OUT = GAP * 2 + SIZE * 1.5 - 0.3
 export const FOR_YOU_CARDS: FanCard[] = [
-  { key: 's2', side: -1, out: 0.05, y: 0.09, rot: -6, z: 4, render: (c, play) => <StepCard step={1} ctx={c} play={play} /> },
-  { key: 's3', side: 1, out: 0.05, y: 0.09, rot: 6, delay: 0.1, z: 4, render: (c, play) => <StepCard step={2} ctx={c} play={play} /> },
-  { key: 's1', side: -1, out: 0.62, y: 0.15, rot: -11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={0} ctx={c} play={play} /> },
-  { key: 's4', side: 1, out: 0.62, y: 0.15, rot: 11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={3} ctx={c} play={play} /> },
+  { key: 's2', side: -1, out: INNER_OUT, y: 0.09, rot: 0, z: 4, size: SIZE, render: (c, play) => <StepCard step={1} ctx={c} play={play} /> },
+  { key: 's3', side: 1, out: INNER_OUT, y: 0.09, rot: 0, delay: 0.1, z: 4, size: SIZE, render: (c, play) => <StepCard step={2} ctx={c} play={play} /> },
+  { key: 's1', side: -1, out: OUTER_OUT, y: 0.09, rot: 0, delay: 0.25, z: 2, bleed: true, size: SIZE, render: (c, play) => <StepCard step={0} ctx={c} play={play} /> },
+  { key: 's4', side: 1, out: OUTER_OUT, y: 0.09, rot: 0, delay: 0.25, z: 2, bleed: true, size: SIZE, render: (c, play) => <StepCard step={3} ctx={c} play={play} /> },
 ]

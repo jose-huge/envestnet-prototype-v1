@@ -201,7 +201,7 @@ export function MobileShowcase({ src }: { src: string }) {
         const maxX = L.w / 2 - L.cardW / 2 - 12
         const x = c.side * (c.bleed ? rest : Math.min(rest, maxX)) * e
         const y = c.y * L.h * e
-        el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${c.rot * e}deg) scale(${lerp(0.7, 1, e) * L.s})`
+        el.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${c.rot * e}deg) scale(${lerp(0.7, 1, e) * L.s * (c.size ?? 1)})`
         el.style.opacity = String(Math.min(1, e * 2.2))
         el.style.pointerEvents = e > 0.7 ? 'auto' : 'none'
         const out = e > 0.9 || (outsRef.current[i] && e > 0.4)
