@@ -63,9 +63,10 @@ export function NinetyDays({ reduced }: { reduced: boolean }) {
             variant="accent"
             size="lg"
             className="mt-6"
-            onClick={() => document.getElementById('next')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' })}
+            // Opens the assistant's business case builder: three questions, then a brief to share with your team.
+            onClick={() => window.dispatchEvent(new CustomEvent('assistant:ask', { detail: 'brief' }))}
           >
-            Get a draft plan for your firm <ArrowRight />
+            Build your brief <ArrowRight />
           </Button>
         </div>
         <div ref={timeline} className="relative min-w-0 lg:pt-10">

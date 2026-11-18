@@ -109,6 +109,14 @@ export function AiDock({ visible, autoMinimize = false, dial, resolved, onTour, 
     setMsgs((m) => [...m, { role: 'user', text: typed ?? answer.q }])
     reply({ role: 'ai', answer })
   }
+  // Other parts of the page can start a conversation (e.g. "Build your brief" in The first 90 days): window event 'assistant:ask'.
+  const askRef = useRef(ask)
+  askRef.current = ask
+  useEffect(() => {
+    const on = (e: Event) => askRef.current((e as CustomEvent<string>).detail)
+    window.addEventListener('assistant:ask', on)
+    return () => window.removeEventListener('assistant:ask', on)
+  }, [])
   // One of the three business-case questions answered: ask the next one, or build the brief (always in the panel).
   const choose = (step: number, option: string) => {
     const answers = [...briefAnswers.slice(0, step), option]
