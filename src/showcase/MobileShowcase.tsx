@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from '@/lib/motion'
 import { ChatDemo } from './ChatDemo'
 import { HeroTiles } from './HeroTiles'
 import { FOR_YOU_CARDS, type Calls } from './forYouFan'
+import { JourneyCallout, StageBooking, StageBrief, type Moment } from './journey'
 
 // Mobile view = the real prototype, live in a phone, on a full-width stage. The phone scrolls and clicks exactly
 // like the prototype does (it is the prototype, in an iframe, so it gets true phone breakpoints). The one staged
@@ -27,6 +28,28 @@ type PhoneWindow = Window & { __showcase?: Bridge }
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n))
 const ease = (t: number) => t * t * (3 - 2 * t)
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
+// Keeps a panel mounted for a moment after it is no longer wanted, so it can slide back out.
+function useLinger(on: boolean, reduced: boolean) {
+  const [shown, setShown] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  useEffect(() => {
+    if (on) {
+      setShown(true)
+      setLeaving(false)
+      return
+    }
+    setLeaving(true)
+    const t = window.setTimeout(() => {
+      setShown(false)
+      setLeaving(false)
+    }, reduced ? 0 : 500)
+    return () => window.clearTimeout(t)
+  }, [on, reduced])
+  return { shown, leaving }
+}
+const slide = (leaving: boolean) =>
+  leaving ? 'pointer-events-none animate-out fade-out slide-out-to-right-8 fill-mode-forwards duration-500' : 'animate-in fade-in slide-in-from-right-8 duration-700'
 
 export function MobileShowcase({ src }: { src: string }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -58,6 +81,13 @@ export function MobileShowcase({ src }: { src: string }) {
     return () => window.clearTimeout(chatExit.current)
   }, [chatOn, reduced])
   const [size, setSize] = useState({ w: 0, h: 0 })
+  // Which stage of Priya's journey the phone is showing (null between moments), and the two panels that come with the last two.
+  const [moment, setMoment] = useState<Moment | null>(null)
+  const momentRef = useRef<Moment | null>(null)
+  const lastMoment = useRef<Moment>('hero')
+  if (moment) lastMoment.current = moment
+  const brief = useLinger(moment === 'brief', reduced)
+  const book = useLinger(moment === 'book', reduced)
   // Which fan cards are fully out: their data animates in then, and resets once they tuck back.
   const [outs, setOuts] = useState<boolean[]>(() => FOR_YOU_CARDS.map(() => false))
   const outsRef = useRef(outs)
@@ -148,6 +178,19 @@ export function MobileShowcase({ src }: { src: string }) {
         setChatOn(on)
       }
 
+      // The journey moment: the hero at the top, the cards while they are fanned out, the chat while it plays, then the brief while
+      // "The first 90 days" crosses the middle of the phone, and the booking while "Next step" does.
+      const mid = (sel: string) => {
+        const r = d.querySelector(sel)?.getBoundingClientRect()
+        return !!r && r.top < vh * 0.5 && r.bottom > vh * 0.5
+      }
+      const m: Moment | null =
+        win.scrollY < vh * 0.4 ? 'hero' : p > 0.5 && o < 0.5 ? 'cards' : on ? 'chat' : mid('#ninety-days') ? 'brief' : mid('#next') ? 'book' : null
+      if (m !== momentRef.current) {
+        momentRef.current = m
+        setMoment(m)
+      }
+
       FOR_YOU_CARDS.forEach((c, i) => {
         const el = cardEls.current[i]
         if (!el) return
@@ -193,7 +236,7 @@ export function MobileShowcase({ src }: { src: string }) {
     <div
       ref={stage}
       onWheel={onWheel}
-      className="relative isolate size-full overflow-hidden bg-[radial-gradient(60%_70%_at_50%_30%,oklch(0.42_0.02_250/0.5),transparent_70%),radial-gradient(45%_55%_at_90%_95%,oklch(0.5_0.03_255/0.18),transparent_70%),linear-gradient(180deg,#1b2127,#12161a)]"
+      className="relative isolate size-full overflow-hidden bg-[#0f0f0f]"
     >
       {/* The whole platform beside the phone, with the pieces this Dial answer uses lit. */}
       <div ref={heroLayer} className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0 }}>
@@ -209,6 +252,27 @@ export function MobileShowcase({ src }: { src: string }) {
           style={{ left: `calc(50% + ${layout.phoneW / 2 + 28}px)`, width: chatW }}
         >
           <ChatDemo key={`${dial.stop}-${dial.role}`} dial={dial} reduced={reduced} onTour={calls.openTour} onBook={calls.openBook} style={{ maxHeight: layout.h - 48 }} />
+        </div>
+      )}
+
+      {/* Priya's journey: one callout, top left of the stage, for the moment the phone is showing. */}
+      <div
+        aria-live="polite"
+        className={`pointer-events-none absolute z-20 transition-opacity duration-500 ${moment ? 'opacity-100' : 'opacity-0'}`}
+        style={{ left: Math.max(32, Math.min(72, free * 0.12)), top: Math.max(32, layout.h * 0.07), width: Math.max(220, Math.min(400, free - Math.max(32, Math.min(72, free * 0.12)) - 48)) }}
+      >
+        <JourneyCallout moment={moment ?? lastMoment.current} />
+      </div>
+
+      {/* 04 · Deliberate and 05 · Decide: the business case and the prefilled booking, to the right of the phone. */}
+      {brief.shown && (
+        <div className={`absolute top-1/2 z-20 -translate-y-1/2 motion-reduce:animate-none ${slide(brief.leaving)}`} style={{ left: `calc(50% + ${layout.phoneW / 2 + 28}px)`, width: chatW }}>
+          <StageBrief dial={dial} resolved={resolved} />
+        </div>
+      )}
+      {book.shown && (
+        <div className={`absolute top-1/2 z-20 -translate-y-1/2 motion-reduce:animate-none ${slide(book.leaving)}`} style={{ left: `calc(50% + ${layout.phoneW / 2 + 28}px)`, width: chatW }}>
+          <StageBooking dial={dial} resolved={resolved} onBook={calls.openBook} />
         </div>
       )}
 

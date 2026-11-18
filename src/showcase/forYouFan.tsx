@@ -89,8 +89,8 @@ function StepCard({ step, ctx, play }: { step: number; ctx: Ctx; play: boolean }
 // on the left (Step 2 in front, Step 1 behind it and further out), Steps 3 and 4 on the right (Step 3 in front, Step 4 behind it).
 // The outer cards run off the edge of the screen. All are one height.
 export const FOR_YOU_CARDS: FanCard[] = [
-  { key: 's2', side: -1, out: 0.05, y: 0.04, rot: -6, z: 4, render: (c, play) => <StepCard step={1} ctx={c} play={play} /> },
-  { key: 's3', side: 1, out: 0.05, y: 0.04, rot: 6, delay: 0.1, z: 4, render: (c, play) => <StepCard step={2} ctx={c} play={play} /> },
-  { key: 's1', side: -1, out: 0.62, y: 0.1, rot: -11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={0} ctx={c} play={play} /> },
-  { key: 's4', side: 1, out: 0.62, y: 0.1, rot: 11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={3} ctx={c} play={play} /> },
+  { key: 's2', side: -1, out: 0.05, y: 0.09, rot: -6, z: 4, render: (c, play) => <StepCard step={1} ctx={c} play={play} /> },
+  { key: 's3', side: 1, out: 0.05, y: 0.09, rot: 6, delay: 0.1, z: 4, render: (c, play) => <StepCard step={2} ctx={c} play={play} /> },
+  { key: 's1', side: -1, out: 0.62, y: 0.15, rot: -11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={0} ctx={c} play={play} /> },
+  { key: 's4', side: 1, out: 0.62, y: 0.15, rot: 11, delay: 0.25, z: 2, bleed: true, render: (c, play) => <StepCard step={3} ctx={c} play={play} /> },
 ]

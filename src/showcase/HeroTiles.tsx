@@ -19,7 +19,7 @@ export function HeroTiles({ active, layout }: { active: NodeKey[]; layout: { w: 
         const [col, row] = SPOTS[Math.floor(i / 2)]
         const inner = 40
         const x = side < 0 ? layout.w / 2 - layout.phoneW / 2 - inner - T - col * (T + gap) : layout.w / 2 + layout.phoneW / 2 + inner + col * (T + gap)
-        const y = layout.h / 2 - T - gap / 2 + row * (T + gap) + (col === 1 ? T * 0.4 : -T * 0.1)
+        const y = layout.h * 0.62 - T - gap / 2 + row * (T + gap) + (col === 1 ? T * 0.4 : -T * 0.1) // below centre: the journey callout sits above, top left
         return (
           <div key={n.key} className="absolute" style={{ left: x, top: y, width: T, height: T }}>
             <Tile k={n.key} lit={active.includes(n.key)} />
