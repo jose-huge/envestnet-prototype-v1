@@ -13,12 +13,12 @@ export type Moment = 'hero' | 'cards' | 'chat' | 'brief' | 'book'
 
 export const JOURNEY: Record<Moment, { eyebrow: string; headline: string; body?: string }> = {
   hero: {
-    eyebrow: '01 · Find to explore',
+    eyebrow: '01 · Explore',
     headline: 'Priya tells us how she works, and the page answers.',
-    body: 'She arrives from an AI answer comparing Tamarac and Orion. On the first screen she sets how much of the investing she runs herself, and the headline and platform pieces change to match, so she sees one connected platform in her first minute.',
+    body: 'On the first screen she sets how much of the investing she runs herself. The headline and platform pieces change to match, so she sees one connected platform in her first minute.',
   },
   cards: {
-    eyebrow: '02 · Explore',
+    eyebrow: '02 · Evaluate',
     headline: 'Her stack, in the order her work runs.',
   },
   chat: {
@@ -52,9 +52,9 @@ export function JourneyCallout({ moment }: { moment: Moment }) {
       {c.body && <p className="mt-4 text-[15px] leading-relaxed text-[#97a3af]">{c.body}</p>}
       <ol className="mt-6 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs tracking-[0.04em] uppercase" aria-label="Priya’s journey">
         {STAGES.map((s, i) => {
-          // The hero covers Find and Explore; every other moment is one stage.
-          const to = [1, 1, 2, 3, 4][at]
-          const from = at === 0 ? 0 : to
+          // Find happens off the site, before the phone. The hero is Explore; the cards and the chat are both Evaluate.
+          const to = [1, 2, 2, 3, 4][at]
+          const from = to
           const now = i >= from && i <= to
           return (
             <li key={s} aria-current={now ? 'step' : undefined} className={cn('transition-colors', now ? 'text-[#e8ecf0]' : i < from ? 'text-white/50' : 'text-white/25')}>
