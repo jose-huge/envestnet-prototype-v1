@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { INSIGHTS } from '@/data/content'
 import { STOPS, type DialState } from '@/data/dial'
 import { useReveal } from '@/lib/motion'
+import { useSwipeRow } from '@/lib/useSwipeRow'
 import { cn } from '@/lib/utils'
 
 // Beat 7: catch the visitors who didn't book, serve the ones who came to log in.
@@ -39,37 +40,16 @@ function InsightsGallery({ dial }: { dial: DialState }) {
   const go = (d: number) => setActive((a) => (a + d + items.length) % items.length)
   // Phone slider: which card is in view drives the dots; a new Dial answer starts from the first card.
   const track = useRef<HTMLDivElement>(null)
-  const [slide, setSlide] = useState(0)
+  const row = useSwipeRow(track, items.length, 16)
+  const slide = row.index
   const [edge, setEdge] = useState({ start: true, end: false })
-  const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + 16
   const onTrackScroll = () => {
+    row.bind.onScroll()
     const el = track.current
-    if (!el || !step()) return
-    setSlide(Math.min(items.length - 1, Math.round(el.scrollLeft / step())))
-    setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+    if (el) setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
   }
-  useEffect(() => { track.current?.scrollTo({ left: 0 }); setSlide(0); setEdge({ start: true, end: false }) }, [items])
-  const slideTo = (i: number) => track.current?.scrollTo({ left: Math.max(0, i) * step(), behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
-  // Touch swipes natively. A mouse can't scroll a horizontal strip, so let it drag (the Mobile presentation is used with one).
-  const drag = useRef<{ x: number; left: number } | null>(null)
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = track.current
-    if (e.pointerType !== 'mouse' || !el) return
-    drag.current = { x: e.clientX, left: el.scrollLeft }
-    el.setPointerCapture(e.pointerId)
-    el.style.scrollSnapType = 'none'
-  }
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = drag.current
-    if (d && track.current) track.current.scrollLeft = d.left - (e.clientX - d.x)
-  }
-  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = track.current
-    if (!drag.current || !el) return
-    drag.current = null
-    el.releasePointerCapture?.(e.pointerId)
-    el.style.scrollSnapType = '' // snaps back to the nearest card
-  }
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); row.setIndex(0); setEdge({ start: true, end: false }) }, [items]) // eslint-disable-line react-hooks/exhaustive-deps
+  const slideTo = (i: number) => row.glideTo(i)
   const arrow = 'grid size-11 place-items-center rounded-lg border bg-card transition-colors hover:border-cta/50 hover:text-cta disabled:pointer-events-none disabled:opacity-40'
 
   return (
@@ -92,15 +72,12 @@ function InsightsGallery({ dial }: { dial: DialState }) {
       <div data-reveal className="md:hidden">
         <div
           ref={track}
+          {...row.bind}
           onScroll={onTrackScroll}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
           role="region"
           aria-roledescription="carousel"
           aria-label="The latest from Envestnet"
-          className="-mx-4 mt-6 flex cursor-grab snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 select-none active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 mt-6 flex cursor-grab snap-x snap-mandatory overscroll-x-contain gap-4 overflow-x-auto scroll-px-4 px-4 pb-1 select-none active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {items.map((x) => (
             // Not a link: the prototype never sends the visitor to the real articles.

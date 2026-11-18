@@ -1,8 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { ArrowRight, CircleDot } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NINETY_DAYS } from '@/data/content'
 import { gsap, useReveal } from '@/lib/motion'
+import { useSwipeRow } from '@/lib/useSwipeRow'
 import { cn } from '@/lib/utils'
 
 // The first 90 days: what moves when, who owns it, what keeps running.
@@ -13,32 +14,9 @@ export function NinetyDays({ reduced }: { reduced: boolean }) {
 
   // Phones: the four phases are a swipe row. Touch swipes natively; dots jump; a mouse can drag (the Mobile presentation uses one).
   const track = useRef<HTMLOListElement>(null)
-  const [slide, setSlide] = useState(0)
-  const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + 12
-  const onTrackScroll = () => {
-    const el = track.current
-    if (el && step()) setSlide(Math.min(NINETY_DAYS.length - 1, Math.round(el.scrollLeft / step())))
-  }
-  const slideTo = (i: number) => track.current?.scrollTo({ left: i * step(), behavior: reduced ? ('instant' as ScrollBehavior) : 'smooth' })
-  const drag = useRef<{ x: number; left: number } | null>(null)
-  const onPointerDown = (e: React.PointerEvent<HTMLOListElement>) => {
-    const el = track.current
-    if (e.pointerType !== 'mouse' || !el) return
-    drag.current = { x: e.clientX, left: el.scrollLeft }
-    el.setPointerCapture(e.pointerId)
-    el.style.scrollSnapType = 'none'
-  }
-  const onPointerMove = (e: React.PointerEvent<HTMLOListElement>) => {
-    const d = drag.current
-    if (d && track.current) track.current.scrollLeft = d.left - (e.clientX - d.x)
-  }
-  const endDrag = (e: React.PointerEvent<HTMLOListElement>) => {
-    const el = track.current
-    if (!drag.current || !el) return
-    drag.current = null
-    el.releasePointerCapture?.(e.pointerId)
-    el.style.scrollSnapType = ''
-  }
+  const row = useSwipeRow(track, NINETY_DAYS.length, 12)
+  const slide = row.index
+  const slideTo = row.glideTo
 
   // The line fills as you scroll through it (wide screens only: on a phone the phases sit in the swipe row).
   useLayoutEffect(() => {
@@ -74,12 +52,8 @@ export function NinetyDays({ reduced }: { reduced: boolean }) {
           <div data-progress className="absolute top-[11px] right-0 left-0 hidden h-px origin-left bg-accent md:block lg:top-[51px]" />
           <ol
             ref={track}
-            onScroll={onTrackScroll}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            className="-mx-4 flex cursor-grab snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 select-none active:cursor-grabbing sm:-mx-6 sm:scroll-px-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:cursor-auto md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pb-0 md:select-auto"
+            {...row.bind}
+            className="-mx-4 flex cursor-grab snap-x snap-mandatory overscroll-x-contain scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 select-none active:cursor-grabbing sm:-mx-6 sm:scroll-px-6 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:cursor-auto md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0 md:pb-0 md:select-auto"
           >
             {NINETY_DAYS.map((p) => (
               <li

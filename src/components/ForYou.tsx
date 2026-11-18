@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown } from 'lucide-react'
 import { NodeVisual } from '@/components/NodeVisual'
 import { INSIGHTS, TOUR_READS } from '@/data/content'
 import { NODES, STOPS, type DialState, type NodeKey, type Resolved, type Role, type TourKey } from '@/data/dial'
+import { useSwipeRow } from '@/lib/useSwipeRow'
 import { cn } from '@/lib/utils'
 
 interface Props {
@@ -41,50 +42,18 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
   // The four steps this Dial answer runs through, numbered 1–4 on the cards.
   const activeNodes = resolved.flow.map((k) => NODES.find((n) => n.key === k)!)
 
-  // Phones and tablets: the steps are a swipe row. Touch swipes natively, dots jump, and a mouse can drag (the Mobile
-  // presentation is used with one). A drag never counts as a click on the card's tour.
+  // Phones and tablets: the steps are a swipe row (see useSwipeRow: touch swipes natively, a mouse drag glides to the next card,
+  // dots glide, and a drag never counts as a click on the card's tour).
   const track = useRef<HTMLOListElement>(null)
-  const [slide, setSlide] = useState(0)
-  const step = () => ((track.current?.firstElementChild as HTMLElement | null)?.offsetWidth ?? 0) + 12
-  const onTrackScroll = () => {
-    const el = track.current
-    if (el && step()) setSlide(Math.min(activeNodes.length - 1, Math.round(el.scrollLeft / step())))
-  }
-  const slideTo = (i: number) => track.current?.scrollTo({ left: i * step(), behavior: 'smooth' })
+  const row = useSwipeRow(track, activeNodes.length, 12)
+  const slide = row.index
+  const slideTo = row.glideTo
   // A new Dial answer starts from the first step.
   useEffect(() => {
     track.current?.scrollTo({ left: 0 })
-    setSlide(0)
+    row.setIndex(0)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolved.url])
-  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
-  const dragged = useRef(false)
-  const onPointerDown = (e: React.PointerEvent<HTMLOListElement>) => {
-    const el = track.current
-    if (e.pointerType !== 'mouse' || !el || window.matchMedia('(min-width: 1024px)').matches) return
-    drag.current = { x: e.clientX, left: el.scrollLeft, moved: false }
-    dragged.current = false
-  }
-  const onPointerMove = (e: React.PointerEvent<HTMLOListElement>) => {
-    const d = drag.current
-    const el = track.current
-    if (!d || !el) return
-    if (!d.moved && Math.abs(e.clientX - d.x) > 5) {
-      d.moved = true
-      el.setPointerCapture(e.pointerId)
-      el.style.scrollSnapType = 'none'
-    }
-    if (d.moved) el.scrollLeft = d.left - (e.clientX - d.x)
-  }
-  const endDrag = (e: React.PointerEvent<HTMLOListElement>) => {
-    const el = track.current
-    const d = drag.current
-    if (!d || !el) return
-    drag.current = null
-    if (!d.moved) return
-    dragged.current = true
-    el.releasePointerCapture?.(e.pointerId)
-    el.style.scrollSnapType = '' // snaps to the nearest card
-  }
 
   return (
     <section id="for-you" className="relative scroll-mt-20 px-4 pt-10 pb-24 sm:px-6">
@@ -120,20 +89,9 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
         {/* The flow this answer runs through, in order, one card per step. */}
         <ol
           ref={track}
-          onScroll={onTrackScroll}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={endDrag}
-          onPointerCancel={endDrag}
-          onClickCapture={(e) => {
-            if (dragged.current) {
-              e.preventDefault()
-              e.stopPropagation()
-              dragged.current = false
-            }
-          }}
+          {...row.bind}
           aria-label="Your steps"
-          className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 select-none [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden lg:mx-0 lg:mt-14 lg:grid lg:snap-none lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 lg:select-auto"
+          className="-mx-4 mt-10 flex snap-x snap-mandatory overscroll-x-contain scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 select-none [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 [&::-webkit-scrollbar]:hidden lg:mx-0 lg:mt-14 lg:grid lg:snap-none lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0 lg:select-auto"
         >
           {activeNodes.map((n, i) => (
             <li
