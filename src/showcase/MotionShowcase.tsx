@@ -698,7 +698,7 @@ function Interaction({ onTimeline, layout }: SceneProps) {
 
 // ─── Atomic design ───────────────────────────────────────────────────────────────────────────────────────────────
 // One continuous build: atoms combine into molecules, molecules assemble into the homepage hero (an organism), the
-// camera pulls back to place it in a page template, and the template fills with real content to become the page.
+// camera pulls back to the whole page as a wireframe template, and the design fills it in to become the page.
 // Everything sits in one "world" in page coordinates; a camera transform zooms from the hero out to the full page.
 
 const A_FRAME = { w: 1100, h: 680 }
@@ -772,19 +772,23 @@ function Atomic({ onTimeline, layout }: SceneProps) {
     tl.to('[data-para]', { autoAlpha: 1, duration: 0.5, ease: 'enter' }, at + 0.7)
     tl.to({}, { duration: 1.4 })
 
-    // Templates: pull back, the hero takes its place in the page layout
+    // Templates: pull back to the whole page, and everything turns to wireframe: the layout without the design.
+    const HERO = '[data-herobg], [data-headline], [data-para], [data-tile], [data-dial]'
     at = tl.duration()
     stage(3, at)
     tl.to('[data-camera]', { ...cam(1, 520, 290), duration: 1.1, ease: 'persist' }, at)
-    tl.to('[data-nav], [data-pagebg]', { autoAlpha: 1, duration: 0.5, ease: 'enter' }, at + 0.45)
-    tl.to('[data-block]', { autoAlpha: 1, duration: 0.45, ease: 'enter', stagger: 0.08 }, at + 0.7)
+    tl.to(HERO, { autoAlpha: 0, duration: 0.45, ease: 'exit' }, at + 0.45)
+    tl.to('[data-pagebg]', { autoAlpha: 1, duration: 0.5, ease: 'enter' }, at + 0.45)
+    tl.to('[data-block]', { autoAlpha: 1, duration: 0.45, ease: 'enter', stagger: 0.04 }, at + 0.5)
     tl.to({}, { duration: 1.3 })
 
-    // Pages: real content fills the template
+    // Pages: the design fills the wireframe, nav and hero first, then the content below.
     at = tl.duration()
     stage(4, at)
-    tl.to('[data-block]', { autoAlpha: 0, duration: 0.3, ease: 'exit', stagger: 0.05 }, at)
-    tl.fromTo('[data-real]', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'enter', stagger: 0.08, immediateRender: false }, at + 0.2)
+    tl.to('[data-block]', { autoAlpha: 0, duration: 0.3, ease: 'exit', stagger: 0.02 }, at)
+    tl.to('[data-nav]', { autoAlpha: 1, duration: 0.45, ease: 'enter' }, at + 0.15)
+    tl.to(HERO, { autoAlpha: 1, duration: 0.5, ease: 'enter', stagger: 0.04 }, at + 0.2)
+    tl.fromTo('[data-real]', { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'enter', stagger: 0.08, immediateRender: false }, at + 0.45)
     tl.to({}, { duration: 2.2 })
     tl.to('[data-world]', { autoAlpha: 0, duration: 0.4, ease: 'exit' })
     tl.to({}, { duration: 0.2 })
@@ -839,7 +843,18 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                     <span className="relative h-1 flex-1 rounded-full bg-white/15"><span className="block h-1 w-[35%] rounded-full" style={{ background: MINT }} /><span className="absolute top-1/2 left-[35%] size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#12161a]" style={{ borderColor: MINT }} /></span>
                   </div>
 
-                  {/* Template placeholders, then the real content that replaces them */}
+                  {/* Template: the whole page as wireframe (nav, hero and the section below), drawn over the same spots */}
+                  <div data-block className="absolute flex items-center gap-3 rounded-xl bg-[#e3e8ec] px-4" style={{ left: 200, top: 40, width: 640, height: 44 }}>
+                    <span className="size-5 rounded bg-[#c8d0d7]" /><span className="h-2.5 w-16 rounded-full bg-[#c8d0d7]" />
+                    <span className="ml-auto flex gap-3"><span className="h-2 w-10 rounded-full bg-[#d3dae0]" /><span className="h-2 w-14 rounded-full bg-[#d3dae0]" /><span className="h-2 w-10 rounded-full bg-[#d3dae0]" /></span>
+                    <span className="ml-6 h-6 w-24 rounded-full bg-[#c8d0d7]" />
+                  </div>
+                  <div data-block className="absolute rounded-xl bg-[#e9edf1]" style={{ left: 200, top: 84, width: 640, height: 250 }} />
+                  {[280, 250, 190].map((w, i) => <span key={w} data-block className="absolute rounded-md bg-[#cbd3da]" style={{ left: 224, top: 112 + i * 32, width: w, height: 22 }} />)}
+                  {[280, 230].map((w, i) => <span key={w} data-block className="absolute rounded-full bg-[#d6dde3]" style={{ left: 224, top: 218 + i * 14, width: w, height: 7 }} />)}
+                  {TILES_A.map((_, i) => <span key={i} data-block className="absolute rounded-lg bg-[#d6dde3]" style={{ left: TILE(i).x, top: TILE(i).y, width: 130, height: 40 }} />)}
+                  <span data-block className="absolute rounded-lg bg-[#d6dde3]" style={{ left: 224, top: 266, width: 592, height: 50 }} />
+                  {/* ...and the section below, which the page then fills with real content */}
                   <span data-block className="absolute rounded-md bg-[#d9dfe4]" style={{ left: 224, top: 352, width: 280, height: 18 }} />
                   {[0, 1, 2].map((i) => <span key={i} data-block className="absolute rounded-xl bg-[#d9dfe4]" style={{ left: 224 + i * 204, top: 386, width: 192, height: 136 }} />)}
                   <p data-real className="absolute font-display text-[19px] leading-none font-semibold" style={{ left: 224, top: 352, color: INK }}>For <span style={{ color: TEAL }}>advisors</span> who <span style={{ color: TEAL }}>run the portfolios</span></p>
@@ -862,18 +877,18 @@ function Atomic({ onTimeline, layout }: SceneProps) {
 
 // ─── Stage ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-type Scene = { key: string; label: string; slide: string; n: number; frame: FrameSize; layout: Layout; group?: 'system'; C: (p: SceneProps) => React.ReactElement }
+type Scene = { key: string; label: string; n: number; frame: FrameSize; layout: Layout; group?: 'system'; C: (p: SceneProps) => React.ReactElement }
 const SCENES: Scene[] = [
-  { key: 'principles', label: 'Core principles', slide: '98 · One', n: 3, frame: P_FRAME, layout: 'column', C: Principles },
-  { key: 'momentum', label: 'Movement & momentum', slide: '98 · Two', n: 3, frame: M_FRAME, layout: 'row', C: Momentum },
-  { key: 'easing', label: 'Easing', slide: '98 · Three', n: 3, frame: E_FRAME, layout: 'row', C: Easing },
-  { key: 'loading', label: 'Component loading', slide: '99 · Left', n: 4, frame: L_FRAME, layout: 'row', C: Loading },
-  { key: 'interaction', label: 'Component interaction', slide: '99 · Right', n: 3, frame: I_FRAME, layout: 'row', C: Interaction },
-  { key: 'atomic', label: 'Atomic design', slide: '104', n: 1, frame: A_FRAME, layout: 'row', group: 'system', C: Atomic },
+  { key: 'principles', label: 'Core principles', n: 3, frame: P_FRAME, layout: 'column', C: Principles },
+  { key: 'momentum', label: 'Movement & momentum', n: 3, frame: M_FRAME, layout: 'row', C: Momentum },
+  { key: 'easing', label: 'Easing', n: 3, frame: E_FRAME, layout: 'row', C: Easing },
+  { key: 'loading', label: 'Component loading', n: 4, frame: L_FRAME, layout: 'row', C: Loading },
+  { key: 'interaction', label: 'Component interaction', n: 3, frame: I_FRAME, layout: 'row', C: Interaction },
+  { key: 'atomic', label: 'Atomic design', n: 1, frame: A_FRAME, layout: 'row', group: 'system', C: Atomic },
 ]
 
 // Scene list for the demos shell's menu.
-export const MOTION_SCENES = SCENES.map(({ key, label, slide, group }) => ({ key, label, slide, group: group ?? 'motion' }))
+export const MOTION_SCENES = SCENES.map(({ key, label, group }) => ({ key, label, group: group ?? 'motion' }))
 
 // Standalone at ?motion=<scene>, or inside the demos shell (embedded), where the shell's menu picks the scene.
 export function MotionShowcase({ embedded = false, scene: sceneProp, controls: controlsProp, onHide }: { embedded?: boolean; scene?: string } & ChromeProps = {}) {
@@ -964,7 +979,7 @@ export function MotionShowcase({ embedded = false, scene: sceneProp, controls: c
           {!sceneProp && <div role="group" aria-label="Scene" className="flex flex-wrap gap-1 rounded-lg border border-black/15 p-0.5">
             {SCENES.map((s) => (
               <button key={s.key} type="button" onClick={() => pick(s.key)} className={cn('h-7 rounded-md px-2.5 transition-colors', s.key === key ? 'bg-[#1d242b] text-white' : 'text-[#4d5a67] hover:text-[#1d242b]')}>
-                {s.label} <span className="opacity-60">· {s.slide}</span>
+                {s.label}
               </button>
             ))}
           </div>}

@@ -29,11 +29,11 @@ const GROUPS: Group[] = [
   {
     title: 'Motion principles',
     // One MotionShowcase stays mounted across these (same key), so each scene keeps its chosen layout.
-    items: MOTION_SCENES.filter((s) => s.group === 'motion').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
+    items: MOTION_SCENES.filter((s) => s.group === 'motion').map((s) => ({ id: s.key, label: s.label, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
   },
   {
     title: 'Design system',
-    items: MOTION_SCENES.filter((s) => s.group === 'system').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
+    items: MOTION_SCENES.filter((s) => s.group === 'system').map((s) => ({ id: s.key, label: s.label, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
   },
 ]
 const ITEMS = GROUPS.flatMap((g) => g.items)

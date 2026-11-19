@@ -17,6 +17,21 @@ export function AiDock({ visible, autoMinimize = false, dial, resolved, onTour, 
   const dock = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const reduced = usePrefersReducedMotion()
+  // The panel is hidden one way below 1024px (pushed down) and another above (pushed right). Without this, crossing the
+  // breakpoint animates between the two and the hidden panel sweeps diagonally across the screen. For a moment after
+  // the breakpoint changes, the panel's slide is off, so it jumps; opening and closing still slide.
+  const [bpJump, setBpJump] = useState(false)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)')
+    let t = 0
+    const on = () => {
+      setBpJump(true)
+      window.clearTimeout(t)
+      t = window.setTimeout(() => setBpJump(false), 600)
+    }
+    mq.addEventListener('change', on)
+    return () => { mq.removeEventListener('change', on); window.clearTimeout(t) }
+  }, [])
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [thinking, setThinking] = useState(false)
@@ -321,7 +336,7 @@ export function AiDock({ visible, autoMinimize = false, dial, resolved, onTour, 
           'dark fixed z-[45] flex flex-col border-white/10 bg-card text-foreground shadow-2xl shadow-black/40',
           'inset-x-0 bottom-0 h-[78svh] rounded-t-2xl border-t',
           'lg:inset-x-auto lg:top-0 lg:right-0 lg:h-auto lg:w-[var(--chat-w)] lg:rounded-none lg:border-t-0 lg:border-l',
-          !reduced && 'transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.2,1)]',
+          !reduced && !bpJump && 'transition-transform duration-500 ease-[cubic-bezier(0.65,0,0.2,1)]',
           open ? 'translate-x-0 translate-y-0' : 'pointer-events-none translate-y-full lg:translate-x-full lg:translate-y-0',
         )}
       >

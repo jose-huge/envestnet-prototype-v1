@@ -145,6 +145,17 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
 
   // Geometry for this frame.
   const f = frameAt(pos)
+
+  // Mark the prototype as resizing while its width changes (see the style injected on load), and clear it once the
+  // width has held for a moment.
+  const settle = useRef(0)
+  useEffect(() => {
+    const root = frame.current?.contentDocument?.documentElement
+    if (!root) return
+    root.setAttribute('data-resizing', '')
+    window.clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => root.removeAttribute('data-resizing'), 400)
+  }, [f.w])
   const innerRadius = Math.max(0, f.radius - f.bezel)
   const outerW = f.w + f.bezel * 2
   const outerH = f.h + f.chrome + f.bezel * 2
@@ -195,7 +206,10 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
                 const doc = frame.current?.contentDocument
                 if (doc) {
                   const style = doc.createElement('style')
-                  style.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}'
+                  style.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar{display:none}' +
+                    // While the width is changing, no CSS transitions: a component restyled at a breakpoint jumps instead of
+                    // animating across the screen. Transitions come back once the width has held still.
+                    'html[data-resizing] *,html[data-resizing] *::before,html[data-resizing] *::after{transition:none!important}'
                   doc.head.appendChild(style)
                 }
                 if (section !== 'top') scrollToSection(section)
