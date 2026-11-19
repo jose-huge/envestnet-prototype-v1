@@ -51,26 +51,29 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
         <div data-hero-in className="pointer-events-none absolute top-1/2 -right-8 z-10 hidden w-[clamp(26rem,46vw,46rem)] -translate-y-1/2 xl:block">
           <HeroGraphic resolved={resolved} />
         </div>
-        <div className="max-w-2xl">
-          <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] max-sm:text-[min(9.3vw,2.3rem)] font-semibold lg:text-[clamp(2.08rem,4.96vw,4rem)]">
-            {/* Every stop's headline is laid in the same cell, invisibly, so the box always fits the longest one and nothing below
-                moves when the Dial changes. Only the current one shows. */}
-            <span className="grid">
-              {STOPS.map((s) => (
-                <span key={s.key} aria-hidden className="invisible [grid-area:1/1]">
-                  {s.hero}
+        {/* Tablet and small laptop (768–1279px): text on the left, the tiles beside it. Phones stack; wide desktop uses the big graphic. */}
+        <div className="max-w-2xl md:grid md:max-w-none md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center md:gap-x-10 lg:gap-x-16 xl:block xl:max-w-2xl">
+          <div className="min-w-0">
+            <h1 data-hero-in className="text-[clamp(2.6rem,6.2vw,5rem)] leading-[0.98] max-sm:text-[min(9.3vw,2.3rem)] font-semibold md:text-[clamp(2.2rem,5.4vw,3.4rem)] lg:text-[clamp(2.08rem,4.96vw,4rem)]">
+              {/* Every stop's headline is laid in the same cell, invisibly, so the box always fits the longest one and nothing below
+                  moves when the Dial changes. Only the current one shows. */}
+              <span className="grid">
+                {STOPS.map((s) => (
+                  <span key={s.key} aria-hidden className="invisible [grid-area:1/1]">
+                    {s.hero}
+                  </span>
+                ))}
+                <span data-swap key={stop.key} className="[grid-area:1/1]">
+                  {stop.hero}
                 </span>
-              ))}
-              <span data-swap key={stop.key} className="[grid-area:1/1]">
-                {stop.hero}
               </span>
-            </span>
-          </h1>
-          <p data-hero-in className={`max-w-xl ${IS_SHOWCASE ? 'mt-4' : 'mt-6'} text-lg text-muted-foreground sm:block sm:text-xl ${IS_SHOWCASE ? '' : 'hidden'}`}>
-            Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed. Use all of it, or just the piece you need.
-          </p>
+            </h1>
+            <p data-hero-in className={`max-w-xl ${IS_SHOWCASE ? 'mt-4' : 'mt-4 sm:mt-6'} text-base text-muted-foreground sm:text-xl md:text-lg lg:text-xl`}>
+              Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed. Use all of it, or just the piece you need.
+            </p>
+          </div>
           {/* Below wide desktop: every piece as a tile, the ones in use on top and the rest faded below. They reorganise as the Dial moves. */}
-          <div data-hero-in className={`max-w-lg xl:hidden ${IS_SHOWCASE ? 'mt-12' : 'mt-6 sm:mt-8'}`}>
+          <div data-hero-in className={`max-w-lg xl:hidden md:mt-0 md:w-full md:max-w-md md:justify-self-end ${IS_SHOWCASE ? 'mt-12' : 'mt-6 sm:mt-8'}`}>
             <HeroGraphicMini resolved={resolved} compact={IS_SHOWCASE} />
           </div>
         </div>

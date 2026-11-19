@@ -98,7 +98,7 @@ export function ForYou({ dial, resolved, setDial, onTour }: Props) {
               key={`${resolved.url}-${n.key}`}
               data-swap
               aria-label={`Step ${i + 1} of ${activeNodes.length}`}
-              className={cn('w-[88%] min-w-0 shrink-0 snap-start sm:w-[70%] lg:w-auto', spanFor(i, activeNodes.length).cls)}
+              className={cn('w-[88%] min-w-0 shrink-0 snap-start sm:w-[70%] md:w-[calc(50%-0.375rem)] lg:w-auto', spanFor(i, activeNodes.length).cls)}
             >
               {/* Card = tour (primary, most of the card) + one related read along the bottom (secondary). */}
               <div className="grain grain-light relative flex h-full flex-col overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04] transition-all hover:border-accent/50 hover:shadow-lg">

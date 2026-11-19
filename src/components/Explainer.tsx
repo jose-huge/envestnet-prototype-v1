@@ -42,7 +42,7 @@ export function Explainer({ reduced }: { reduced: boolean }) {
 
   return (
     <section ref={root} id="explainer" className="scroll-mt-20 border-y bg-surface px-4 py-24 sm:px-6">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2 md:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-20">
         <div className="min-w-0">
           <h2 data-reveal className="text-[clamp(2.2rem,4.8vw,4rem)] leading-[1] font-semibold text-balance">{EXPLAINER.headline}</h2>
           <p data-reveal className="mt-6 max-w-lg text-lg leading-relaxed text-muted-foreground">{EXPLAINER.body}</p>
@@ -56,7 +56,7 @@ export function Explainer({ reduced }: { reduced: boolean }) {
           ref={diagram}
           role="img"
           aria-label="Plan flows into invest, then report; hand off and run the firm sit underneath. One connected platform."
-          className="grain grain-light [--grain:0.16] relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
+          className="grain grain-light [--grain:0.16] relative mx-auto aspect-[5/8] w-full max-w-xl sm:aspect-[4/5] md:aspect-[5/8] lg:aspect-[4/5] overflow-hidden rounded-3xl border border-accent/15 bg-gradient-to-br from-accent/20 via-accent/10 to-accent/[0.04]"
         >
           <div
             ref={grid}

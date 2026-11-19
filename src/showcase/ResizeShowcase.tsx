@@ -1,21 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
-// Desktop → mobile presentation. Open with ?resize=1. The live prototype runs in an iframe whose real viewport width is
-// animated from a desktop browser down to a phone, so every media query and breakpoint reflows on camera. The frame
-// morphs from a browser window into a phone as it goes. Built to be screen-recorded: hide the controls with H.
+// Mobile → desktop presentation. Open with ?resize=1. The live prototype runs in an iframe whose real viewport width is
+// animated from a phone up to a desktop browser, stopping at each breakpoint, so every media query reflows on camera.
+// The frame morphs with it: phone → tablet → browser window. Built to be screen-recorded: hide the controls with H.
 
-const DESK = { w: 1440, h: 900 }
-const PHONE = { w: 390, h: 844 }
-const CHROME = 38 // browser title bar height at the desktop end
-const BEZEL = 12 // phone bezel at the mobile end
+// Each stop is a device. Frame values are interpolated between neighbouring stops.
+type Stop = { label: string; w: number; h: number; chrome: number; bezel: number; radius: number; status: number; island: number }
+const STOPS: Stop[] = [
+  { label: 'Mobile', w: 390, h: 844, chrome: 0, bezel: 12, radius: 54, status: 50, island: 1 },
+  { label: 'Tablet', w: 834, h: 1112, chrome: 0, bezel: 18, radius: 40, status: 26, island: 0 },
+  { label: 'Laptop', w: 1100, h: 720, chrome: 38, bezel: 0, radius: 12, status: 0, island: 0 },
+  { label: 'Desktop', w: 1440, h: 900, chrome: 38, bezel: 0, radius: 12, status: 0, island: 0 },
+]
+const LAST = STOPS.length - 1
 
-// Timeline, in seconds: hold desktop, shrink, hold phone, grow back.
-const HOLD_A = 1.6
-const SHRINK = 3.2
-const HOLD_B = 2.4
-const GROW = 3.2
-const LOOP = HOLD_A + SHRINK + HOLD_B + GROW
+// Timeline, in seconds: hold on each stop, move to the next, then one smooth return from desktop to phone.
+const HOLD = 1.0
+const MOVE = 1.2
+const RETURN = 2.4
+const LOOP = STOPS.length * HOLD + LAST * MOVE + RETURN
 
 const SECTIONS = [
   { id: 'top', label: 'Hero' },
@@ -31,20 +36,51 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const clamp01 = (t: number) => Math.min(1, Math.max(0, t))
 
-// Loop time → morph progress (0 = desktop, 1 = phone).
-function progressAt(time: number) {
-  const s = ((time % LOOP) + LOOP) % LOOP
-  if (s < HOLD_A) return 0
-  if (s < HOLD_A + SHRINK) return ease((s - HOLD_A) / SHRINK)
-  if (s < HOLD_A + SHRINK + HOLD_B) return 1
-  return 1 - ease((s - HOLD_A - SHRINK - HOLD_B) / GROW)
+// Loop time → position along the stops (0 = phone … LAST = desktop; fractions are mid-move).
+function positionAt(time: number) {
+  let s = ((time % LOOP) + LOOP) % LOOP
+  for (let i = 0; i < LAST; i++) {
+    if (s < HOLD) return i
+    s -= HOLD
+    if (s < MOVE) return i + ease(s / MOVE)
+    s -= MOVE
+  }
+  if (s < HOLD) return LAST
+  s -= HOLD
+  return LAST * (1 - ease(Math.min(1, s / RETURN)))
 }
 
-export function ResizeShowcase() {
+// Position → interpolated frame.
+function frameAt(pos: number) {
+  const i = Math.min(LAST - 1, Math.floor(pos))
+  const t = clamp01(pos - i)
+  const a = STOPS[i]
+  const b = STOPS[i + 1]
+  // The old device lets go early and the new one arrives late, so each device "lands" (works in either direction).
+  // Heading to a browser: the bezel and status bar fall away early, the title bar comes in late. Heading to a phone
+  // or tablet: the reverse.
+  const early = clamp01(t * 1.6)
+  const late = clamp01((t - 0.35) / 0.65)
+  const toBrowser = b.chrome > a.chrome
+  const toPhone = b.island > a.island
+  const body = a.chrome === b.chrome ? t : toBrowser ? early : late // bezel, corners, status bar
+  return {
+    w: Math.round(lerp(a.w, b.w, t)),
+    h: Math.round(lerp(a.h, b.h, t)),
+    chrome: lerp(a.chrome, b.chrome, toBrowser ? late : early),
+    bezel: lerp(a.bezel, b.bezel, body),
+    radius: lerp(a.radius, b.radius, body),
+    status: Math.round(lerp(a.status, b.status, body)),
+    island: lerp(a.island, b.island, toPhone ? clamp01((t - 0.7) / 0.3) : clamp01(t / 0.3)),
+  }
+}
+
+// Standalone at ?resize=1, or inside the demos shell (embedded).
+export function ResizeShowcase({ embedded = false }: { embedded?: boolean } = {}) {
   const stage = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [stageSize, setStageSize] = useState({ w: 1200, h: 800 })
-  const [p, setP] = useState(0)
+  const [pos, setPos] = useState(0)
   // Reduced motion: start paused, so the viewer drives it with the slider.
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [controls, setControls] = useState(true)
@@ -71,26 +107,29 @@ export function ResizeShowcase() {
     const tick = (now: number) => {
       clock.current += (now - last) / 1000
       last = now
-      setP(progressAt(clock.current))
+      setPos(positionAt(clock.current))
       raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [playing])
 
-  // Keyboard: space plays/pauses, H hides the controls for a clean recording, R restarts.
+  const restart = () => { clock.current = 0; setPos(0); setPlaying(true) }
+  const jump = (i: number) => { setPlaying(false); setPos(i) }
+
+  // Keyboard: space plays/pauses, H hides the controls for a clean recording, R restarts, 1–4 jump to a device.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
       if (e.code === 'Space') { e.preventDefault(); setPlaying((v) => !v) }
       if (e.key === 'h' || e.key === 'H') setControls((v) => !v)
       if (e.key === 'r' || e.key === 'R') restart()
+      const n = Number(e.key)
+      if (n >= 1 && n <= STOPS.length) jump(n - 1)
     }
     window.addEventListener('keydown', on)
     return () => window.removeEventListener('keydown', on)
   })
-
-  const restart = () => { clock.current = 0; setP(0); setPlaying(true) }
 
   // Keep the chosen section in view inside the prototype as it reflows (same origin, so we can reach in).
   const scrollToSection = useCallback((id: string) => {
@@ -100,35 +139,31 @@ export function ResizeShowcase() {
   useEffect(() => {
     if (section === 'top') return
     scrollToSection(section)
-  }, [p, section, scrollToSection])
+  }, [pos, section, scrollToSection])
 
   // Geometry for this frame.
-  const vw = Math.round(lerp(DESK.w, PHONE.w, p))
-  const vh = Math.round(lerp(DESK.h, PHONE.h, p))
-  const chrome = lerp(CHROME, 0, clamp01(p * 1.6))
-  const bezel = lerp(0, BEZEL, clamp01((p - 0.35) / 0.65))
-  const radius = lerp(12, 54, clamp01((p - 0.3) / 0.7))
-  const innerRadius = Math.max(0, radius - bezel)
-  const outerW = vw + bezel * 2
-  const outerH = vh + chrome + bezel * 2
-  const scale = Math.min((stageSize.w - 64) / outerW, (stageSize.h - 72) / outerH, 1.2)
-  const islandOn = clamp01((p - 0.7) / 0.3)
-  // Phone status bar: the site sits below it, as it would under the Dynamic Island on a real phone.
-  const statusBar = Math.round(lerp(0, 50, islandOn))
-  const label = p < 0.02 ? 'Desktop · 1440' : p > 0.98 ? 'Mobile · 390' : `${vw}px`
+  const f = frameAt(pos)
+  const innerRadius = Math.max(0, f.radius - f.bezel)
+  const outerW = f.w + f.bezel * 2
+  const outerH = f.h + f.chrome + f.bezel * 2
+  const scale = Math.min((stageSize.w - 64) / outerW, (stageSize.h - 120) / outerH, 1.2)
+  const near = STOPS.findIndex((_, i) => Math.abs(pos - i) < 0.02)
+  const label = near >= 0 ? `${STOPS[near].label} · ${STOPS[near].w}` : `${f.w}px`
+  const device = f.chrome < 19 ? '#0a0a0a' : '#1b1f23' // phone/tablet black, browser graphite
+  const hw = clamp01(f.bezel / 12) // how much of a hardware bezel is showing
 
   return (
-    <div className="fixed inset-0 flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_40%,#202830_0%,#0d1114_70%)] text-white">
+    <div className={cn(embedded ? 'absolute' : 'fixed', 'inset-0 flex flex-col overflow-hidden bg-[#f7f4ee] text-[#1d242b]')}>
       <div ref={stage} className="relative min-h-0 flex-1 overflow-hidden">
-        <div style={{ transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center center', width: outerW, height: outerH, top: 'calc(50% - 8px)' }} className="absolute left-1/2">
-          {/* Device body: browser window at p=0, phone at p=1. */}
+        <div style={{ transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: 'center center', width: outerW, height: outerH, top: 'calc(50% - 18px)' }} className="absolute left-1/2">
+          {/* Device body */}
           <div
-            className="absolute inset-0 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.75)]"
-            style={{ borderRadius: radius, background: p > 0.5 ? '#0a0a0a' : '#1b1f23', boxShadow: `0 0 0 ${lerp(1, 2, p)}px rgba(255,255,255,${lerp(0.1, 0.16, p)}) inset, 0 40px 120px -20px rgba(0,0,0,.75)` }}
+            className="absolute inset-0"
+            style={{ borderRadius: f.radius, background: device, boxShadow: `0 0 0 ${lerp(1, 2, hw)}px rgba(255,255,255,${lerp(0.1, 0.16, hw)}) inset, 0 50px 100px -30px rgba(40,32,20,.35), 0 18px 40px -18px rgba(40,32,20,.25)` }}
           />
           {/* Browser title bar */}
-          {chrome > 0.5 && (
-            <div className="absolute inset-x-0 top-0 flex items-center gap-2 overflow-hidden px-4" style={{ height: chrome, opacity: clamp01(chrome / CHROME) }}>
+          {f.chrome > 0.5 && (
+            <div className="absolute inset-x-0 top-0 flex items-center gap-2 overflow-hidden px-4" style={{ height: f.chrome, opacity: clamp01(f.chrome / 38) }}>
               <span className="size-3 rounded-full bg-[#ff5f57]" />
               <span className="size-3 rounded-full bg-[#febc2e]" />
               <span className="size-3 rounded-full bg-[#28c840]" />
@@ -137,9 +172,12 @@ export function ResizeShowcase() {
             </div>
           )}
           {/* Screen */}
-          <div className="absolute overflow-hidden bg-[#16191c]" style={{ left: bezel, top: chrome + bezel, width: vw, height: vh, borderRadius: chrome > 0.5 ? `0 0 ${innerRadius}px ${innerRadius}px` : innerRadius }}>
-            {/* Status bar */}
-            <div className="flex items-center justify-between overflow-hidden px-8 text-[15px] font-semibold text-white" style={{ height: statusBar, opacity: islandOn }}>
+          <div className="absolute overflow-hidden bg-[#16191c]" style={{ left: f.bezel, top: f.chrome + f.bezel, width: f.w, height: f.h, borderRadius: f.chrome > 0.5 ? `0 0 ${innerRadius}px ${innerRadius}px` : innerRadius }}>
+            {/* Status bar: phone size with the island, smaller on the tablet. */}
+            <div
+              className={cn('flex items-center justify-between overflow-hidden font-semibold text-white', f.island > 0.5 ? 'px-8 text-[15px]' : 'px-6 text-[12px]')}
+              style={{ height: f.status, opacity: clamp01(f.status / 20) }}
+            >
               <span>9:41</span>
               <span className="flex items-center gap-1.5">
                 <span className="flex items-end gap-[2px]">{[5, 7, 9, 11].map((h) => <span key={h} className="w-[3px] rounded-[1px] bg-white" style={{ height: h }} />)}</span>
@@ -161,49 +199,52 @@ export function ResizeShowcase() {
                 if (section !== 'top') scrollToSection(section)
               }}
               className="block border-0"
-              style={{ width: vw, height: vh - statusBar }}
+              style={{ width: f.w, height: f.h - f.status }}
             />
             {/* Dynamic Island */}
-            <div className="pointer-events-none absolute top-[11px] left-1/2 h-[34px] w-[124px] rounded-full bg-black" style={{ opacity: islandOn, transform: `translateX(-50%) scale(${lerp(0.6, 1, islandOn)})` }} />
+            <div className="pointer-events-none absolute top-[11px] left-1/2 h-[34px] w-[124px] rounded-full bg-black" style={{ opacity: f.island, transform: `translateX(-50%) scale(${lerp(0.6, 1, f.island)})` }} />
           </div>
         </div>
 
         {/* Width readout */}
-        <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-white/10 bg-black/40 px-3.5 py-1 font-mono text-[11px] tracking-wide text-white/70 backdrop-blur">
+        <div className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-black/10 bg-white/70 px-3.5 py-1 font-mono text-[11px] tracking-wide text-[#4d5a67] backdrop-blur">
           {label}
         </div>
       </div>
 
       {controls && (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-white/10 bg-black/40 px-4 py-2.5 text-xs backdrop-blur">
-          <button type="button" onClick={() => setPlaying((v) => !v)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-white px-3 font-medium text-[#12161a]" aria-label={playing ? 'Pause' : 'Play'}>
+        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-black/10 bg-white/60 px-4 py-2.5 text-xs backdrop-blur">
+          <button type="button" onClick={() => setPlaying((v) => !v)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#1d242b] px-3 font-medium text-white" aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             {playing ? 'Pause' : 'Play'}
           </button>
-          <button type="button" onClick={restart} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/15 px-3 text-white/80 hover:text-white">
+          <button type="button" onClick={restart} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-black/15 px-3 text-[#4d5a67] hover:text-[#1d242b]">
             <RotateCcw className="size-3.5" /> Restart
           </button>
-          <label className="flex min-w-[200px] flex-1 items-center gap-3 text-white/60">
-            Desktop
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.001}
-              value={p}
-              onChange={(e) => { setPlaying(false); setP(Number(e.target.value)) }}
-              className="flex-1 accent-white"
-              aria-label="Desktop to mobile"
-            />
-            Mobile
-          </label>
-          <label className="flex items-center gap-2 text-white/60">
+          <div role="group" aria-label="Jump to a device" className="flex gap-1 rounded-lg border border-black/15 p-0.5">
+            {STOPS.map((s, i) => (
+              <button key={s.label} type="button" onClick={() => jump(i)} className={cn('h-7 rounded-md px-2.5 transition-colors', near === i ? 'bg-[#1d242b] text-white' : 'text-[#4d5a67] hover:text-[#1d242b]')}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={LAST}
+            step={0.001}
+            value={pos}
+            onChange={(e) => { setPlaying(false); setPos(Number(e.target.value)) }}
+            className="min-w-[160px] flex-1 accent-[#1d242b]"
+            aria-label="Mobile to desktop"
+          />
+          <label className="flex items-center gap-2 text-[#4d5a67]">
             Section
-            <select value={section} onChange={(e) => { setSection(e.target.value); scrollToSection(e.target.value) }} className="h-8 rounded-md border border-white/15 bg-[#1b1f23] px-2 text-white">
+            <select value={section} onChange={(e) => { setSection(e.target.value); scrollToSection(e.target.value) }} className="h-8 rounded-md border border-black/15 bg-white px-2 text-[#1d242b]">
               {SECTIONS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </label>
-          <span className="text-white/40">Space play/pause · H hide controls · R restart</span>
+          <span className="text-[#4d5a67]/70">Space play/pause · 1–4 device · H hide · R restart</span>
         </div>
       )}
     </div>

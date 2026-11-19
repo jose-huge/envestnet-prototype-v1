@@ -39,7 +39,7 @@ export function PrototypeFrame() {
             <TriangleAlert className="size-3.5 shrink-0 text-warn" aria-hidden />
             <p className="min-w-0 text-xs leading-snug text-[#4d5a67]">
               <span className="mr-1.5 font-mono text-[10px] font-semibold tracking-wide text-warn uppercase">High-fi wireframe</span>
-              Shows structure, content and flow. This is not a design, and it does not recommend changes to Envestnet’s design.
+              Shows structure, content and flow. This is not a design, and it does not recommend changes to Envestnet’s new brand or design.
             </p>
           </div>
           <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-[#d6dce2] bg-[#e7ebef] p-0.5">
