@@ -3,6 +3,7 @@ import { Eye, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { MotionShowcase, MOTION_SCENES } from './MotionShowcase'
 import { ResizeShowcase } from './ResizeShowcase'
 import { cn } from '@/lib/utils'
+import { WHITELABEL } from '@/lib/whitelabel'
 import { WireframeNote } from '@/components/WireframeNote'
 import { PrototypeFrame } from '@/components/PrototypeFrame'
 import type { ChromeProps } from './chrome'
@@ -145,6 +146,28 @@ export function DemosShell() {
                   </ul>
                 </div>
               ))}
+            </div>
+            {/* Whitelabel: generic names in place of Envestnet's brands across everything. Reloads with ?wl=1. */}
+            <div className="flex items-center justify-between gap-3 border-t border-[#ece7de] px-5 py-3">
+              <span className="leading-tight">
+                <span className="block text-[13px] font-medium">Whitelabel</span>
+                <span className="block text-[11px] text-[#5d6975]">Generic names, no brands</span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={WHITELABEL}
+                aria-label="Whitelabel"
+                onClick={() => {
+                  const url = new URL(window.location.href)
+                  if (WHITELABEL) url.searchParams.delete('wl')
+                  else url.searchParams.set('wl', '1')
+                  window.location.assign(url)
+                }}
+                className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', WHITELABEL ? 'bg-[#1d242b]' : 'bg-[#d6d1c7]')}
+              >
+                <span className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform', WHITELABEL && 'translate-x-5')} />
+              </button>
             </div>
             <p className="border-t border-[#ece7de] px-5 py-3 text-[11px] leading-relaxed text-[#5d6975]">
               ↑ ↓ switch demo · [ closes the menu · H hides everything for recording

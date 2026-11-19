@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CustomEase } from 'gsap/CustomEase'
-import { ArrowLeftRight, ArrowRight, Check, ChevronRight, Compass, FileText, Handshake, Pause, Pin, Play, Plug, RotateCcw, Share2, Sparkles, Target } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Check, ChevronRight, Code, Compass, FileText, Handshake, Layers, Pause, Pin, Play, Plug, RotateCcw, Share2, Sparkles, Target } from 'lucide-react'
 import { gsap } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { WHITELABEL } from '@/lib/whitelabel'
 import { BAR, HideButton, type ChromeProps } from './chrome'
 
 // Motion principles, shown rather than described. Open with ?motion=<scene> (principles, momentum, easing, loading,
@@ -708,12 +709,53 @@ const DARK = '#1b2127'
 const MINT = '#5fd3c6' // the hero's light teal
 // Page sits at x 200–840, y 40–540 in a 1040×560 canvas. Hero (nav excluded) is y 84–334.
 const TILE = (i: number) => ({ x: 548 + (i % 2) * 138, y: 108 + Math.floor(i / 2) * 48 })
-const TILES_A = [
-  { t: 'Financial planning', I: Compass, lit: true },
-  { t: 'Trading & rebalancing', I: ArrowLeftRight, lit: true },
-  { t: 'Reporting & portal', I: FileText, lit: false },
-  { t: 'CRM connections', I: Plug, lit: false },
-]
+// The page the build arrives at. Branded: the Envestnet homepage. Whitelabel (?wl=1): a generic design-agency site,
+// so the demo works for any client. Same layout and motion either way; only the content changes.
+type AtomicCopy = {
+  logo: string; name: string; nav: string[]; cta: string
+  headline: string; para: string
+  tiles: { t: string; I: typeof Compass; lit: boolean }[]
+  dial: { pre: string; who: string; post: string; answer: string }
+  section: { pre: string; who: string; mid: string; what: string }
+  cards: { kicker: string; title: string; widget: React.ReactNode }[]
+}
+const AGENCY_WIDGET = (I: typeof Compass, title: string, meta: string) => (
+  <div className="flex items-center gap-2.5"><span className="grid size-8 place-items-center rounded-lg" style={{ background: `${SLATE}1a` }}><I className="size-4" style={{ color: SLATE }} /></span><span><span className="block text-[12px] font-semibold" style={{ color: INK }}>{title}</span><span className="block text-[10px]" style={{ color: MUTED }}>{meta}</span></span></div>
+)
+const ATOMIC_BRAND: AtomicCopy = {
+  logo: 'E', name: 'Envestnet', nav: ['Platform', 'Who we serve', 'Stories'], cta: 'Schedule a demo',
+  headline: 'Everything your practice runs on, connected.',
+  para: 'Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed.',
+  tiles: [
+    { t: 'Financial planning', I: Compass, lit: true },
+    { t: 'Trading & rebalancing', I: ArrowLeftRight, lit: true },
+    { t: 'Reporting & portal', I: FileText, lit: false },
+    { t: 'CRM connections', I: Plug, lit: false },
+  ],
+  dial: { pre: 'As an ', who: 'advisor', post: ', how much do you run?', answer: 'I run the portfolios' },
+  section: { pre: 'For ', who: 'advisors', mid: ' who ', what: 'run the portfolios' },
+  cards: X_CARDS.slice(0, 3).map((c) => ({ kicker: `Step ${c.step} | ${c.brand}`, title: c.title, widget: c.widget })),
+}
+const ATOMIC_AGENCY: AtomicCopy = {
+  logo: 'S', name: 'Studio', nav: ['Work', 'Services', 'About'], cta: 'Start a project',
+  headline: 'Design systems that grow with your brand.',
+  para: 'We bring strategy, design and engineering together, so every team builds from the same parts.',
+  tiles: [
+    { t: 'Brand strategy', I: Compass, lit: true },
+    { t: 'Product design', I: Layers, lit: true },
+    { t: 'Engineering', I: Code, lit: false },
+    { t: 'Content', I: FileText, lit: false },
+  ],
+  dial: { pre: 'As a ', who: 'client', post: ', how much do you want to own?', answer: 'We build it together' },
+  section: { pre: 'For ', who: 'brands', mid: ' that ', what: 'want to move faster' },
+  cards: [
+    { kicker: 'Step 1 | Discover', title: 'Research and strategy', widget: AGENCY_WIDGET(Compass, 'Insights shared', 'Interviews and audit') },
+    { kicker: 'Step 2 | Design', title: 'Design system', widget: <div className="flex items-center gap-2.5"><span className="flex gap-1">{['#12161a', TEAL, SLATE, '#e6ebef'].map((c) => <span key={c} className="size-4 rounded-full border border-black/10" style={{ background: c }} />)}</span><span className="text-[12px] font-semibold" style={{ color: INK }}>Tokens synced</span></div> },
+    { kicker: 'Step 3 | Build', title: 'Launch and scale', widget: AGENCY_WIDGET(Check, 'Shipped to production', 'Live on web and app') },
+  ],
+}
+const AC = WHITELABEL ? ATOMIC_AGENCY : ATOMIC_BRAND
+const TILES_A = AC.tiles
 // Camera: centre page point P in the canvas centre (520, 280) at scale s.
 const cam = (s: number, px: number, py: number) => ({ x: 520 - s * px, y: 280 - s * py, scale: s })
 
@@ -810,9 +852,9 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                   {/* Template / page surfaces */}
                   <div data-pagebg className="absolute rounded-b-xl bg-[#f3f5f7] shadow-[0_24px_50px_-24px_rgba(40,32,20,0.4)]" style={{ left: 200, top: 334, width: 640, height: 206 }} />
                   <div data-nav className="absolute flex items-center justify-between rounded-xl px-4" style={{ left: 200, top: 40, width: 640, height: 44, background: '#12161a' }}>
-                    <span className="flex items-center gap-2 text-[12px] font-semibold text-white"><span className="grid size-5 place-items-center rounded bg-white text-[9px] text-[#12161a]">E</span>Envestnet</span>
-                    <span className="flex gap-4 text-[10px] text-white/60"><span>Platform</span><span>Who we serve</span><span>Stories</span></span>
-                    <span className="rounded-full px-3 py-1 text-[10px] font-medium text-[#0b2e2b]" style={{ background: MINT }}>Schedule a demo</span>
+                    <span className="flex items-center gap-2 text-[12px] font-semibold text-white"><span className="grid size-5 place-items-center rounded bg-white text-[9px] text-[#12161a]">{AC.logo}</span>{AC.name}</span>
+                    <span className="flex gap-4 text-[10px] text-white/60">{AC.nav.map((n) => <span key={n}>{n}</span>)}</span>
+                    <span className="rounded-full px-3 py-1 text-[10px] font-medium text-[#0b2e2b]" style={{ background: MINT }}>{AC.cta}</span>
                   </div>
                   <div data-herobg className="absolute rounded-xl" style={{ left: 200, top: 84, width: 640, height: 250, background: 'linear-gradient(180deg,#1b2127,#12161a)' }} />
 
@@ -820,7 +862,7 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                   <AtomCard x={175} y={60} label="Typography"><span className="flex items-end gap-3"><span className="font-display text-[46px] leading-none font-semibold" style={{ color: INK }}>Aa</span><span className="pb-1 text-[10px] leading-tight" style={{ color: MUTED }}>Space Grotesk<br />Inter</span></span></AtomCard>
                   <AtomCard x={415} y={60} label="Colour"><span className="flex gap-2">{['#12161a', TEAL, SLATE, '#f3f5f7'].map((c) => <span key={c} className="size-9 rounded-full border border-black/10" style={{ background: c }} />)}</span></AtomCard>
                   <AtomCard x={655} y={60} label="Icons"><span className="flex gap-3.5" style={{ color: INK }}><Compass className="size-6" strokeWidth={1.5} /><ArrowLeftRight className="size-6" strokeWidth={1.5} /><FileText className="size-6" strokeWidth={1.5} /><Plug className="size-6" strokeWidth={1.5} /></span></AtomCard>
-                  <AtomCard x={175} y={230} label="Button"><span className="rounded-full px-4 py-2 text-[12px] font-medium text-white" style={{ background: TEAL }}>Schedule a demo</span></AtomCard>
+                  <AtomCard x={175} y={230} label="Button"><span className="rounded-full px-4 py-2 text-[12px] font-medium text-white" style={{ background: TEAL }}>{AC.cta}</span></AtomCard>
                   <AtomCard x={415} y={230} label="Input"><span className="relative block h-1.5 w-[150px] rounded-full" style={{ background: `${SLATE}33` }}><span className="block h-1.5 w-[40%] rounded-full" style={{ background: TEAL }} /><span className="absolute top-1/2 left-[40%] size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-white" style={{ borderColor: TEAL }} /></span></AtomCard>
                   <AtomCard x={655} y={230} label="Spacing"><span className="flex items-end gap-2.5">{[4, 8, 16, 24, 32].map((n) => <span key={n} className="flex flex-col items-center gap-1"><span className="block w-3 rounded-sm" style={{ height: n * 1.4, background: `${SLATE}66` }} /><span className="font-mono text-[8px]" style={{ color: MUTED }}>{n}</span></span>)}</span></AtomCard>
 
@@ -828,8 +870,8 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                   <Caption x={190} y={62}>Heading</Caption>
                   <Caption x={190} y={222}>Product tiles</Caption>
                   <Caption x={190} y={312}>Audience selector</Caption>
-                  <p data-headline className="absolute origin-top-left font-display text-[30px] leading-[1.02] font-semibold" style={{ left: 224, top: 108, width: 300 }}>Everything your practice runs on, connected.</p>
-                  <p data-para className="absolute text-[11px] leading-snug text-white/60" style={{ left: 224, top: 214, width: 290 }}>Envestnet puts planning, trading, reporting and managed solutions on one platform, so nothing gets re-keyed.</p>
+                  <p data-headline className="absolute origin-top-left font-display text-[30px] leading-[1.02] font-semibold text-balance" style={{ left: 224, top: 108, width: 300 }}>{AC.headline}</p>
+                  <p data-para className="absolute text-[11px] leading-snug text-white/60" style={{ left: 224, top: 214, width: 290 }}>{AC.para}</p>
                   {TILES_A.map(({ t, I, lit }, i) => (
                     <span key={t} data-tile={i} className={cn('absolute flex items-center gap-2 rounded-lg border px-2.5 text-[10px] leading-tight font-medium', lit ? 'border-white/60 text-white' : 'border-white/15 text-white/55')} style={{ left: TILE(i).x, top: TILE(i).y, width: 130, height: 40, background: DARK }}>
                       <I className="size-3.5 shrink-0" strokeWidth={1.5} />{t}
@@ -837,8 +879,8 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                   ))}
                   <div data-dial className="absolute flex items-center gap-5 rounded-lg border border-white/10 px-3.5" style={{ left: 224, top: 266, width: 592, height: 50, background: DARK }}>
                     <span className="shrink-0">
-                      <span className="block font-mono text-[8px] text-white/60 uppercase">As an <span style={{ color: MINT }}>advisor</span>, how much do you run?</span>
-                      <span className="mt-1 block text-[12px] font-medium text-white">I run the portfolios</span>
+                      <span className="block font-mono text-[8px] text-white/60 uppercase">{AC.dial.pre}<span style={{ color: MINT }}>{AC.dial.who}</span>{AC.dial.post}</span>
+                      <span className="mt-1 block text-[12px] font-medium text-white">{AC.dial.answer}</span>
                     </span>
                     <span className="relative h-1 flex-1 rounded-full bg-white/15"><span className="block h-1 w-[35%] rounded-full" style={{ background: MINT }} /><span className="absolute top-1/2 left-[35%] size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#12161a]" style={{ borderColor: MINT }} /></span>
                   </div>
@@ -857,10 +899,10 @@ function Atomic({ onTimeline, layout }: SceneProps) {
                   {/* ...and the section below, which the page then fills with real content */}
                   <span data-block className="absolute rounded-md bg-[#d9dfe4]" style={{ left: 224, top: 352, width: 280, height: 18 }} />
                   {[0, 1, 2].map((i) => <span key={i} data-block className="absolute rounded-xl bg-[#d9dfe4]" style={{ left: 224 + i * 204, top: 386, width: 192, height: 136 }} />)}
-                  <p data-real className="absolute font-display text-[19px] leading-none font-semibold" style={{ left: 224, top: 352, color: INK }}>For <span style={{ color: TEAL }}>advisors</span> who <span style={{ color: TEAL }}>run the portfolios</span></p>
-                  {X_CARDS.slice(0, 3).map((c, i) => (
-                    <div key={c.step} data-real className="absolute flex flex-col rounded-xl border p-3" style={{ left: 224 + i * 204, top: 386, width: 192, height: 136, ...SLATE_CARD }}>
-                      <p className="font-mono text-[8px] uppercase" style={{ color: MUTED }}>Step {c.step} | <span style={{ color: INK }}>{c.brand}</span></p>
+                  <p data-real className="absolute font-display text-[19px] leading-none font-semibold" style={{ left: 224, top: 352, color: INK }}>{AC.section.pre}<span style={{ color: TEAL }}>{AC.section.who}</span>{AC.section.mid}<span style={{ color: TEAL }}>{AC.section.what}</span></p>
+                  {AC.cards.map((c, i) => (
+                    <div key={c.kicker} data-real className="absolute flex flex-col rounded-xl border p-3" style={{ left: 224 + i * 204, top: 386, width: 192, height: 136, ...SLATE_CARD }}>
+                      <p className="font-mono text-[8px] uppercase" style={{ color: MUTED }}>{c.kicker.split(' | ')[0]} | <span style={{ color: INK }}>{c.kicker.split(' | ')[1]}</span></p>
                       <p className="mt-1.5 font-display text-[13px] leading-snug font-semibold" style={{ color: INK }}>{c.title}</p>
                       <div className="mt-auto rounded-lg bg-white p-2 shadow-[0_6px_16px_-10px_rgba(20,30,40,0.3)]">{c.widget}</div>
                     </div>

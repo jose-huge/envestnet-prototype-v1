@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { withWhitelabel } from '@/lib/whitelabel'
 import { BAR, HideButton, type ChromeProps } from './chrome'
 
 // Mobile → desktop presentation. Open with ?resize=1. The live prototype runs in an iframe whose real viewport width is
@@ -87,6 +88,9 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
   const [ownControls, setControls] = useState(true)
   const controls = controlsProp ?? ownControls // the shell decides when embedded
   const [section, setSection] = useState('top')
+  // Design: the real prototype. Wireframe: the same page as unbranded grey blocks (src/showcase/WireframePage), with the
+  // same breakpoints, for a whitelabelled version of the demo. ?wire=1 starts in wireframe.
+  const [wire, setWire] = useState(() => new URLSearchParams(window.location.search).has('wire'))
   const clock = useRef(0)
 
   // Fit the device to the stage.
@@ -180,7 +184,7 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
               <span className="size-3 rounded-full bg-[#ff5f57]" />
               <span className="size-3 rounded-full bg-[#febc2e]" />
               <span className="size-3 rounded-full bg-[#28c840]" />
-              <div className="mx-auto h-6 w-[38%] max-w-[420px] rounded-md bg-white/8 text-center text-[12px] leading-6 text-white/45">envestnet.com</div>
+              <div className="mx-auto h-6 w-[38%] max-w-[420px] rounded-md bg-white/8 text-center text-[12px] leading-6 text-white/45">{wire ? '' : 'envestnet.com'}</div>
               <span className="w-[52px]" />
             </div>
           )}
@@ -199,8 +203,8 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
             </div>
             <iframe
               ref={frame}
-              title="Envestnet prototype"
-              src={`${window.location.pathname}?embed=1`}
+              title={wire ? 'Homepage wireframe' : 'Envestnet prototype'}
+              src={withWhitelabel(`${window.location.pathname}${wire ? '?wireframe=1' : '?embed=1'}`)}
               onLoad={() => {
                 // Hide the scrollbar so it doesn't flicker as the width changes.
                 const doc = frame.current?.contentDocument
@@ -237,6 +241,13 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
           <button type="button" onClick={restart} className="inline-flex h-8 items-center gap-1.5 rounded-md border border-black/15 px-3 text-[#4d5a67] hover:text-[#1d242b]">
             <RotateCcw className="size-3.5" /> Restart
           </button>
+          <div role="radiogroup" aria-label="Look" className="flex gap-1 rounded-lg border border-black/15 p-0.5">
+            {([['Design', false], ['Wireframe', true]] as const).map(([label, v]) => (
+              <button key={label} type="button" role="radio" aria-checked={wire === v} onClick={() => setWire(v)} className={cn('h-7 rounded-md px-2.5 transition-colors', wire === v ? 'bg-[#1d242b] text-white' : 'text-[#4d5a67] hover:text-[#1d242b]')}>
+                {label}
+              </button>
+            ))}
+          </div>
           <div role="group" aria-label="Jump to a device" className="flex gap-1 rounded-lg border border-black/15 p-0.5">
             {STOPS.map((s, i) => (
               <button key={s.label} type="button" onClick={() => jump(i)} className={cn('h-7 rounded-md px-2.5 transition-colors', near === i ? 'bg-[#1d242b] text-white' : 'text-[#4d5a67] hover:text-[#1d242b]')}>
