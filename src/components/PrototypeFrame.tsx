@@ -3,6 +3,7 @@ import { ChevronDown, Monitor, Smartphone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { WireframeNote } from '@/components/WireframeNote'
 import { MobileShowcase } from '@/showcase/MobileShowcase'
+import { BAR, HideButton, type ChromeProps } from '@/showcase/chrome'
 
 type View = 'desktop' | 'mobile'
 
@@ -10,8 +11,9 @@ type View = 'desktop' | 'mobile'
 // the phone menu and the 3D scene all respond as they would on a device. Desktop shows it full size; Mobile is a staged
 // presentation (src/showcase) with the live phone pinned and cards fanning out of it as you scroll.
 // Open the prototype directly with ?embed=1 (or ?toolbar=0) to skip this shell.
-// Embedded: inside the demos shell (src/showcase/DemosShell), which already shows the wireframe note across the top.
-export function PrototypeFrame({ embedded = false }: { embedded?: boolean } = {}) {
+// Embedded: inside the demos shell (src/showcase/DemosShell). The shell shows the wireframe note across the top, so the
+// controls move to a bottom bar that matches the other demos, and the shell decides when they show.
+export function PrototypeFrame({ embedded = false, controls = true, onHide }: { embedded?: boolean } & ChromeProps = {}) {
   const [view, setView] = useState<View>('mobile')
   const [hidden, setHidden] = useState(false)
   const src = `${window.location.pathname}?embed=1`
@@ -31,12 +33,39 @@ export function PrototypeFrame({ embedded = false }: { embedded?: boolean } = {}
       {label}
     </button>
   )
+  const stage = (
+    <div className="min-h-0 flex-1">
+      {view === 'desktop' ? (
+        <iframe title="Envestnet homepage prototype" src={src} className="size-full border-0 bg-background" />
+      ) : (
+        <MobileShowcase src={`${src}&showcase=1`} />
+      )}
+    </div>
+  )
+
+  if (embedded) {
+    return (
+      <div className="absolute inset-0 flex flex-col bg-[#12161a]">
+        {stage}
+        {controls && (
+          <div className={cn(BAR, 'text-[#1d242b]')}>
+            <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-black/15 p-0.5">
+              {seg('desktop', 'Desktop', <Monitor className="size-3.5" />)}
+              {seg('mobile', 'Mobile', <Smartphone className="size-3.5" />)}
+            </div>
+            <span className="text-[#4d5a67]/70">Mobile is the staged presentation · Desktop is the full homepage · H hide</span>
+            {onHide && <HideButton onClick={onHide} />}
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
-    <div className={cn(embedded ? 'absolute' : 'fixed', 'inset-0 flex flex-col bg-[#12161a]')}>
+    <div className="fixed inset-0 flex flex-col bg-[#12161a]">
       {!hidden && (
         <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#d6dce2] bg-white px-4 py-1.5 text-[#1d242b]">
-          {embedded ? <span className="min-w-0 flex-1 text-xs font-medium text-[#5d6975]">Homepage prototype</span> : <WireframeNote />}
+          <WireframeNote />
           <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-[#d6dce2] bg-[#e7ebef] p-0.5">
             {seg('desktop', 'Desktop', <Monitor className="size-3.5" />)}
             {seg('mobile', 'Mobile', <Smartphone className="size-3.5" />)}
@@ -55,14 +84,7 @@ export function PrototypeFrame({ embedded = false }: { embedded?: boolean } = {}
           Show toolbar <ChevronDown className="size-3.5" />
         </button>
       )}
-
-      <div className="min-h-0 flex-1">
-        {view === 'desktop' ? (
-          <iframe title="Envestnet homepage prototype" src={src} className="size-full border-0 bg-background" />
-        ) : (
-          <MobileShowcase src={`${src}&showcase=1`} />
-        )}
-      </div>
+      {stage}
     </div>
   )
 }

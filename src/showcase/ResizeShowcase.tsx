@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { BAR, HideButton, type ChromeProps } from './chrome'
 
 // Mobile → desktop presentation. Open with ?resize=1. The live prototype runs in an iframe whose real viewport width is
 // animated from a phone up to a desktop browser, stopping at each breakpoint, so every media query reflows on camera.
@@ -76,14 +77,15 @@ function frameAt(pos: number) {
 }
 
 // Standalone at ?resize=1, or inside the demos shell (embedded).
-export function ResizeShowcase({ embedded = false }: { embedded?: boolean } = {}) {
+export function ResizeShowcase({ embedded = false, controls: controlsProp, onHide }: { embedded?: boolean } & ChromeProps = {}) {
   const stage = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [stageSize, setStageSize] = useState({ w: 1200, h: 800 })
   const [pos, setPos] = useState(0)
   // Reduced motion: start paused, so the viewer drives it with the slider.
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [controls, setControls] = useState(true)
+  const [ownControls, setControls] = useState(true)
+  const controls = controlsProp ?? ownControls // the shell decides when embedded
   const [section, setSection] = useState('top')
   const clock = useRef(0)
 
@@ -122,7 +124,7 @@ export function ResizeShowcase({ embedded = false }: { embedded?: boolean } = {}
     const on = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
       if (e.code === 'Space') { e.preventDefault(); setPlaying((v) => !v) }
-      if (e.key === 'h' || e.key === 'H') setControls((v) => !v)
+      if ((e.key === 'h' || e.key === 'H') && controlsProp === undefined) setControls((v) => !v)
       if (e.key === 'r' || e.key === 'R') restart()
       const n = Number(e.key)
       if (n >= 1 && n <= STOPS.length) jump(n - 1)
@@ -213,7 +215,7 @@ export function ResizeShowcase({ embedded = false }: { embedded?: boolean } = {}
       </div>
 
       {controls && (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-black/10 bg-white/60 px-4 py-2.5 text-xs backdrop-blur">
+        <div className={BAR}>
           <button type="button" onClick={() => setPlaying((v) => !v)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#1d242b] px-3 font-medium text-white" aria-label={playing ? 'Pause' : 'Play'}>
             {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             {playing ? 'Pause' : 'Play'}
@@ -245,6 +247,7 @@ export function ResizeShowcase({ embedded = false }: { embedded?: boolean } = {}
             </select>
           </label>
           <span className="text-[#4d5a67]/70">Space play/pause · 1–4 device · H hide · R restart</span>
+          {onHide && <HideButton onClick={onHide} />}
         </div>
       )}
     </div>

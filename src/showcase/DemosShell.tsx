@@ -1,36 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Eye, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { MotionShowcase, MOTION_SCENES } from './MotionShowcase'
 import { ResizeShowcase } from './ResizeShowcase'
 import { cn } from '@/lib/utils'
 import { WireframeNote } from '@/components/WireframeNote'
 import { PrototypeFrame } from '@/components/PrototypeFrame'
+import type { ChromeProps } from './chrome'
 
 // The demos shell: a menu on the left, the selected demo on the right. Open with ?demos (or ?demos=<id> for one item).
 // To add a demo, add an item to GROUPS: an id for the address, a label for the menu, and what to render.
-// The prototype's "High-fi wireframe" alert runs across the top. H hides it and the menu, along with the demo's own
-// controls, for a clean recording.
+// The prototype's "High-fi wireframe" alert runs across the top. One switch hides the alert, the menu and the demo's
+// bottom bar together, for a clean recording: H, or the Hide button at the end of every demo's bar. To bring them back,
+// press H again or move the mouse, which shows a "Show controls" button for a moment.
 
-type Item = { id: string; label: string; meta?: string; render: () => React.ReactElement }
+type Item = { id: string; label: string; meta?: string; render: (chrome: ChromeProps) => React.ReactElement }
 type Group = { title: string; items: Item[] }
 
 const GROUPS: Group[] = [
   {
     title: 'Prototype',
     // The full homepage prototype, with its Desktop / Mobile presentation switch. First, so the showcase opens on it.
-    items: [{ id: 'prototype', label: 'Homepage prototype', meta: 'Desktop and mobile', render: () => <PrototypeFrame key="prototype" embedded /> }],
+    items: [{ id: 'prototype', label: 'Homepage prototype', meta: 'Desktop and mobile', render: (c) => <PrototypeFrame key="prototype" embedded {...c} /> }],
   },
   {
     title: 'Responsive',
-    items: [{ id: 'responsive', label: 'Mobile to desktop', meta: '390 → 1440', render: () => <ResizeShowcase key="responsive" embedded /> }],
+    items: [{ id: 'responsive', label: 'Mobile to desktop', meta: '390 → 1440', render: (c) => <ResizeShowcase key="responsive" embedded {...c} /> }],
   },
   {
     title: 'Motion principles',
     // One MotionShowcase stays mounted across these (same key), so each scene keeps its chosen layout.
-    items: MOTION_SCENES.filter((s) => s.group === 'motion').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: () => <MotionShowcase key="motion" embedded scene={s.key} /> })),
+    items: MOTION_SCENES.filter((s) => s.group === 'motion').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
   },
   {
     title: 'Design system',
-    items: MOTION_SCENES.filter((s) => s.group === 'system').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: () => <MotionShowcase key="motion" embedded scene={s.key} /> })),
+    items: MOTION_SCENES.filter((s) => s.group === 'system').map((s) => ({ id: s.key, label: s.label, meta: `Slide ${s.slide}`, render: (c) => <MotionShowcase key="motion" embedded scene={s.key} {...c} /> })),
   },
 ]
 const ITEMS = GROUPS.flatMap((g) => g.items)
@@ -40,7 +43,28 @@ export function DemosShell() {
     const want = new URLSearchParams(window.location.search).get('demos')
     return ITEMS.find((i) => i.id === want)?.id ?? ITEMS[0].id
   })
-  const [menu, setMenu] = useState(true)
+  const [menu, setMenu] = useState(true) // the one switch: alert, menu and the demo's bar
+  // The side nav can also be collapsed to a slim strip on its own (button, or [), for more room. Remembered per browser.
+  const [navOpen, setNavOpenRaw] = useState(() => {
+    try { return localStorage.getItem('demos-nav') !== 'closed' } catch { return true }
+  })
+  const setNavOpen = (next: boolean) => {
+    setNavOpenRaw(next)
+    try { localStorage.setItem('demos-nav', next ? 'open' : 'closed') } catch { /* private mode: just don't remember */ }
+  }
+  // While hidden, moving the mouse shows a "Show controls" button for a moment, then it fades so recordings stay clean.
+  const [peek, setPeek] = useState(false)
+  const peekTimer = useRef(0)
+  useEffect(() => {
+    if (menu) return
+    const on = () => {
+      setPeek(true)
+      window.clearTimeout(peekTimer.current)
+      peekTimer.current = window.setTimeout(() => setPeek(false), 1800)
+    }
+    window.addEventListener('mousemove', on)
+    return () => { window.removeEventListener('mousemove', on); window.clearTimeout(peekTimer.current); setPeek(false) }
+  }, [menu])
   const item = ITEMS.find((i) => i.id === id)!
 
   const pick = (next: string) => {
@@ -51,12 +75,13 @@ export function DemosShell() {
     window.history.replaceState(null, '', url)
   }
 
-  // H: hide the menu (the demo hides its own controls on the same key). Up/down: previous or next demo.
+  // H: hide or show the alert, menu and the demo's bar. Up/down: previous or next demo.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (t instanceof HTMLSelectElement || t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return
       if (e.key === 'h' || e.key === 'H') setMenu((v) => !v)
+      if (e.key === '[') setNavOpen(!navOpen)
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()
         const i = ITEMS.findIndex((x) => x.id === id)
@@ -77,7 +102,14 @@ export function DemosShell() {
         </div>
       )}
       <div className="flex min-h-0 flex-1">
-        {menu && (
+        {menu && !navOpen && (
+          <div className="flex w-12 shrink-0 flex-col items-center border-r border-[#ece7de] bg-[#fbfaf7] pt-4">
+            <button type="button" onClick={() => setNavOpen(true)} aria-label="Open the menu ([)" title="Open the menu ([)" className="grid size-8 place-items-center rounded-md text-[#5d6975] transition-colors hover:bg-black/[0.05] hover:text-[#1d242b]">
+              <PanelLeftOpen className="size-4" />
+            </button>
+          </div>
+        )}
+        {menu && navOpen && (
           <nav aria-label="Demos" className="flex w-[264px] shrink-0 flex-col border-r border-[#ece7de] bg-[#fbfaf7]">
             <div className="flex items-center gap-2.5 px-5 pt-5 pb-6">
               <span className="grid size-7 place-items-center rounded-md bg-[#1d242b] text-[12px] font-semibold text-white">E</span>
@@ -85,6 +117,9 @@ export function DemosShell() {
                 <p className="text-[14px] font-semibold">Envestnet prototype</p>
                 <p className="font-mono text-[10px] tracking-[0.08em] text-[#5d6975] uppercase">Showcase</p>
               </div>
+              <button type="button" onClick={() => setNavOpen(false)} aria-label="Close the menu ([)" title="Close the menu ([)" className="-mr-2 ml-auto grid size-8 place-items-center rounded-md text-[#5d6975] transition-colors hover:bg-black/[0.05] hover:text-[#1d242b]">
+                <PanelLeftClose className="size-4" />
+              </button>
             </div>
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
               {GROUPS.map((g) => (
@@ -112,11 +147,28 @@ export function DemosShell() {
               ))}
             </div>
             <p className="border-t border-[#ece7de] px-5 py-3 text-[11px] leading-relaxed text-[#5d6975]">
-              ↑ ↓ switch demo · H hides the menu and controls for recording
+              ↑ ↓ switch demo · [ closes the menu · H hides everything for recording
+              <span className="mt-2 block text-[#5d6975]/80">© Huge 2026 — Private and Confidential</span>
             </p>
           </nav>
         )}
-        <main className="relative min-w-0 flex-1">{item.render()}</main>
+        <main className="relative min-w-0 flex-1">
+          {item.render({ controls: menu, onHide: () => setMenu(false) })}
+          {/* Demos that run the prototype in an iframe swallow mouse moves, so the bottom-right corner is a hot zone too. */}
+          {!menu && <div aria-hidden className="absolute right-0 bottom-0 z-40 h-24 w-56" onMouseMove={() => window.dispatchEvent(new MouseEvent('mousemove'))} />}
+          {!menu && (
+            <button
+              type="button"
+              onClick={() => setMenu(true)}
+              className={cn(
+                'absolute right-3 bottom-3 z-50 inline-flex h-8 items-center gap-1.5 rounded-full border border-black/10 bg-white/90 px-3 text-xs text-[#4d5a67] shadow-md backdrop-blur transition-opacity duration-300 hover:text-[#1d242b]',
+                peek ? 'opacity-100' : 'pointer-events-none opacity-0',
+              )}
+            >
+              <Eye className="size-3.5" /> Show controls
+            </button>
+          )}
+        </main>
       </div>
     </div>
   )

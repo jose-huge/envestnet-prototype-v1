@@ -3,6 +3,7 @@ import { CustomEase } from 'gsap/CustomEase'
 import { ArrowLeftRight, ArrowRight, Check, ChevronRight, Compass, FileText, Handshake, Pause, Pin, Play, Plug, RotateCcw, Share2, Sparkles, Target } from 'lucide-react'
 import { gsap } from '@/lib/motion'
 import { cn } from '@/lib/utils'
+import { BAR, HideButton, type ChromeProps } from './chrome'
 
 // Motion principles, shown rather than described. Open with ?motion=<scene> (principles, momentum, easing, loading,
 // interaction). Each scene is a looping clip on white, with every piece in its own tan frame and its label underneath.
@@ -875,7 +876,7 @@ const SCENES: Scene[] = [
 export const MOTION_SCENES = SCENES.map(({ key, label, slide, group }) => ({ key, label, slide, group: group ?? 'motion' }))
 
 // Standalone at ?motion=<scene>, or inside the demos shell (embedded), where the shell's menu picks the scene.
-export function MotionShowcase({ embedded = false, scene: sceneProp }: { embedded?: boolean; scene?: string } = {}) {
+export function MotionShowcase({ embedded = false, scene: sceneProp, controls: controlsProp, onHide }: { embedded?: boolean; scene?: string } & ChromeProps = {}) {
   const params = new URLSearchParams(window.location.search)
   const [keyState, setKey] = useState(() => SCENES.find((s) => s.key === params.get('motion'))?.key ?? SCENES[0].key)
   const key = sceneProp && SCENES.some((s) => s.key === sceneProp) ? sceneProp : keyState
@@ -889,7 +890,8 @@ export function MotionShowcase({ embedded = false, scene: sceneProp }: { embedde
   const scene = SCENES.find((s) => s.key === key)!
   const layout = layouts[key]
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [controls, setControls] = useState(true)
+  const [ownControls, setControls] = useState(true)
+  const controls = controlsProp ?? ownControls // the shell decides when embedded
   const [run, setRun] = useState(0)
   const stage = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 1200, h: 800 })
@@ -930,7 +932,7 @@ export function MotionShowcase({ embedded = false, scene: sceneProp }: { embedde
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if (e.code === 'Space') { e.preventDefault(); setPlaying((v) => !v) }
-      if (e.key === 'h' || e.key === 'H') setControls((v) => !v)
+      if ((e.key === 'h' || e.key === 'H') && controlsProp === undefined) setControls((v) => !v)
       if (e.key === 'r' || e.key === 'R') restart()
       const n = Number(e.key)
       if (n >= 1 && n <= SCENES.length) pick(SCENES[n - 1].key)
@@ -951,7 +953,7 @@ export function MotionShowcase({ embedded = false, scene: sceneProp }: { embedde
         </div>
       </div>
       {controls && (
-        <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-black/10 bg-white/80 px-4 py-2.5 text-xs backdrop-blur">
+        <div className={BAR}>
           <button type="button" onClick={() => setPlaying((v) => !v)} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#1d242b] px-3 font-medium text-white">
             {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
             {playing ? 'Pause' : 'Play'}
@@ -974,6 +976,7 @@ export function MotionShowcase({ embedded = false, scene: sceneProp }: { embedde
             ))}
           </div>
           <span className="text-[#4d5a67]/70">Space play/pause{sceneProp ? '' : ' · 1–5 scene'} · H hide · R restart</span>
+          {onHide && <HideButton onClick={onHide} />}
         </div>
       )}
     </div>
