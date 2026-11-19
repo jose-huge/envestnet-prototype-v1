@@ -3,6 +3,7 @@ import { MotionShowcase, MOTION_SCENES } from './MotionShowcase'
 import { ResizeShowcase } from './ResizeShowcase'
 import { cn } from '@/lib/utils'
 import { WireframeNote } from '@/components/WireframeNote'
+import { PrototypeFrame } from '@/components/PrototypeFrame'
 
 // The demos shell: a menu on the left, the selected demo on the right. Open with ?demos (or ?demos=<id> for one item).
 // To add a demo, add an item to GROUPS: an id for the address, a label for the menu, and what to render.
@@ -13,6 +14,11 @@ type Item = { id: string; label: string; meta?: string; render: () => React.Reac
 type Group = { title: string; items: Item[] }
 
 const GROUPS: Group[] = [
+  {
+    title: 'Prototype',
+    // The full homepage prototype, with its Desktop / Mobile presentation switch. First, so the showcase opens on it.
+    items: [{ id: 'prototype', label: 'Homepage prototype', meta: 'Desktop and mobile', render: () => <PrototypeFrame key="prototype" embedded /> }],
+  },
   {
     title: 'Responsive',
     items: [{ id: 'responsive', label: 'Mobile to desktop', meta: '390 → 1440', render: () => <ResizeShowcase key="responsive" embedded /> }],
@@ -48,7 +54,8 @@ export function DemosShell() {
   // H: hide the menu (the demo hides its own controls on the same key). Up/down: previous or next demo.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement) return
+      const t = e.target as HTMLElement | null
+      if (t instanceof HTMLSelectElement || t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t?.isContentEditable) return
       if (e.key === 'h' || e.key === 'H') setMenu((v) => !v)
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault()

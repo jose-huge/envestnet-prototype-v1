@@ -10,7 +10,8 @@ type View = 'desktop' | 'mobile'
 // the phone menu and the 3D scene all respond as they would on a device. Desktop shows it full size; Mobile is a staged
 // presentation (src/showcase) with the live phone pinned and cards fanning out of it as you scroll.
 // Open the prototype directly with ?embed=1 (or ?toolbar=0) to skip this shell.
-export function PrototypeFrame() {
+// Embedded: inside the demos shell (src/showcase/DemosShell), which already shows the wireframe note across the top.
+export function PrototypeFrame({ embedded = false }: { embedded?: boolean } = {}) {
   const [view, setView] = useState<View>('mobile')
   const [hidden, setHidden] = useState(false)
   const src = `${window.location.pathname}?embed=1`
@@ -32,10 +33,10 @@ export function PrototypeFrame() {
   )
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-[#12161a]">
+    <div className={cn(embedded ? 'absolute' : 'fixed', 'inset-0 flex flex-col bg-[#12161a]')}>
       {!hidden && (
         <div className="flex min-h-12 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#d6dce2] bg-white px-4 py-1.5 text-[#1d242b]">
-          <WireframeNote />
+          {embedded ? <span className="min-w-0 flex-1 text-xs font-medium text-[#5d6975]">Homepage prototype</span> : <WireframeNote />}
           <div role="radiogroup" aria-label="Preview size" className="flex gap-1 rounded-lg border border-[#d6dce2] bg-[#e7ebef] p-0.5">
             {seg('desktop', 'Desktop', <Monitor className="size-3.5" />)}
             {seg('mobile', 'Mobile', <Smartphone className="size-3.5" />)}
