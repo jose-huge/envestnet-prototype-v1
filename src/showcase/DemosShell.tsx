@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { MotionShowcase, MOTION_SCENES } from './MotionShowcase'
 import { ResizeShowcase } from './ResizeShowcase'
 import { cn } from '@/lib/utils'
+import { WireframeNote } from '@/components/WireframeNote'
 
 // The demos shell: a menu on the left, the selected demo on the right. Open with ?demos (or ?demos=<id> for one item).
 // To add a demo, add an item to GROUPS: an id for the address, a label for the menu, and what to render.
-// H hides the menu along with the demo's own controls, for a clean recording.
+// The prototype's "High-fi wireframe" alert runs across the top. H hides it and the menu, along with the demo's own
+// controls, for a clean recording.
 
 type Item = { id: string; label: string; meta?: string; render: () => React.ReactElement }
 type Group = { title: string; items: Item[] }
@@ -60,47 +62,55 @@ export function DemosShell() {
   })
 
   return (
-    <div className="fixed inset-0 flex bg-white font-sans text-[#1d242b]">
+    <div className="fixed inset-0 flex flex-col bg-white font-sans text-[#1d242b]">
+      {/* The same "High-fi wireframe" alert as the prototype's toolbar. Hidden with the menu (H) for a clean recording. */}
       {menu && (
-        <nav aria-label="Demos" className="flex w-[264px] shrink-0 flex-col border-r border-[#ece7de] bg-[#fbfaf7]">
-          <div className="flex items-center gap-2.5 px-5 pt-5 pb-6">
-            <span className="grid size-7 place-items-center rounded-md bg-[#1d242b] text-[12px] font-semibold text-white">E</span>
-            <div className="leading-tight">
-              <p className="text-[14px] font-semibold">Envestnet prototype</p>
-              <p className="font-mono text-[10px] tracking-[0.08em] text-[#5d6975] uppercase">Showcase</p>
-            </div>
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
-            {GROUPS.map((g) => (
-              <div key={g.title}>
-                <p className="px-2 pb-2 font-mono text-[10px] tracking-[0.08em] text-[#5d6975] uppercase">{g.title}</p>
-                <ul className="flex flex-col gap-0.5">
-                  {g.items.map((i) => (
-                    <li key={i.id}>
-                      <button
-                        type="button"
-                        aria-current={i.id === id ? 'page' : undefined}
-                        onClick={() => pick(i.id)}
-                        className={cn(
-                          'flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors',
-                          i.id === id ? 'bg-[#1d242b] text-white' : 'text-[#1d242b] hover:bg-black/[0.04]',
-                        )}
-                      >
-                        <span className="leading-snug">{i.label}</span>
-                        {i.meta && <span className={cn('font-mono text-[10px]', i.id === id ? 'text-white/60' : 'text-[#5d6975]/80')}>{i.meta}</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <p className="border-t border-[#ece7de] px-5 py-3 text-[11px] leading-relaxed text-[#5d6975]">
-            ↑ ↓ switch demo · H hides the menu and controls for recording
-          </p>
-        </nav>
+        <div className="flex min-h-12 shrink-0 items-center border-b border-[#d6dce2] bg-white px-4 py-1.5">
+          <WireframeNote />
+        </div>
       )}
-      <main className="relative min-w-0 flex-1">{item.render()}</main>
+      <div className="flex min-h-0 flex-1">
+        {menu && (
+          <nav aria-label="Demos" className="flex w-[264px] shrink-0 flex-col border-r border-[#ece7de] bg-[#fbfaf7]">
+            <div className="flex items-center gap-2.5 px-5 pt-5 pb-6">
+              <span className="grid size-7 place-items-center rounded-md bg-[#1d242b] text-[12px] font-semibold text-white">E</span>
+              <div className="leading-tight">
+                <p className="text-[14px] font-semibold">Envestnet prototype</p>
+                <p className="font-mono text-[10px] tracking-[0.08em] text-[#5d6975] uppercase">Showcase</p>
+              </div>
+            </div>
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
+              {GROUPS.map((g) => (
+                <div key={g.title}>
+                  <p className="px-2 pb-2 font-mono text-[10px] tracking-[0.08em] text-[#5d6975] uppercase">{g.title}</p>
+                  <ul className="flex flex-col gap-0.5">
+                    {g.items.map((i) => (
+                      <li key={i.id}>
+                        <button
+                          type="button"
+                          aria-current={i.id === id ? 'page' : undefined}
+                          onClick={() => pick(i.id)}
+                          className={cn(
+                            'flex w-full flex-col items-start gap-0.5 rounded-lg px-2.5 py-2 text-left text-[14px] transition-colors',
+                            i.id === id ? 'bg-[#1d242b] text-white' : 'text-[#1d242b] hover:bg-black/[0.04]',
+                          )}
+                        >
+                          <span className="leading-snug">{i.label}</span>
+                          {i.meta && <span className={cn('font-mono text-[10px]', i.id === id ? 'text-white/60' : 'text-[#5d6975]/80')}>{i.meta}</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <p className="border-t border-[#ece7de] px-5 py-3 text-[11px] leading-relaxed text-[#5d6975]">
+              ↑ ↓ switch demo · H hides the menu and controls for recording
+            </p>
+          </nav>
+        )}
+        <main className="relative min-w-0 flex-1">{item.render()}</main>
+      </div>
     </div>
   )
 }
