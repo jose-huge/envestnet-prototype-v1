@@ -20,6 +20,7 @@ Hero + Dial (dark, a 2D tile graphic that lights with the Dial: full grid on wid
 - Design spec for other concepts: `DESIGN.md`.
 - The live prototype is this repo, deployed from `main` on Vercel. The old `share/` single-file build is not used.
 - Showcase (pitch demos for the deck): `src/showcase/DemosShell.tsx` is a menu of demos (mobile → desktop resize, motion principles, atomic design), open at `?demos`. A second Vercel project builds this same repo with `VITE_SITE=showcase` and opens the shell at its root, so the showcase link always matches the prototype. Add a demo by adding an item to `GROUPS` in DemosShell.
+- Password: `middleware.ts` (Vercel Routing Middleware) asks for a password on every request when the Vercel project has a `SITE_PASSWORD` environment variable; projects without it stay open. Set or change it in Vercel and redeploy.
 
 ## Rules
 - Never present placeholder numbers or quotes as real. Keep "Illustrative" / "Figure to lock" / "Sample data" labels until Envestnet supplies approved data.
