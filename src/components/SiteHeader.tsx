@@ -62,7 +62,7 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
       raf = 0
       const el = document.elementFromPoint(window.innerWidth / 2, 72)
       // An open menu or menu panel covers this point. Keep the last answer rather than reading the header's own colors back.
-      if (el && headerRef.current?.contains(el)) return
+      if (el && (headerRef.current?.contains(el) || el.closest('[data-nav-backdrop]'))) return
       setOverDark(!!el?.closest('.dark'))
     }
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(check) }
@@ -73,7 +73,13 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
     return () => { window.clearTimeout(settle); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf) }
   }, [])
 
+  // While a menu panel or the search is open, the page behind it dims and blurs, so the panel's edges are clear.
+  const panelOpen = !!mega || searchOpen || menuOpen
+  const closeAll = () => { setMega(null); setSearchOpen(false); setMenuOpen(false) }
+
   return (
+    <>
+    {panelOpen && <div aria-hidden data-nav-backdrop onClick={closeAll} className="backdrop-in fixed inset-0 z-[46] bg-black/45 backdrop-blur-sm" />}
     <header
       ref={headerRef}
       onKeyDown={(e) => {
@@ -86,7 +92,9 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
       onBlur={(e) => { if ((mega || searchOpen) && !headerRef.current?.contains(e.relatedTarget as Node | null)) { setMega(null); setSearchOpen(false) } }}
       className={cn(
         'fixed inset-x-0 top-0 z-40 border-b text-foreground backdrop-blur-xl transition-colors duration-300',
-        overDark ? 'dark border-white/5 bg-background/60' : 'bg-background/80',
+        panelOpen && 'z-[47]',
+        // Solid while a panel is open, so the panel and the bar read as one clear shape over the dimmed page.
+        overDark ? cn('dark border-white/5', panelOpen ? 'bg-background' : 'bg-background/60') : panelOpen ? 'bg-background' : 'bg-background/80',
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-6 sm:px-6">
@@ -198,5 +206,6 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
         </nav>
       )}
     </header>
+    </>
   )
 }
