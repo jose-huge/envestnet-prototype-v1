@@ -20,7 +20,7 @@ export function DialDock({ visible, dial, resolved, setDial }: { visible: boolea
     >
       <div className="flex w-full max-w-xl items-center gap-5 rounded-2xl border border-white/10 bg-card/90 px-5 py-3.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
         <div className="hidden w-32 shrink-0 sm:block">
-          <p className="font-mono text-sm tracking-wide text-muted-foreground uppercase">Your Dial</p>
+          <p className="font-mono text-sm tracking-wide text-muted-foreground uppercase">Page set for</p>
           <p className="truncate text-sm font-medium">
             {/* Plain-text quick switch: click the role to flip between advisor and firm leader. */}
             <button
