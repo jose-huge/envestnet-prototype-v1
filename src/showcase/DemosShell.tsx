@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { WHITELABEL } from '@/lib/whitelabel'
 import { WireframeNote } from '@/components/WireframeNote'
 import { PrototypeFrame } from '@/components/PrototypeFrame'
+import { VisionFrame } from './VisionFrame'
 import type { ChromeProps } from './chrome'
 
 // The demos shell: a menu on the left, the selected demo on the right. Open with ?demos (or ?demos=<id> for one item).
@@ -20,8 +21,11 @@ type Group = { title: string; items: Item[] }
 const GROUPS: Group[] = [
   {
     title: 'Prototype',
-    // The full homepage prototype, with its Desktop / Mobile presentation switch. First, so the showcase opens on it.
-    items: [{ id: 'prototype', label: 'Homepage prototype', meta: 'Desktop and mobile', render: (c) => <PrototypeFrame key="prototype" embedded {...c} /> }],
+    // The MVP homepage, with its Desktop / Mobile presentation switch. First, so the showcase opens on it. Then the long term vision.
+    items: [
+      { id: 'prototype', label: 'MVP Homepage', meta: 'Desktop and mobile', render: (c) => <PrototypeFrame key="prototype" embedded {...c} /> },
+      { id: 'vision', label: 'Long term vision', meta: 'RIA journey, mobile', render: (c) => <VisionFrame key="vision" {...c} /> },
+    ],
   },
   {
     title: 'Responsive',
