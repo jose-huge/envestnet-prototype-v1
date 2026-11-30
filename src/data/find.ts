@@ -93,16 +93,6 @@ const TAGS: Record<string, Pick<FindEntry, 'uses' | 'roles' | 'keywords'>> = {
   Guides: { uses: ['handoff', 'manage'], roles: ['ria', 'fp'] },
 }
 
-// Does a menu item fit what the visitor said about themselves? Used by exploration B, where Solutions and Products & Platform
-// show only what matches the role and job chosen. Items with no tags (the "All solutions" link) always fit.
-export function fitsChoice(title: string, s: FindState): boolean {
-  const t = TAGS[title]
-  if (!t) return true
-  if (s.role && t.roles && !t.roles.includes(s.role)) return false
-  if (s.use && !t.uses?.includes(s.use)) return false
-  return true
-}
-
 const FROM_MENU: FindEntry[] = NAV_CATEGORIES.flatMap((c) =>
   c.columns.flatMap((col) =>
     col.items.map((title) => ({ title, path: col.heading ? `${c.label} › ${col.heading}` : c.label, ...TAGS[title] })),

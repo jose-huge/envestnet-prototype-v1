@@ -1,7 +1,7 @@
 import { RoleToggle, StopSlider } from '@/components/DialControls'
 import { stopLabel, type DialState } from '@/data/dial'
 
-// Exploration B of the Dial panel. The same slider and toggle, laid out as two numbered questions so it's clear there is something to
+// The Dial panel. The same slider and toggle, laid out as two numbered questions so it's clear there is something to
 // answer and where: one says who you are, the other how much you want to run. The answer sits under the second question in the
 // words the visitor would use, in teal and the same size as the questions. Who the visitor is stays in step 1, so it isn't repeated here.
 // No intro or summary line, so the panel stays short.
@@ -15,7 +15,7 @@ function Step({ n, id, children }: { n: number; id: string; children: React.Reac
   )
 }
 
-export function DialPanelB({ dial, setDial }: { dial: DialState; setDial: (n: Partial<DialState>) => void }) {
+export function DialPanel({ dial, setDial }: { dial: DialState; setDial: (n: Partial<DialState>) => void }) {
   const leader = dial.role === 'leader'
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-10">

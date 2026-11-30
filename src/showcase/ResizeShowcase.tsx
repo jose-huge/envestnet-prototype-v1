@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { withWhitelabel } from '@/lib/whitelabel'
-import { withNav } from '@/lib/navVariant'
 import { BAR, HideButton, type ChromeProps } from './chrome'
 
 // Mobile → desktop presentation. Open with ?resize=1. The live prototype runs in an iframe whose real viewport width is
@@ -205,7 +204,7 @@ export function ResizeShowcase({ embedded = false, controls: controlsProp, onHid
             <iframe
               ref={frame}
               title={wire ? 'Homepage wireframe' : 'Envestnet prototype'}
-              src={withNav(withWhitelabel(`${window.location.pathname}${wire ? '?wireframe=1' : '?embed=1'}`))}
+              src={withWhitelabel(`${window.location.pathname}${wire ? '?wireframe=1' : '?embed=1'}`)}
               onLoad={() => {
                 // Hide the scrollbar so it doesn't flicker as the width changes.
                 const doc = frame.current?.contentDocument

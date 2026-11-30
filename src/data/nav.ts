@@ -66,22 +66,3 @@ export const NAV_CATEGORIES: NavCategory[] = [
     ],
   },
 ]
-
-// One line under each item where a category is a single list (Solutions, Insights & Proof, About). Exploration B shows these as tiles.
-// Sample copy.
-export const BLURBS: Record<string, string> = {
-  'Portfolio management': 'Rebalance, trade and report across every account you run.',
-  'Planning & advice': 'Build plans and proposals your clients can follow.',
-  'Outsourced investing': 'Hand the investing to our team and keep the client relationship.',
-  'Strategy building': 'Design models and roll them out across your accounts.',
-  'All solutions': 'See everything we offer, grouped by the work it does.',
-  'Why Envestnet': 'What sets the platform apart, in plain terms.',
-  'Client stories': 'How firms like yours made the move.',
-  Research: 'Studies and reports from our research team.',
-  Guides: 'Practical how-tos for running your practice.',
-  'About Envestnet': 'Who we are and what we are building.',
-  Leadership: 'Meet the people who lead the company.',
-  Careers: 'See open roles across the company.',
-  News: 'Press releases and company announcements.',
-  Events: 'Conferences and webinars you can join.',
-}

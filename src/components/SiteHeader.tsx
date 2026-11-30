@@ -5,14 +5,10 @@ import { Button } from '@/components/ui/button'
 import { STOPS, stopLabel, type DialState, type Resolved } from '@/data/dial'
 import { RoleToggle, StopSlider } from '@/components/DialControls'
 import { MegaPanel, MobileMega } from '@/components/MegaMenu'
-import { MegaPanelB, MobileMegaB } from '@/components/MegaMenuB'
-import { SearchBodyB, SearchPanelB } from '@/components/SiteSearchB'
-import { NAV_VARIANT } from '@/lib/navVariant'
 import { SearchBody, SearchPanel } from '@/components/SiteSearch'
 import { EMPTY_FIND, type FindState } from '@/data/find'
 import { NAV_CATEGORIES, type NavCategory } from '@/data/nav'
 
-// Two explorations share this header (?nav=a|b, see lib/navVariant): A side cards, B columns with a persona bar on top.
 // One menu for everyone: four fixed top-line categories (Solutions, Products & Platform, Insights & Proof, About) and the same
 // items under each for every visitor. Personalization lives in search and in the pages. Search is a plain keyword field for now,
 // until conversational search arrives. Menu items are deliberately inert, so the prototype doesn't read as a one-page site.
@@ -176,46 +172,26 @@ export function SiteHeader({ dial, resolved, setDial, onBook }: { dial: DialStat
           </Button>
         </div>
       </div>
-      {mega && NAV_VARIANT === 'a' && (
+      {mega && (
         <div className="hidden lg:block">
           <MegaPanel id="mega-menu" category={NAV_CATEGORIES.find((c) => c.key === mega)!} />
         </div>
       )}
-      {mega && NAV_VARIANT === 'b' && (
-        <div className="hidden lg:block">
-          <MegaPanelB
-            id="mega-menu"
-            category={NAV_CATEGORIES.find((c) => c.key === mega)!}
-            find={find}
-            setFind={setFind}
-           
-          />
-        </div>
-      )}
-      {searchOpen && NAV_VARIANT === 'a' && (
+      {searchOpen && (
         <div className="hidden lg:block">
           <SearchPanel id="site-search-panel" find={find} setFind={setFind} />
-        </div>
-      )}
-      {searchOpen && NAV_VARIANT === 'b' && (
-        <div className="hidden lg:block">
-          <SearchPanelB id="site-search-panel" find={find} setFind={setFind} />
         </div>
       )}
       {/* Phone and tablet: search opens its own panel from the search icon, apart from the menu, as on desktop. */}
       {searchOpen && (
         <div id="site-search-panel-m" className="mega-in max-h-[calc(100svh-4rem)] overflow-y-auto border-t px-4 pt-4 pb-5 lg:hidden">
-          {NAV_VARIANT === 'b' ? (
-            <SearchBodyB find={find} setFind={setFind} id="find-bm" />
-          ) : (
-            <SearchBody find={find} setFind={setFind} compact autoFocus />
-          )}
+          <SearchBody find={find} setFind={setFind} compact autoFocus />
         </div>
       )}
       {/* Phone and tablet menu: the same categories as accordions. Search is not in here. */}
       {menuOpen && (
         <nav aria-label="Main" className="mega-in max-h-[calc(100svh-4rem)] overflow-y-auto border-t px-4 pt-3 pb-4 lg:hidden">
-          {NAV_VARIANT === 'b' ? <MobileMegaB find={find} setFind={setFind} /> : <MobileMega />}
+          <MobileMega />
           <button type="button" onClick={() => setMenuOpen(false)} className="w-full cursor-default py-3.5 text-left text-base text-foreground/90 sm:hidden">
             Log in
           </button>

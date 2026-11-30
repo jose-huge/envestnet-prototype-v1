@@ -1,11 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { ArrowLeftRight } from 'lucide-react'
-import { StopSlider } from '@/components/DialControls'
 import { HeroGraphic, HeroGraphicMini } from '@/components/HeroGraphic'
-import { DialPanelB } from '@/components/DialPanelB'
-import { DIAL_VARIANT } from '@/lib/navVariant'
+import { DialPanel } from '@/components/DialPanel'
 import { IS_SHOWCASE } from '@/lib/showcase'
-import { STOPS, audience, stopLabel, type DialState, type Resolved } from '@/data/dial'
+import { STOPS, type DialState, type Resolved } from '@/data/dial'
 import { gsap } from '@/lib/motion'
 
 interface Props {
@@ -20,7 +17,6 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
   const root = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const stop = STOPS[dial.stop]
-  const leader = dial.role === 'leader'
 
   // Entrance: headline lines rise in, then the Dial bar.
   useLayoutEffect(() => {
@@ -83,53 +79,8 @@ export function Hero({ dial, resolved, setDial, reduced, onPanelVisible }: Props
 
       {/* Beat 2: the Dial. No question picker, just a control. */}
       <div id="dial" className={`relative mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 ${IS_SHOWCASE ? 'pb-6' : 'pb-10'}`}>
-        <div
-          ref={panel}
-          className={
-            DIAL_VARIANT === 'b'
-              ? 'rounded-2xl border border-border bg-card/80 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6'
-              : 'grid gap-3 rounded-2xl border border-border bg-card/80 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-center lg:gap-10'
-          }
-        >
-          {DIAL_VARIANT === 'b' ? (
-            <DialPanelB dial={dial} setDial={setDial} />
-          ) : (
-            <>
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] tracking-[0.08em] text-muted-foreground uppercase">Make this page fit you</p>
-            {/* One sentence that leads into the slider: who I am (tap to swap), then how much I run. Phones get the short form. */}
-            <p className="mt-2 font-mono text-sm tracking-normal text-muted-foreground uppercase sm:tracking-[0.06em]">
-              I’m {leader ? 'a' : 'an'}{' '}
-              <button
-                type="button"
-                onClick={() => setDial({ role: leader ? 'advisor' : 'leader' })}
-                aria-label={`You are viewing this page as ${leader ? 'a firm leader' : 'an advisor'}. Switch to ${leader ? 'advisor' : 'firm leader'}`}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-sm text-cta uppercase underline decoration-cta/40 decoration-dotted decoration-2 underline-offset-4 transition-colors hover:decoration-cta focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-              >
-                {leader ? 'firm leader' : 'advisor'}
-                <ArrowLeftRight aria-hidden className="size-3.5" strokeWidth={2.25} />
-              </button>
-              . <span className="sm:hidden">How much I run:</span>
-              <span className="hidden sm:inline">Here’s how much {leader ? 'our firm runs itself' : 'I run myself'}:</span>
-            </p>
-            {/* Phones skip the answer line: the lit tick under the slider already says it. */}
-            <p className="mt-2 hidden font-display text-2xl font-semibold sm:block" data-swap key={`${stop.key}-${dial.role}`}>
-              {stopLabel(dial.stop, dial.role)}
-            </p>
-            {/* Ties the answer to the page: this is what the rest of the page is now built for. */}
-            <p className="mt-2 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm" data-swap key={`${resolved.key}-${dial.role}-${dial.client}`}>
-              {dial.client ? 'This page is set for a firm that already runs on Envestnet.' : <>This page is now set for <span className="text-foreground">{audience(dial)}</span>.</>} Change either answer and it updates.
-            </p>
-          </div>
-          <div className="min-w-0">
-            <StopSlider dial={dial} setDial={setDial} />
-            <div className="mt-2 hidden justify-between font-mono text-sm tracking-wide text-muted-foreground uppercase sm:flex">
-              <span>{leader ? 'We do it all' : 'I do it all'}</span>
-              <span>{leader ? 'Handle it for us' : 'Handle it for me'}</span>
-            </div>
-          </div>
-            </>
-          )}
+        <div ref={panel} className="rounded-2xl border border-border bg-card/80 p-3.5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:p-6">
+          <DialPanel dial={dial} setDial={setDial} />
         </div>
       </div>
     </section>

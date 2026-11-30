@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ChevronDown, Monitor, Smartphone } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { withWhitelabel } from '@/lib/whitelabel'
-import { withNav } from '@/lib/navVariant'
 import { WireframeNote } from '@/components/WireframeNote'
 import { MobileShowcase } from '@/showcase/MobileShowcase'
 import { BAR, HideButton, type ChromeProps } from '@/showcase/chrome'
@@ -18,7 +17,7 @@ type View = 'desktop' | 'mobile'
 export function PrototypeFrame({ embedded = false, controls = true, onHide }: { embedded?: boolean } & ChromeProps = {}) {
   const [view, setView] = useState<View>('mobile')
   const [hidden, setHidden] = useState(false)
-  const src = withNav(withWhitelabel(`${window.location.pathname}?embed=1`))
+  const src = withWhitelabel(`${window.location.pathname}?embed=1`)
 
   const seg = (v: View, label: string, icon: React.ReactNode) => (
     <button

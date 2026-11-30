@@ -56,8 +56,6 @@ function Card({ card }: { card: NavCard }) {
   )
 }
 
-export const CardView = Card
-
 // How each panel is laid out on desktop. Two patterns, one card design:
 //  - A crowded panel (Products & Platform has three lists) piles its two cards up on the far right, the same size.
 //  - A panel with a single list (Solutions, Insights & Proof, About) puts two equal cards beside it.
@@ -79,10 +77,10 @@ export function MegaPanel({ id, category }: { id: string; category: NavCategory 
           <Columns category={category} large className={cn('grid gap-x-8', category.columns.length > 1 && 'grid-cols-3')} />
           {layout.stack ? (
             <div className="grid grid-rows-2 gap-4">
-              {category.cards.map((c) => <CardView key={c.title} card={c} />)}
+              {category.cards.map((c) => <Card key={c.title} card={c} />)}
             </div>
           ) : (
-            category.cards.map((c) => <CardView key={c.title} card={c} />)
+            category.cards.map((c) => <Card key={c.title} card={c} />)
           )}
         </div>
         <p className="mt-6 border-t pt-4 font-mono text-[10px] tracking-[0.08em] text-muted-foreground uppercase">Sample menu · Labels are placeholders</p>

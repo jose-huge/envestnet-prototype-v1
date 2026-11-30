@@ -193,9 +193,3 @@ export function stopLabel(stop: number, role: Role): string {
   const label = STOPS[stop].label
   return role === 'leader' ? label.replace(/^I /, 'We ').replace(/ for me$/, ' for us') : label
 }
-
-// Who the page is set up for, in the words the page below uses: "advisors who run the portfolios".
-export function audience(state: DialState): string {
-  const tail = STOPS[state.stop].eyebrow.replace(/^For advisors /, '')
-  return `${state.role === 'leader' ? 'firm leaders' : 'advisors'} ${tail}`
-}
